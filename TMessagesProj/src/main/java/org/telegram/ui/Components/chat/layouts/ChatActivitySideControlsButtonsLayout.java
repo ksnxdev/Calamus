@@ -109,6 +109,17 @@ public class ChatActivitySideControlsButtonsLayout extends FrameLayout implement
         }
     }
 
+    private boolean attachmentIsStickers;
+
+    public void setAttachmentIsStickers(boolean stickers) {
+        attachmentIsStickers = stickers;
+        ButtonHolder holder = buttonHolders[BUTTON_ATTACH];
+        if (holder != null) {
+            holder.button.setIcon(stickers ? R.drawable.input_smile : R.drawable.msg_input_attach2);
+            holder.button.setContentDescription(LocaleController.getString(stickers ? R.string.AccDescrEmojiButton : R.string.AttachMenu));
+        }
+    }
+
     public void showButton(final int buttonId, boolean show, boolean animated) {
         if (buttonHolders[buttonId] == null && !show) {
             return;
@@ -250,6 +261,10 @@ public class ChatActivitySideControlsButtonsLayout extends FrameLayout implement
             button.setPivotY(dp(size / 2f + 8));
             button.setVisibility(GONE);
             button.setContentDescription(buttonDescriptions[buttonId]);
+            if (buttonId == BUTTON_ATTACH && attachmentIsStickers) {
+                button.setIcon(R.drawable.input_smile);
+                button.setContentDescription(LocaleController.getString(R.string.AccDescrEmojiButton));
+            }
             button.setOnClickListener(v -> {
                 if (onClickListener != null) {
                     onClickListener.onClick(buttonId, v);

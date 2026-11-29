@@ -25,12 +25,14 @@ public final class ExteraPluginsActivity extends BaseCGPreferencesEntry {
     private static final int IMPORT = 1;
     private static final int DISABLE = 2;
     private static final int UPSTREAM = 3;
+    private static final int SYSTEM = 4;
     private static final int PICK = 2916;
     private JSONArray plugins = new JSONArray();
     private String error = "";
     private boolean loading = true;
     private ExteraWarningDialog warning;
     private Uri pendingImport;
+    private boolean fullyVisible;
     public ExteraPluginsActivity() {}
     public ExteraPluginsActivity(Uri uri) { pendingImport = uri; }
     private ExteraPluginManager manager() { return ExteraPluginManager.getInstance(); }
@@ -48,9 +50,22 @@ public final class ExteraPluginsActivity extends BaseCGPreferencesEntry {
     }
     @Override public void onResume() {
         super.onResume();
+        if (pendingImport != null && !fullyVisible) return;
         if (!ExteraPluginManager.isWarningAccepted()) {
             if (warning == null || !warning.isShowing()) showWarning(true);
         } else refresh();
+    }
+    @Override public void onBecomeFullyVisible() {
+        super.onBecomeFullyVisible();
+        fullyVisible = true;
+        if (pendingImport != null) {
+            if (!ExteraPluginManager.isWarningAccepted()) showWarning(true);
+            else refresh();
+        }
+    }
+    @Override public void onPause() {
+        fullyVisible = false;
+        super.onPause();
     }
     private void showWarning(boolean first) {
         if (getParentActivity() == null || warning != null && warning.isShowing()) return;
@@ -70,7 +85,7 @@ public final class ExteraPluginsActivity extends BaseCGPreferencesEntry {
             JSONArray list = result.optJSONArray("plugins");
             if (list != null) plugins = list;
             if (listView != null) listView.adapter.update(true);
-            if (pendingImport != null && error.isEmpty()) {
+            if (fullyVisible && pendingImport != null && error.isEmpty() && ExteraPluginManager.isSystemEnabled()) {
                 Uri uri = pendingImport;
                 pendingImport = null;
                 review(uri);
@@ -88,8 +103,10 @@ public final class ExteraPluginsActivity extends BaseCGPreferencesEntry {
         super.onFragmentDestroy();
     }
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        items.add(uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper.asSwitchCG(SYSTEM, LocaleController.getString(R.string.CalamusExteraPluginSystem)).setChecked(ExteraPluginManager.isSystemEnabled()).slug("exteraPluginSystem"));
+        if (!ExteraPluginManager.isSystemEnabled()) items.add(UItem.asShadow(LocaleController.getString(R.string.CalamusPluginSystemOff)));
         UItem install = UItem.asButton(IMPORT, R.drawable.msg_add, LocaleController.getString(R.string.CalamusPluginImport));
-        install.enabled = ExteraPluginManager.isWarningAccepted();
+        install.enabled = ExteraPluginManager.isWarningAccepted() && ExteraPluginManager.isSystemEnabled();
         items.add(install);
         items.add(UItem.asButton(DISABLE, LocaleController.getString(R.string.CalamusExteraDisableAll)));
         items.add(UItem.asShadow(null));
@@ -106,7 +123,8 @@ public final class ExteraPluginsActivity extends BaseCGPreferencesEntry {
     }
     @Override protected void onClick(UItem item, View view, int position, float x, float y) {
         if (!ExteraPluginManager.isWarningAccepted()) return;
-        if (item.id == IMPORT) {
+        if (item.id == SYSTEM) manager().setSystemEnabled(!ExteraPluginManager.isSystemEnabled(), this::received);
+        else if (item.id == IMPORT) {
             Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);
             try { startActivityForResult(pick, PICK); }
             catch (android.content.ActivityNotFoundException e) { error = LocaleController.getString(R.string.CalamusPluginPickerMissing); listView.adapter.update(true); }

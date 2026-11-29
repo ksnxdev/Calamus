@@ -48,11 +48,17 @@ public final class PluginManager implements PluginTransport.Listener {
     }
     public static synchronized PluginManager getInstance(Context context) { if (instance == null) instance = new PluginManager(context); return instance; }
     private PluginStore store() throws Exception { if (store == null) store = new PluginStore(context); return store; }
+    public boolean isSystemEnabled() { return context.getSharedPreferences("calamus_plugin_system", Context.MODE_PRIVATE).getBoolean("enabled", true); }
+    public void setSystemEnabled(boolean enabled, Callback callback) {
+        context.getSharedPreferences("calamus_plugin_system", Context.MODE_PRIVATE).edit().putBoolean("enabled", enabled).commit();
+        if (!enabled) for (String id : new ArrayList<>(sessions.keySet())) revoke(id);
+        execute("system", Boolean.toString(enabled), callback);
+    }
     public void start() { execute("resume", "", null); }
-    public JSONArray commands() { try { return new JSONArray(registeredCommands.toString()); } catch (Exception error) { return new JSONArray(); } }
+    public JSONArray commands() { if (!isSystemEnabled()) return new JSONArray(); try { return new JSONArray(registeredCommands.toString()); } catch (Exception error) { return new JSONArray(); } }
     public JSONArray commandsForChat(JSONObject chat) {
         JSONArray result = new JSONArray();
-        if (store == null) return result;
+        if (!isSystemEnabled() || store == null) return result;
         JSONArray list = commands();
         for (int i = 0; i < list.length(); i++) try {
             JSONObject command = list.getJSONObject(i); JSONObject record = store.record(command.getString("plugin_id"));
@@ -84,7 +90,7 @@ public final class PluginManager implements PluginTransport.Listener {
     }
     public JSONArray messageActionsForChat(JSONObject chat) {
         JSONArray result = new JSONArray();
-        if (store == null) return result;
+        if (!isSystemEnabled() || store == null) return result;
         for (int i = 0; i < registeredMessageActions.length(); i++) try {
             JSONObject action = registeredMessageActions.getJSONObject(i); String id = action.getString("plugin_id"); JSONObject record = store.record(id);
             if (sessions.containsKey(id) && record.optBoolean("enabled") && PluginAccessPolicy.has(record, "messages.read") && PluginAccessPolicy.has(record, "messages.menu") && PluginAccessPolicy.scope(record, chat, true)) result.put(new JSONObject(action.toString()));
@@ -138,7 +144,7 @@ public final class PluginManager implements PluginTransport.Listener {
     }
     public JSONArray archiveProviders(JSONObject chat) {
         JSONArray result = new JSONArray();
-        if (store == null) return result;
+        if (!isSystemEnabled() || store == null) return result;
         for (String id : sessions.keySet()) try {
             JSONObject record = store.record(id); String session = sessions.get(id);
             if (session != null && record.optBoolean("enabled") && PluginAccessPolicy.has(record, "messages.archive") && PluginAccessPolicy.has(record, "messages.read") && PluginAccessPolicy.has(record, "ui") && PluginAccessPolicy.scope(record, chat, true)) result.put(new JSONObject().put("plugin", id).put("session", session));
@@ -302,7 +308,24 @@ public final class PluginManager implements PluginTransport.Listener {
     }
     private JSONObject operation(String operation, String argument) throws Exception {
         PluginStore storage = store();
+        if (!isSystemEnabled() && Set.of("enable", "review_confirm", "install", "command", "chat_action", "message_action").contains(operation)) throw new IllegalStateException("Calamus plugin system is disabled");
         switch (operation) {
+            case "system":
+                if (argument.equals("false")) {
+                    for (String id : ids()) {
+                        JSONObject record = storage.record(id);
+                        record.put("resume", record.optBoolean("enabled") || record.optBoolean("resume"));
+                        disable(id, "");
+                    }
+                    break;
+                }
+            case "resume":
+                if (isSystemEnabled()) for (String id : ids()) {
+                    JSONObject record = storage.record(id);
+                    if (record.optBoolean("resume")) { record.put("resume", false); try { enable(id); } catch (Exception failure) { disable(id, failure.getMessage()); } }
+                }
+                if (isSystemEnabled()) deliver(new JSONObject().put("name", "app.started").put("payload", new JSONObject()));
+                break;
             case "list": break;
             case "message_action": {
                 JSONObject value = new JSONObject(argument); String id = value.getString("plugin_id"); JSONObject record = storage.record(id);
@@ -323,13 +346,12 @@ public final class PluginManager implements PluginTransport.Listener {
                 } catch (Exception error) { file.delete(); throw error; }
             }
             case "review_confirm": return confirmReview(new JSONObject(argument));
-            case "resume": for (String id : ids()) { JSONObject record = storage.record(id); if (record.optBoolean("resume")) { record.put("resume", false); enable(id); } } deliver(new JSONObject().put("name", "app.started").put("payload", new JSONObject())); break;
             case "enable": enable(argument); break;
-            case "disable": disable(argument, ""); break;
-            case "disable_all": for (String id : ids()) disable(id, ""); break;
+            case "disable": storage.record(argument).put("resume", false); disable(argument, ""); break;
+            case "disable_all": for (String id : ids()) { storage.record(id).put("resume", false); disable(id, ""); } break;
             case "remove": PluginArchiveStore.remove(context, argument); disable(argument, ""); storage.remove(argument); break;
             case "grant": {
-                JSONObject value = new JSONObject(argument); String id = value.getString("plugin_id"); disable(id, "");
+                JSONObject value = new JSONObject(argument); String id = value.getString("plugin_id"); storage.record(id).put("resume", false); disable(id, "");
                 PluginAccessPolicy.grant(storage.record(id), value.getJSONArray("permissions"), value.getJSONArray("scopes")); storage.save(); break;
             }
             case "install": {
@@ -381,6 +403,7 @@ public final class PluginManager implements PluginTransport.Listener {
         if (menusChanged) PluginBridge.menusChanged();
     }
     private void enable(String id) throws Exception {
+        if (!isSystemEnabled()) throw new IllegalStateException("Calamus plugin system is disabled");
         JSONObject record = store().record(id);
         if (!record.getString("digest").equals(record.optString("grant_digest"))) throw new SecurityException("Review and grant plugin permissions first");
         JSONArray required = record.getJSONObject("manifest").optJSONArray("required_permissions");
@@ -390,6 +413,7 @@ public final class PluginManager implements PluginTransport.Listener {
         record.put("enabled", true).put("error", "").put("commands", new JSONObject()).put("chat_actions", new JSONObject()).put("message_actions", new JSONObject()); store().save();
         try {
             transport.request(new JSONObject().put("operation", "load").put("session", session).put("id", id).put("archive", store().packageFile(id).getAbsolutePath()).put("permissions", record.getJSONArray("permissions")));
+            if (!isSystemEnabled()) revoke(id);
         } catch (Exception error) { disable(id, error.getMessage()); }
         store().save();
         PluginBridge.archiveChanged(-1, 0);
@@ -453,13 +477,14 @@ public final class PluginManager implements PluginTransport.Listener {
     }
     public String pluginName(String id) { try { return store().info(id).getString("name"); } catch (Exception error) { return id; } }
     public boolean authorizeApiNow(String id, String session, String operation, JSONObject args) {
-        try { if (!session.equals(sessions.get(id))) return false; PluginAccessPolicy.authorize(store().record(id), operation, args); PluginBridge.checkAccountAccess(args); return true; } catch (Exception error) { return false; }
+        try { if (!isSystemEnabled() || !session.equals(sessions.get(id))) return false; PluginAccessPolicy.authorize(store().record(id), operation, args); PluginBridge.checkAccountAccess(args); return true; } catch (Exception error) { return false; }
     }
     @Override public void api(String session, String request, PluginBridge.Result callback) {
         String id = null; for (Map.Entry<String, String> item : sessions.entrySet()) if (item.getValue().equals(session)) { id = item.getKey(); break; }
         if (id == null) { callback.complete(null, "Plugin session was revoked"); return; }
         final String pluginId = id;
         try {
+            if (!isSystemEnabled()) throw new SecurityException("Calamus plugin system is disabled");
             PluginJson.validate(request, 65536);
             JSONObject packet = new JSONObject(request); String operation = packet.getString("operation"); JSONObject args = packet.getJSONObject("arguments");
             JSONObject record = store().record(id); PluginAccessPolicy.authorize(record, operation, args); PluginBridge.checkAccountAccess(args);

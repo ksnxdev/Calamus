@@ -670,4 +670,7 @@
     <string name="CalamusSwitchCheckmarks">Галочки в переключателях</string>
     <string name="CalamusSwapStickerAttachButtons">Поменять местами стикеры и скрепку</string>
     <string name="CalamusSwapStickerAttachButtonsDesc">Меняет местами кнопки стикеров и прикрепления файлов в обоих стилях панели.</string>
+    <string name="CalamusPluginSystem">Система плагинов Calamus</string>
+    <string name="CalamusExteraPluginSystem">Система плагинов exteraGram</string>
+    <string name="CalamusPluginSystemOff">Система плагинов отключена. Включите её для установки и запуска плагинов.</string>
 </resources>

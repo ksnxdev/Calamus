@@ -680,4 +680,7 @@
     <string name="CalamusSwitchCheckmarks">Checkmarks in switches</string>
     <string name="CalamusSwapStickerAttachButtons">Swap stickers and attachment buttons</string>
     <string name="CalamusSwapStickerAttachButtonsDesc">Swap the sticker and attachment buttons in either input panel style.</string>
+    <string name="CalamusPluginSystem">Calamus plugin system</string>
+    <string name="CalamusExteraPluginSystem">exteraGram plugin system</string>
+    <string name="CalamusPluginSystemOff">The plugin system is disabled. Enable it to install and run plugins.</string>
 </resources>

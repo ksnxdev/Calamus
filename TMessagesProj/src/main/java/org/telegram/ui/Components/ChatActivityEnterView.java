@@ -8338,6 +8338,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (isPaused) {
             animated = false;
         }
+        View collapsibleButton = stickerAttachButtonsSwapped && !iOSMessageInputFieldAvailable() ? emojiButton : attachButton;
         updateSendButtonPaid();
         final CharSequence message = messageEditText == null ? "" : AndroidUtilities.getTrimmedString(messageEditText.getTextToUse());
         boolean shownSendButton = false;
@@ -8373,10 +8374,10 @@ public class ChatActivityEnterView extends FrameLayout implements
                         if (sideButtons != null) {
                             sideButtons.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_ATTACH, false, true);
                         }
-                        if (attachButton != null && !iOSMessageInputFieldAvailable()) {
-                            animators.add(ObjectAnimator.ofFloat(attachButton, View.ALPHA, attachButtonAlpha = 0.0f));
-                            animators.add(ObjectAnimator.ofFloat(attachButton, View.SCALE_X, 0.0f));
-                            animators.add(ObjectAnimator.ofFloat(attachButton, View.SCALE_Y, 0.0f));
+                        if (collapsibleButton != null && !iOSMessageInputFieldAvailable()) {
+                            animators.add(ObjectAnimator.ofFloat(collapsibleButton, View.ALPHA, attachButtonAlpha = 0.0f));
+                            animators.add(ObjectAnimator.ofFloat(collapsibleButton, View.SCALE_X, 0.0f));
+                            animators.add(ObjectAnimator.ofFloat(collapsibleButton, View.SCALE_Y, 0.0f));
                         }
                         if (scheduledButton != null) {
                             scheduledButton.setScaleY(1.0f);
@@ -8523,10 +8524,10 @@ public class ChatActivityEnterView extends FrameLayout implements
                         if (sideButtons != null) {
                             sideButtons.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_ATTACH, false, false);
                         }
-                        if (attachButton != null && !iOSMessageInputFieldAvailable()) {
-                            attachButton.setAlpha(attachButtonAlpha = 0.0f);
-                            attachButton.setScaleX(0f);
-                            attachButton.setScaleY(0f);
+                        if (collapsibleButton != null && !iOSMessageInputFieldAvailable()) {
+                            collapsibleButton.setAlpha(attachButtonAlpha = 0.0f);
+                            collapsibleButton.setScaleX(0f);
+                            collapsibleButton.setScaleY(0f);
                         }
                     }
                     scheduleButtonHidden = false;
@@ -8592,15 +8593,15 @@ public class ChatActivityEnterView extends FrameLayout implements
                         }
                         if (sideButtons != null) {
                             sideButtons.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_ATTACH, captionNearAttach, true);
-                            if (attachButton != null) {
-                                animators.add(ObjectAnimator.ofFloat(attachButton, View.ALPHA, attachButtonAlpha = captionNearAttach ? 0.0f : 1.0f));
-                                animators.add(ObjectAnimator.ofFloat(attachButton, View.SCALE_X, captionNearAttach ? 0.0f : 1.0f));
-                                animators.add(ObjectAnimator.ofFloat(attachButton, View.SCALE_Y, captionNearAttach ? 0.0f : 1.0f));
+                            if (collapsibleButton != null) {
+                                animators.add(ObjectAnimator.ofFloat(collapsibleButton, View.ALPHA, attachButtonAlpha = captionNearAttach ? 0.0f : 1.0f));
+                                animators.add(ObjectAnimator.ofFloat(collapsibleButton, View.SCALE_X, captionNearAttach ? 0.0f : 1.0f));
+                                animators.add(ObjectAnimator.ofFloat(collapsibleButton, View.SCALE_Y, captionNearAttach ? 0.0f : 1.0f));
                             }
-                        } else if (attachButton != null && !iOSMessageInputFieldAvailable()) {
-                            animators.add(ObjectAnimator.ofFloat(attachButton, View.ALPHA, attachButtonAlpha = 0.0f));
-                            animators.add(ObjectAnimator.ofFloat(attachButton, View.SCALE_X, 0.0f));
-                            animators.add(ObjectAnimator.ofFloat(attachButton, View.SCALE_Y, 0.0f));
+                        } else if (collapsibleButton != null && !iOSMessageInputFieldAvailable()) {
+                            animators.add(ObjectAnimator.ofFloat(collapsibleButton, View.ALPHA, attachButtonAlpha = 0.0f));
+                            animators.add(ObjectAnimator.ofFloat(collapsibleButton, View.SCALE_X, 0.0f));
+                            animators.add(ObjectAnimator.ofFloat(collapsibleButton, View.SCALE_Y, 0.0f));
                         }
                         boolean hasScheduled = delegate != null && delegate.hasScheduledMessages();
                         scheduleButtonHidden = true;
@@ -8759,15 +8760,15 @@ public class ChatActivityEnterView extends FrameLayout implements
 
                         if (sideButtons != null) {
                             sideButtons.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_ATTACH, captionNearAttach, true);
-                            if (attachButton != null) {
-                                attachButton.setAlpha(attachButtonAlpha = captionNearAttach ? 0.0f : 1.0f);
-                                attachButton.setScaleX(captionNearAttach ? 0 : 1.0f);
-                                attachButton.setScaleY(captionNearAttach ? 0 : 1.0f);
+                            if (collapsibleButton != null) {
+                                collapsibleButton.setAlpha(attachButtonAlpha = captionNearAttach ? 0.0f : 1.0f);
+                                collapsibleButton.setScaleX(captionNearAttach ? 0 : 1.0f);
+                                collapsibleButton.setScaleY(captionNearAttach ? 0 : 1.0f);
                             }
-                        } else if (attachButton != null && !iOSMessageInputFieldAvailable()) {
-                            attachButton.setAlpha(attachButtonAlpha = 0.0f);
-                            attachButton.setScaleX(0f);
-                            attachButton.setScaleY(0f);
+                        } else if (collapsibleButton != null && !iOSMessageInputFieldAvailable()) {
+                            collapsibleButton.setAlpha(attachButtonAlpha = 0.0f);
+                            collapsibleButton.setScaleX(0f);
+                            collapsibleButton.setScaleY(0f);
                         }
                     }
                     scheduleButtonHidden = true;
@@ -8785,12 +8786,12 @@ public class ChatActivityEnterView extends FrameLayout implements
             } else {
                 if (sideButtons != null && !iOSMessageInputFieldAvailable()) {
                     sideButtons.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_ATTACH, captionNearAttach, true);
-                    if (attachButton != null) {
+                    if (collapsibleButton != null) {
                         if (attachButtonAnimator != null) {
                             attachButtonAnimator.cancel();
                             attachButtonAnimator = null;
                         }
-                        attachButtonAnimator = attachButton.animate()
+                        attachButtonAnimator = collapsibleButton.animate()
                             .alpha(attachButtonAlpha = captionNearAttach ? 0.0f : 1.0f)
                             .scaleX(captionNearAttach ? 0f : 1.0f)
                             .scaleY(captionNearAttach ? 0f : 1.0f)
@@ -8824,14 +8825,14 @@ public class ChatActivityEnterView extends FrameLayout implements
                     if (sideButtons != null) {
                         sideButtons.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_ATTACH, false, true);
                     }
-                    if (attachButton != null) {
+                    if (collapsibleButton != null) {
                         if (attachButtonAnimator != null) {
                             attachButtonAnimator.cancel();
                             attachButtonAnimator = null;
                         }
-                        animators.add(ObjectAnimator.ofFloat(attachButton, View.ALPHA, attachButtonAlpha = 1.0f));
-                        animators.add(ObjectAnimator.ofFloat(attachButton, View.SCALE_X, 1.0f));
-                        animators.add(ObjectAnimator.ofFloat(attachButton, View.SCALE_Y, 1.0f));
+                        animators.add(ObjectAnimator.ofFloat(collapsibleButton, View.ALPHA, attachButtonAlpha = 1.0f));
+                        animators.add(ObjectAnimator.ofFloat(collapsibleButton, View.SCALE_X, 1.0f));
+                        animators.add(ObjectAnimator.ofFloat(collapsibleButton, View.SCALE_Y, 1.0f));
                     }
                     boolean hasScheduled = delegate != null && delegate.hasScheduledMessages();
                     scheduleButtonHidden = false;
@@ -9007,14 +9008,14 @@ public class ChatActivityEnterView extends FrameLayout implements
                     if (sideButtons != null) {
                         sideButtons.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_ATTACH, false, true);
                     }
-                    if (attachButton != null) {
+                    if (collapsibleButton != null) {
                         if (attachButtonAnimator != null) {
                             attachButtonAnimator.cancel();
                             attachButtonAnimator = null;
                         }
-                        animators.add(ObjectAnimator.ofFloat(attachButton, View.ALPHA, attachButtonAlpha = 1.0f));
-                        animators.add(ObjectAnimator.ofFloat(attachButton, View.SCALE_X, 1.0f));
-                        animators.add(ObjectAnimator.ofFloat(attachButton, View.SCALE_Y, 1.0f));
+                        animators.add(ObjectAnimator.ofFloat(collapsibleButton, View.ALPHA, attachButtonAlpha = 1.0f));
+                        animators.add(ObjectAnimator.ofFloat(collapsibleButton, View.SCALE_X, 1.0f));
+                        animators.add(ObjectAnimator.ofFloat(collapsibleButton, View.SCALE_Y, 1.0f));
                     }
                     boolean hasScheduled = delegate != null && delegate.hasScheduledMessages();
                     scheduleButtonHidden = false;
@@ -9171,14 +9172,14 @@ public class ChatActivityEnterView extends FrameLayout implements
                     attachLayout.setVisibility(VISIBLE);
                     updateFieldRight(1);
                 }
-                if (attachButton != null) {
+                if (collapsibleButton != null) {
                     if (attachButtonAnimator != null) {
                         attachButtonAnimator.cancel();
                         attachButtonAnimator = null;
                     }
-                    attachButton.setAlpha(attachButtonAlpha = 1.0f);
-                    attachButton.setScaleX(1.0f);
-                    attachButton.setScaleY(1.0f);
+                    collapsibleButton.setAlpha(attachButtonAlpha = 1.0f);
+                    collapsibleButton.setScaleX(1.0f);
+                    collapsibleButton.setScaleY(1.0f);
                 }
                 scheduleButtonHidden = false;
                 final boolean hasScheduled = delegate != null && delegate.hasScheduledMessages();
@@ -16127,6 +16128,7 @@ public class ChatActivityEnterView extends FrameLayout implements
     private ChatActivitySideControlsButtonsLayout sideButtons;
     public void setSideButtonsForAttach(ChatActivitySideControlsButtonsLayout sideButtons) {
         this.sideButtons = sideButtons;
+        sideButtons.setAttachmentIsStickers(stickerAttachButtonsSwapped && !iOSMessageInputFieldAvailable());
     }
 
     public boolean isInTopViewVisibilityAnimating() {
@@ -16296,6 +16298,15 @@ public class ChatActivityEnterView extends FrameLayout implements
         updateStickerAttachButtons();
     }
 
+    public boolean isAttachmentReplacedByStickers() {
+        return stickerAttachButtonsSwapped && !iOSMessageInputFieldAvailable();
+    }
+
+    public void pressSideInputButton() {
+        if (isAttachmentReplacedByStickers()) emojiButton.performClick();
+        else attachButton.performClick();
+    }
+
     private void updateStickerAttachButtons() {
         if (attachButtonSlot == null || emojiButtonSlot == null || attachButton == null) return;
         boolean swapped = CherrygramChatsConfig.INSTANCE.getSwapStickerAttachButtons() && (parentFragment != null || forcePreview || inputButtonsPreview);
@@ -16305,7 +16316,12 @@ public class ChatActivityEnterView extends FrameLayout implements
         (swapped ? attachButtonSlot : emojiButtonSlot).addView(emojiButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.CENTER));
         int attachSize = iOSMessageInputFieldAvailable() ? 38 : DEFAULT_HEIGHT;
         (swapped ? emojiButtonSlot : attachButtonSlot).addView(attachButton, LayoutHelper.createFrame(attachSize, attachSize, Gravity.CENTER));
+        if (attachButtonAnimator != null) { attachButtonAnimator.cancel(); attachButtonAnimator = null; }
+        attachButton.setAlpha(1f); attachButton.setScaleX(1f); attachButton.setScaleY(1f);
+        updateEmojiButtonParams();
         stickerAttachButtonsSwapped = swapped;
+        if (sideButtons != null) sideButtons.setAttachmentIsStickers(isAttachmentReplacedByStickers());
+        if (sendButton != null) checkSendButton(false);
         if (sendButton != null) updateFieldRight(lastAttachVisible);
         requestLayout();
     }

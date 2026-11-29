@@ -105,7 +105,7 @@ public final class CalamusMaterial {
         put(colors, onContainer, Theme.key_chat_inForwardedNameText, Theme.key_chat_outForwardedNameText,
                 Theme.key_chat_inViaBotNameText, Theme.key_chat_outViaBotNameText, Theme.key_chat_inPsaNameText, Theme.key_chat_outPsaNameText,
                 Theme.key_chat_inSiteNameText, Theme.key_chat_outSiteNameText, Theme.key_chat_inPreviewInstantText, Theme.key_chat_outPreviewInstantText,
-                Theme.key_chat_messageLinkIn, Theme.key_chat_messageLinkOut, Theme.key_chat_inReplyNameText, Theme.key_chat_outReplyNameText);
+                Theme.key_chat_inReplyNameText, Theme.key_chat_outReplyNameText);
         put(colors, onSurface, Theme.key_chat_inContactNameText, Theme.key_chat_outContactNameText);
         put(colors, fileSecondary, Theme.key_chat_inContactPhoneText, Theme.key_chat_outContactPhoneText,
                 Theme.key_chat_inContactPhoneSelectedText, Theme.key_chat_outContactPhoneSelectedText,
@@ -124,7 +124,17 @@ public final class CalamusMaterial {
         put(colors, onContainer, Theme.key_chat_inSentClock, Theme.key_chat_outSentClock, Theme.key_chat_inSentClockSelected, Theme.key_chat_outSentClockSelected,
                 Theme.key_chat_outSentCheck, Theme.key_chat_outSentCheckSelected, Theme.key_chat_outSentCheckRead, Theme.key_chat_outSentCheckReadSelected);
         put(colors, fileSecondary, Theme.key_chat_inTimeText, Theme.key_chat_outTimeText, Theme.key_chat_inTimeSelectedText, Theme.key_chat_outTimeSelectedText);
+        put(colors, primary, Theme.key_chat_messageLinkIn, Theme.key_chat_messageLinkOut);
         colors.put(Theme.key_listSelector, ColorUtils.setAlphaComponent(primary, dark ? 22 : 18));
+    }
+
+    public static int botMenuBackground() {
+        return ColorUtils.blendARGB(Theme.getColor(Theme.key_chat_messagePanelBackground),
+                Theme.getColor(Theme.key_windowBackgroundWhiteBlueHeader), 0.14f);
+    }
+
+    public static int botMenuForeground() {
+        return Theme.getColor(Theme.key_chat_messagePanelText);
     }
 
     public static int filledActionColor(Theme.ResourcesProvider provider) {

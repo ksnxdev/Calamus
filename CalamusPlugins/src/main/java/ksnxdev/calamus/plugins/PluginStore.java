@@ -36,7 +36,7 @@ final class PluginStore {
                 JSONObject record = saved.getJSONObject(id);
                 JSONObject info = inspect(packageFile(id));
                 if (!digest(packageFile(id)).equals(record.optString("digest"))) throw new IOException("Package changed");
-                boolean resume = record.optBoolean("enabled") && record.optString("digest").equals(record.optString("grant_digest"));
+                boolean resume = (record.optBoolean("enabled") || record.optBoolean("resume")) && record.optString("digest").equals(record.optString("grant_digest"));
                 record.put("manifest", info).put("enabled", false).put("resume", resume);
                 records.put(id, record);
             } catch (Exception ignored) { }

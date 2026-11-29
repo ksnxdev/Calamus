@@ -44,6 +44,7 @@ public final class ExteraPluginManager {
     private final ConcurrentHashMap<String,Review> reviews = new ConcurrentHashMap<>();
     private final CopyOnWriteArrayList<Runnable> listeners = new CopyOnWriteArrayList<>();
     private volatile boolean ready;
+    private boolean registryLoaded;
     private boolean initializing;
     private Python python;
     private PyObject engine;
@@ -56,8 +57,21 @@ public final class ExteraPluginManager {
     private static SharedPreferences preferences(){return ApplicationLoader.applicationContext.getSharedPreferences("calamus_extera_preferences",Context.MODE_PRIVATE);}
     public static boolean isWarningAccepted(){return ApplicationLoader.applicationContext!=null&&preferences().getBoolean(ACK,false);}
     public static void acceptWarning(){preferences().edit().putBoolean(ACK,true).commit();}
-    public boolean isReady(){return ready;}
-    public static void startInstalled(){if(android.os.Process.myUid()%100000<90000&&isWarningAccepted())INSTANCE.list(null);}
+    public static boolean isSystemEnabled(){return ApplicationLoader.applicationContext!=null&&preferences().getBoolean("system_enabled",true);}
+    public boolean isReady(){return ready&&isSystemEnabled();}
+    public void setSystemEnabled(boolean enabled,Utilities.Callback<JSONObject> callback){
+        preferences().edit().putBoolean("system_enabled",enabled).commit();
+        if(!isWarningAccepted()){respond(callback,result());notifyChanged();return;}
+        operation(()->{
+            for(String id:registry.keySet()){
+                JSONObject item=registry.get(id);
+                if(!enabled){item.put("system_resume",item.optBoolean("enabled")||item.optBoolean("system_resume"));try{disable(id);}catch(Throwable failure){failed(id,failure);}}
+                else if(item.optBoolean("system_resume")){item.remove("system_resume");try{enable(id);}catch(Throwable failure){failed(id,failure);}}
+            }
+        },callback);
+    }
+    private void requireSystemEnabled(){if(!isSystemEnabled())throw new IllegalStateException(LocaleController.getString(R.string.CalamusPluginSystemOff));}
+    public static void startInstalled(){if(android.os.Process.myUid()%100000<90000&&isWarningAccepted()&&isSystemEnabled())INSTANCE.list(null);}
     private File root(){return new File(ApplicationLoader.getFilesDirFixed(),"exteraGram");}
     private File pluginsDir(){return new File(root(),"plugins");}
     private AtomicFile database(){return new AtomicFile(new File(root(),"registry.json"));}
@@ -69,14 +83,19 @@ public final class ExteraPluginManager {
         initializing=true;
         try {
             root().mkdirs();pluginsDir().mkdirs();new File(root(),"imports").mkdirs();
-            registry.clear();
-            if(database().getBaseFile().isFile())try(InputStream stream=database().openRead()){
-                JSONObject data=new JSONObject(new String(readBounded(stream,4*1024*1024),StandardCharsets.UTF_8));
-                JSONArray list=data.optJSONArray("plugins");if(list!=null)for(int i=0;i<list.length();i++){JSONObject item=list.optJSONObject(i);if(item!=null&&validId(item.optString("id")))registry.put(item.optString("id"),item);}
+            if(!registryLoaded){
+                registry.clear();
+                if(database().getBaseFile().isFile())try(InputStream stream=database().openRead()){
+                    JSONObject data=new JSONObject(new String(readBounded(stream,4*1024*1024),StandardCharsets.UTF_8));
+                    JSONArray list=data.optJSONArray("plugins");if(list!=null)for(int i=0;i<list.length();i++){JSONObject item=list.optJSONObject(i);if(item!=null&&validId(item.optString("id")))registry.put(item.optString("id"),item);}
+                }
+                String interrupted=preferences().getString("loading_plugin",null);
+                if(interrupted!=null&&registry.containsKey(interrupted))registry.get(interrupted).put("enabled",false).put("error","Plugin failed during the previous startup");
+                preferences().edit().remove("loading_plugin").commit();
+                for(JSONObject item:registry.values())registerMetadata(item);
+                registryLoaded=true;
             }
-            String interrupted=preferences().getString("loading_plugin",null);
-            if(interrupted!=null&&registry.containsKey(interrupted))registry.get(interrupted).put("enabled",false).put("error","Plugin failed during the previous startup");
-            preferences().edit().remove("loading_plugin").commit();
+            if(!isSystemEnabled())return;
             if(!Python.isStarted())Python.start(new AndroidPlatform(ApplicationLoader.applicationContext));
             python=Python.getInstance();engine=python.getModule("calamus_extera");
             if(Build.SUPPORTED_ABIS.length>0&&(Build.SUPPORTED_ABIS[0].startsWith("arm")||Build.SUPPORTED_ABIS[0].startsWith("armeabi"))){
@@ -86,7 +105,7 @@ public final class ExteraPluginManager {
             ready=true;
             for(JSONObject item:new ArrayList<>(registry.values())){
                 String id=item.optString("id");registerMetadata(item);
-                if(item.optBoolean("enabled"))try{enable(id);}catch(Throwable failure){failed(id,failure);}
+                if(item.optBoolean("enabled")||item.optBoolean("system_resume"))try{item.remove("system_resume");enable(id);}catch(Throwable failure){failed(id,failure);}
             }
             save();
         } finally {initializing=false;}
@@ -98,6 +117,7 @@ public final class ExteraPluginManager {
         PluginsController.getInstance().plugins.put(plugin.getId(),plugin);
     }
     private void enable(String id)throws Exception {
+        requireSystemEnabled();
         JSONObject item=registry.get(id);if(item==null)throw new IllegalArgumentException("Unknown plugin");
         PluginsController controller=PluginsController.getInstance();Plugin plugin=controller.plugins.get(id);if(plugin==null){registerMetadata(item);plugin=controller.plugins.get(id);}
         if(controller.isPluginActive(id))return;
@@ -114,7 +134,8 @@ public final class ExteraPluginManager {
     private void disable(String id)throws Exception {
         JSONObject item=registry.get(id);if(item==null)return;
         PluginsController controller=PluginsController.getInstance();
-        boolean wasActive=controller.isPluginActive(id);
+        Plugin existing=controller.plugins.get(id);
+        boolean wasActive=ready&&existing!=null&&existing.isEnabled();
         Plugin active=controller.plugins.get(id);if(active!=null)active.setEnabled(false);
         try {if(wasActive){try{engine.callAttr("on_event",id,"app_stop");}finally{engine.callAttr("unload",id);}}}
         finally{controller.cleanupPlugin(id);Plugin plugin=controller.plugins.get(id);if(plugin!=null)plugin.setEnabled(false);item.put("enabled",false);}
@@ -138,13 +159,13 @@ public final class ExteraPluginManager {
     private interface Operation{void run()throws Exception;}
     private void operation(Operation task,Utilities.Callback<JSONObject> callback){Utilities.pluginsQueue.postRunnable(()->{JSONObject response;try{ensureReady();task.run();save();response=result();}catch(Throwable failure){FileLog.e(failure);if(ready)try{save();}catch(Exception saveFailure){FileLog.e(saveFailure);}response=result();try{response.put("error",error(failure));}catch(Exception ignored){}}respond(callback,response);notifyChanged();});}
     public void list(Utilities.Callback<JSONObject> callback){operation(()->{},callback);}
-    public void setEnabled(String id,boolean enabled,Utilities.Callback<JSONObject> callback){operation(()->{if(enabled)try{enable(id);}catch(Throwable failure){failed(id,failure);throw failure;}else disable(id);},callback);}
-    public void disableAll(Utilities.Callback<JSONObject> callback){operation(()->{for(String id:registry.keySet())try{disable(id);}catch(Throwable failure){failed(id,failure);}},callback);}
+    public void setEnabled(String id,boolean enabled,Utilities.Callback<JSONObject> callback){operation(()->{if(enabled)try{enable(id);}catch(Throwable failure){failed(id,failure);throw failure;}else {JSONObject item=registry.get(id);if(item!=null)item.remove("system_resume");disable(id);}},callback);}
+    public void disableAll(Utilities.Callback<JSONObject> callback){operation(()->{for(String id:registry.keySet())try{registry.get(id).remove("system_resume");disable(id);}catch(Throwable failure){failed(id,failure);}},callback);}
     public void remove(String id,Utilities.Callback<JSONObject> callback){operation(()->{if(!validId(id))throw new IllegalArgumentException("Invalid plugin id");disable(id);File file=new File(pluginsDir(),id+".py");if(file.exists()&&!file.delete())throw new java.io.IOException("Could not delete plugin");clearSettings(id);registry.remove(id);PluginsController.getInstance().plugins.remove(id);},callback);}
     public void review(Uri uri,Utilities.Callback<JSONObject> callback){Utilities.pluginsQueue.postRunnable(()->{
         File staged=null;JSONObject response;
         try{
-            ensureReady();String filename=null;
+            requireSystemEnabled();ensureReady();String filename=null;
             try(Cursor cursor=ApplicationLoader.applicationContext.getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){
                 if(cursor!=null&&cursor.moveToFirst()){int col=cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);if(col>=0)filename=cursor.getString(col);}
             }
@@ -162,6 +183,7 @@ public final class ExteraPluginManager {
     });}
     public void cancelReview(String token){Review value=reviews.remove(token);if(value!=null)value.file.delete();}
     public void install(String token,Utilities.Callback<JSONObject> callback){operation(()->{
+        requireSystemEnabled();
         Review review=reviews.remove(token);if(review==null)throw new IllegalStateException("Installation preview has expired");
         try{
             if(android.os.SystemClock.elapsedRealtime()>review.expires||!digest(review.file).equals(review.digest))throw new IllegalStateException("Installation preview has expired");
@@ -171,7 +193,7 @@ public final class ExteraPluginManager {
             try{enable(id);}catch(Throwable failure){failed(id,failure);throw failure;}
         }finally{review.file.delete();}
     },callback);}
-    public PyObject invoke(String id,String method,Object[] args){if(!ready)return null;return engine.callAttr("invoke",id,method,args);}
+    public PyObject invoke(String id,String method,Object[] args){if(!ready||!isSystemEnabled())return null;return engine.callAttr("invoke",id,method,args);}
     public List<PyObject> settings(String id){if(!ready||!PluginsController.getInstance().isPluginActive(id))return new ArrayList<>();try{PyObject result=engine.callAttr("settings",id);return result==null?new ArrayList<>():new ArrayList<>(result.asList());}catch(Throwable failure){FileLog.e(failure);return new ArrayList<>();}}
     public void invalidateSettings(String id){notifyChanged();}
     public Object getSetting(String id,String key,Object fallback){if(!ready)return fallback;try{PyObject value=python.getModule("plugin_settings").callAttr("get_setting",id,key,fallback);return value==null?null:value.toJava(Object.class);}catch(Throwable failure){FileLog.e(failure);return fallback;}}

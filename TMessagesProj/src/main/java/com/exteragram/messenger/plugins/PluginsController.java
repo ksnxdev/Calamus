@@ -50,10 +50,10 @@ public final class PluginsController {
     public static PluginsController getInstance() { return INSTANCE; }
     public boolean isInitialized() { return ExteraPluginManager.getInstance().isReady(); }
     public static boolean isPluginEngineSupported() { return true; }
-    public static boolean isPluginEngineAvailable() { return ExteraPluginManager.isWarningAccepted(); }
+    public static boolean isPluginEngineAvailable() { return ExteraPluginManager.isWarningAccepted()&&ExteraPluginManager.isSystemEnabled(); }
     public static void runOnPluginsQueue(Runnable runnable) { Utilities.pluginsQueue.postRunnable(runnable); }
     public void registerInstance(String id, PyObject instance) { instances.put(id, instance); }
-    public boolean isPluginActive(String id) { Plugin plugin=plugins.get(id);return plugin!=null&&plugin.isEnabled()&&instances.containsKey(id); }
+    public boolean isPluginActive(String id) { Plugin plugin=plugins.get(id);return ExteraPluginManager.isSystemEnabled()&&plugin!=null&&plugin.isEnabled()&&instances.containsKey(id); }
     public void addEventHook(String id,String name,boolean substring,int priority) {
         if(name==null||name.isEmpty())return;
         removeEventHook(id,name);events.add(new EventHook(id,name,substring,priority));

@@ -98,8 +98,8 @@ public class BotCommandsMenuView extends View {
     }
 
     private void updateColors() {
-        paint.setColor(Theme.getColor(Theme.key_chat_messagePanelVoiceBackground));
-        int textColor = Theme.getColor(Theme.key_chat_messagePanelVoiceDuration);
+        paint.setColor(uz.ksnxdev.calamus.CalamusMaterial.botMenuBackground());
+        int textColor = uz.ksnxdev.calamus.CalamusMaterial.botMenuForeground();
         backDrawable.setBackColor(textColor);
         backDrawable.setIconColor(textColor);
         if (webViewAnimation != null) {

@@ -27,6 +27,11 @@ public class PluginsActivity extends BaseCGPreferencesEntry {
     private static final int CHANNEL = 2;
     private static final int DISABLE_ALL = 3;
     private static final int EXTERA = 4;
+    private static final int SYSTEM = 5;
+    private android.net.Uri pendingImport;
+    private boolean fullyVisible;
+    public PluginsActivity() {}
+    public PluginsActivity(android.net.Uri uri) { pendingImport = uri; }
     private static final int PICK_PLUGIN = 2914;
     private static final String CHANNEL_USERNAME = "CalamusPlugins";
     private JSONArray plugins = new JSONArray();
@@ -55,11 +60,32 @@ public class PluginsActivity extends BaseCGPreferencesEntry {
         JSONArray updated = result.optJSONArray("plugins");
         if (updated != null) plugins = updated;
         if (listView != null) listView.adapter.update(true);
+        reviewPendingImport();
+    }
+
+    @Override public void onBecomeFullyVisible() {
+        super.onBecomeFullyVisible();
+        fullyVisible = true;
+        reviewPendingImport();
+    }
+
+    @Override public void onPause() {
+        fullyVisible = false;
+        super.onPause();
+    }
+
+    private void reviewPendingImport() {
+        if (fullyVisible && pendingImport != null && error.isEmpty() && manager().isSystemEnabled()) {
+            android.net.Uri uri = pendingImport; pendingImport = null;
+            manager().reviewPackage(uri, this::reviewReady);
+        }
     }
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        items.add(UItem.asButton(IMPORT, R.drawable.msg_add, getString(R.string.CalamusPluginImport)));
+        items.add(SettingsHelper.asSwitchCG(SYSTEM, getString(R.string.CalamusPluginSystem)).setChecked(manager().isSystemEnabled()).slug("calamusPluginSystem"));
+        if (!manager().isSystemEnabled()) items.add(UItem.asShadow(getString(R.string.CalamusPluginSystemOff)));
+        items.add(UItem.asButton(IMPORT, R.drawable.msg_add, getString(R.string.CalamusPluginImport)).setEnabled(manager().isSystemEnabled()));
         items.add(SettingsHelper.asTextDetail(CHANNEL, R.drawable.msg_channel_solar, getString(R.string.CalamusPluginsChannel), "@" + CHANNEL_USERNAME)
                 .slug("pluginsChannel"));
         items.add(UItem.asShadow(null));
@@ -85,7 +111,10 @@ public class PluginsActivity extends BaseCGPreferencesEntry {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
-        if (item.id == IMPORT) {
+        if (item.id == SYSTEM) {
+            manager().setSystemEnabled(!manager().isSystemEnabled(), this::received);
+            listView.adapter.update(true);
+        } else if (item.id == IMPORT) {
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             intent.setType("*/*");
             intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -115,7 +144,11 @@ public class PluginsActivity extends BaseCGPreferencesEntry {
         }
         error = result.optString("error");
         JSONObject review = result.optJSONObject("review");
-        if (review != null && error.isEmpty()) presentFragment(new PluginInstallActivity(review.optString("token")));
+        if (review != null && error.isEmpty()) {
+            PluginInstallActivity screen = new PluginInstallActivity(review.optString("token"));
+            screen.setCurrentAccount(currentAccount);
+            presentFragment(screen);
+        }
         if (listView != null) listView.adapter.update(true);
     }
 

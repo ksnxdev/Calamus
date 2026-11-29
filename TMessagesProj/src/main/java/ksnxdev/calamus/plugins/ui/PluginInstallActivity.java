@@ -39,7 +39,7 @@ public final class PluginInstallActivity extends BaseCGPreferencesEntry {
                 if (needsAccount()) choices = TelegramPluginHost.accessOptions(proposal.optJSONArray("scopes"));
                 JSONArray previous = proposal.optJSONArray("scopes");
                 if (previous != null) for (int i = 0; i < choices.length(); i++) for (int j = 0; j < previous.length(); j++) if (sameScope(choices.optJSONObject(i), previous.optJSONObject(j))) selected.add(i);
-                for (int i = 0; i < choices.length(); i++) if (choices.optJSONObject(i).optLong("dialog_id") == 0 && choices.optJSONObject(i).optInt("account_id") == org.telegram.messenger.UserConfig.selectedAccount) selected.add(i);
+                for (int i = 0; i < choices.length(); i++) if (choices.optJSONObject(i).optLong("dialog_id") == 0 && choices.optJSONObject(i).optInt("account_id") == currentAccount) selected.add(i);
             }
             if (listView != null) { listView.adapter.update(false); listView.scrollToPosition(0); }
         });

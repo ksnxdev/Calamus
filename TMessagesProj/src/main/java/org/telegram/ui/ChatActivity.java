@@ -42734,6 +42734,7 @@ public class ChatActivity extends BaseFragment implements
                     presentFragment(fragment);
                 }
             } else if (message.type == MessageObject.TYPE_FILE || message.type == MessageObject.TYPE_TEXT) {
+                if (ksnxdev.calamus.plugins.PluginFileInstaller.open(ChatActivity.this, message)) return;
                 File locFile = null;
                 if (message.getDocumentName().toLowerCase().endsWith("attheme")) {
                     if (message.messageOwner.attachPath != null && message.messageOwner.attachPath.length() != 0) {
@@ -48098,6 +48099,10 @@ public class ChatActivity extends BaseFragment implements
         } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_SEARCH_DOWN) {
             goToNextOrPrevSearchMessage(false);
         } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_ATTACH) {
+            if (chatActivityEnterView != null && chatActivityEnterView.isAttachmentReplacedByStickers()) {
+                chatActivityEnterView.pressSideInputButton();
+                return;
+            }
             if (chatAttachAlert != null) {
                 chatAttachAlert.setEditingMessageObject(0, null);
             }
