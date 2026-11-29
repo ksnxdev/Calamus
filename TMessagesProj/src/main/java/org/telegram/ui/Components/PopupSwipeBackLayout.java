@@ -57,6 +57,7 @@ public class PopupSwipeBackLayout extends FrameLayout {
     private ValueAnimator foregroundAnimator;
 
     private int currentForegroundIndex = -1;
+    private int lastForegroundIndex = -1;
     private AnimationNotificationsLocker notificationsLocker = new AnimationNotificationsLocker();
     Theme.ResourcesProvider resourcesProvider;
 
@@ -177,12 +178,13 @@ public class PopupSwipeBackLayout extends FrameLayout {
     float lastTransitionProgress;
 
     public void invalidateTransforms(boolean applyBackScaleY) {
-        if (lastToProgress != toProgress || lastTransitionProgress != transitionProgress) {
+        if (lastForegroundIndex != currentForegroundIndex || lastToProgress != toProgress || lastTransitionProgress != transitionProgress) {
             if (!onSwipeBackProgressListeners.isEmpty()) {
                 for (int i = 0; i < onSwipeBackProgressListeners.size(); i++) {
                     onSwipeBackProgressListeners.get(i).onSwipeBackProgress(this, toProgress, transitionProgress);
                 }
             }
+            lastForegroundIndex = currentForegroundIndex;
             lastToProgress = toProgress;
             lastTransitionProgress = transitionProgress;
         }
@@ -231,6 +233,10 @@ public class PopupSwipeBackLayout extends FrameLayout {
         }
 
         invalidate();
+    }
+
+    public boolean hasActiveForeground() {
+        return currentForegroundIndex >= 0;
     }
 
     public boolean isForegroundOpen() {
@@ -364,6 +370,7 @@ public class PopupSwipeBackLayout extends FrameLayout {
         currentForegroundIndex = viewIndex;
         overrideForegroundHeight = overrideHeightIndex.get(viewIndex);
         animateToState(1, 0);
+        invalidateTransforms();
     }
 
     public void closeForeground() {
