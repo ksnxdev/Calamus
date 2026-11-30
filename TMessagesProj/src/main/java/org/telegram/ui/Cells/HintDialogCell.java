@@ -44,6 +44,9 @@ import org.telegram.ui.Components.CounterView;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.Premium.PremiumGradient;
+import org.telegram.ui.Components.RecyclerListView;
+
+import uz.ksnxdev.calamus.CalamusMaterial;
 
 public class HintDialogCell extends FrameLayout {
 
@@ -252,13 +255,15 @@ public class HintDialogCell extends FrameLayout {
                 invalidate();
             }
 
+            int avatarBackgroundKey = getParent() instanceof RecyclerListView list && list.hasMaterialSearchRows() && CalamusMaterial.isEnabled()
+                    ? Theme.key_dialogBackground : backgroundColorKey;
             final float lockT = premiumBlockedT.set(premiumBlocked);
             if (lockT > 0) {
                 float top = child.getY() + child.getHeight() / 2f + dp(18);
                 float left = child.getX() + child.getWidth() / 2f + dp(18);
 
                 canvas.save();
-                Theme.dialogs_onlineCirclePaint.setColor(Theme.getColor(backgroundColorKey, resourcesProvider));
+                Theme.dialogs_onlineCirclePaint.setColor(Theme.getColor(avatarBackgroundKey, resourcesProvider));
                 canvas.drawCircle(left, top, dp(10 + 1.33f) * lockT, Theme.dialogs_onlineCirclePaint);
                 if (premiumGradient == null) {
                     premiumGradient = new PremiumGradient.PremiumGradientTools(Theme.key_premiumGradient1, Theme.key_premiumGradient2, -1, -1, -1, resourcesProvider);
@@ -283,7 +288,7 @@ public class HintDialogCell extends FrameLayout {
                 int left = AndroidUtilities.dp(59);
                 canvas.save();
                 canvas.scale(showOnlineProgress, showOnlineProgress, left, top);
-                Theme.dialogs_onlineCirclePaint.setColor(Theme.getColor(backgroundColorKey));
+                Theme.dialogs_onlineCirclePaint.setColor(Theme.getColor(avatarBackgroundKey));
                 canvas.drawCircle(left, top, AndroidUtilities.dp(7), Theme.dialogs_onlineCirclePaint);
                 Theme.dialogs_onlineCirclePaint.setColor(Theme.getColor(Theme.key_chats_onlineCircle));
                 canvas.drawCircle(left, top, AndroidUtilities.dp(5), Theme.dialogs_onlineCirclePaint);

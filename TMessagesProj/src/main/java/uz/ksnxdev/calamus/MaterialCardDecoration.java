@@ -12,6 +12,7 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.DialogCell;
 import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.HashtagSearchCell;
+import org.telegram.ui.Cells.HintDialogCell;
 import org.telegram.ui.Cells.ProfileSearchCell;
 import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Cells.TopicSearchCell;
@@ -31,7 +32,7 @@ public final class MaterialCardDecoration extends RecyclerView.ItemDecoration {
         if (view instanceof DialogCell) return true;
         if (parent.hasMaterialSearchRows()) {
             return view instanceof ProfileSearchCell || view instanceof TopicSearchCell
-                    || view instanceof HashtagSearchCell || view instanceof TextCell;
+                    || view instanceof HashtagSearchCell || view instanceof TextCell || view instanceof HintDialogCell;
         }
         if (!(view.getLayoutParams() instanceof RecyclerView.LayoutParams)) return false;
         RecyclerView.ViewHolder holder = parent.getChildViewHolder(view);
@@ -52,6 +53,10 @@ public final class MaterialCardDecoration extends RecyclerView.ItemDecoration {
     public void getItemOffsets(Rect out, View view, RecyclerView parent, RecyclerView.State state) {
         out.setEmpty();
         if (!(parent instanceof RecyclerListView list) || !isCard(view, list)) return;
+        if (view instanceof HintDialogCell) {
+            out.set(AndroidUtilities.dp(3), AndroidUtilities.dp(4), AndroidUtilities.dp(3), AndroidUtilities.dp(4));
+            return;
+        }
         int horizontal = parent.getAdapter() instanceof MD3ListAdapter || view instanceof DialogCell cell && cell.collapsed ? 0 : AndroidUtilities.dp(16);
         out.set(horizontal, AndroidUtilities.dp(2), horizontal, AndroidUtilities.dp(2));
     }

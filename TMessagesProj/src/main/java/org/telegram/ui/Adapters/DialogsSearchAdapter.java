@@ -1648,6 +1648,11 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                         return super.onInterceptTouchEvent(e);
                     }
                 };
+                horizontalListView.setMaterialSearchRows(true);
+                if (CalamusMaterial.isEnabled()) {
+                    horizontalListView.setPadding(dp(13), 0, dp(13), 0);
+                    horizontalListView.setClipToPadding(false);
+                }
                 horizontalListView.setSelectorDrawableColor(Theme.getColor(Theme.key_listSelector));
                 horizontalListView.setTag(9);
                 horizontalListView.setItemAnimator(null);
