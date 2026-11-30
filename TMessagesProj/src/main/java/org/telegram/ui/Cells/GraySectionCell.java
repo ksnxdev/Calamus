@@ -11,7 +11,6 @@ package org.telegram.ui.Cells;
 import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
-import android.graphics.drawable.InsetDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.widget.Button;
@@ -99,8 +98,7 @@ public class GraySectionCell extends FrameLayout implements Theme.Colorable {
 
     public void updateColors() {
         if (isMaterialSearchStyle()) {
-            setBackground(new InsetDrawable(CalamusMaterial.surfaceDrawable(getThemedColor(Theme.key_dialogBackground), 18, false, 0),
-                    dp(16), dp(2), dp(16), dp(2)));
+            setBackground(null);
             textView.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
             rightTextView.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlueText));
         } else {
