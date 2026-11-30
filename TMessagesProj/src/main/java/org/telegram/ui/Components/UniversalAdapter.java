@@ -549,7 +549,8 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
                     view = new GraySectionCell(context, 28, resourcesProvider);
                     ((GraySectionCell) view).setNoBackground(true);
                 } else {
-                    view = new GraySectionCell(context, resourcesProvider);
+                    view = new GraySectionCell(context, resourcesProvider)
+                            .setMaterialSearchStyle(listView != null && listView.hasMaterialSearchRows());
                 }
                 break;
             case VIEW_TYPE_PROFILE_CELL:
@@ -641,7 +642,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
         UItem prevItem = getItem(position - 1);
         if (item == null) return;
         final int viewType = holder.getItemViewType();
-        final boolean divider = hasDivider(position);
+        final boolean divider = hasDivider(position) && !(listView != null && listView.hasMaterialSearchRows() && uz.ksnxdev.calamus.CalamusMaterial.isEnabled());
         updateColors(holder);
         if (viewType >= UItem.factoryViewTypeStartsWith) {
             UItem.UItemFactory<?> factory = UItem.findFactory(viewType);

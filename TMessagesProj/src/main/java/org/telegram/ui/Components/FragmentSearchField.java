@@ -303,12 +303,14 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
         bg = isSectionBackground ?
             Theme.createRoundRectDrawableShadowed(dp(20), getThemedColor(Theme.key_windowBackgroundWhite)) :
             Theme.createRoundRectDrawable(dp(20), isWhiteBackground ? getThemedColor(Theme.key_windowBackgroundWhite) : getThemedColor(Theme.key_windowBackgroundWhiteBlackText, isDark ? 0.07f : 0.05f));
-        searchIcon.setColorFilter(getThemedColor(Theme.key_windowBackgroundWhiteBlackText, 0.6f), PorterDuff.Mode.MULTIPLY);
-        closeIcon.setColorFilter(getThemedColor(Theme.key_windowBackgroundWhiteBlackText, 0.6f), PorterDuff.Mode.MULTIPLY);
+        final boolean material = uz.ksnxdev.calamus.CalamusMaterial.isEnabled();
+        final int iconColor = material ? getThemedColor(Theme.key_dialogSearchHint) : getThemedColor(Theme.key_windowBackgroundWhiteBlackText, 0.6f);
+        searchIcon.setColorFilter(iconColor, PorterDuff.Mode.MULTIPLY);
+        closeIcon.setColorFilter(iconColor, PorterDuff.Mode.MULTIPLY);
         closeIcon.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), 1, dp(17)));
-        menuIconImageView.setColorFilter(getThemedColor(Theme.key_windowBackgroundWhiteBlackText, 0.6f), PorterDuff.Mode.MULTIPLY);
+        menuIconImageView.setColorFilter(iconColor, PorterDuff.Mode.MULTIPLY);
         menuIconImageView.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), 1, dp(17)));
-        editText.setHintTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText, 0.5f));
+        editText.setHintTextColor(material ? getThemedColor(Theme.key_dialogSearchHint) : getThemedColor(Theme.key_windowBackgroundWhiteBlackText, 0.5f));
         editText.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
         editText.setCursorColor(getThemedColor(Theme.key_groupcreate_cursor));
         if (blurredBackgroundDrawable != null) {
@@ -320,7 +322,7 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
             if (view instanceof ActionBarMenuItem) {
                 final ActionBarMenuItem item = (ActionBarMenuItem) view;
                 if (item.getIconView() != null) {
-                    item.getIconView().setColorFilter(getThemedColor(Theme.key_windowBackgroundWhiteBlackText, 0.6f), PorterDuff.Mode.MULTIPLY);
+                    item.getIconView().setColorFilter(iconColor, PorterDuff.Mode.MULTIPLY);
                 }
                 view.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), 1, dp(17)));
             }

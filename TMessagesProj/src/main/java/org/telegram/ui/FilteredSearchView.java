@@ -88,6 +88,8 @@ import org.telegram.ui.Components.blur3.capture.IBlur3Capture;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
 
+import uz.ksnxdev.calamus.CalamusMaterial;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
@@ -1038,8 +1040,10 @@ public class FilteredSearchView extends FrameLayout implements NotificationCente
                     });
                     break;
                 case 2:
-                    view = new GraySectionCell(mContext);
-                    view.setBackgroundColor(Theme.getColor(Theme.key_graySection) & 0xf2ffffff);
+                    view = new GraySectionCell(mContext).setMaterialSearchStyle(recyclerListView.hasMaterialSearchRows());
+                    if (!recyclerListView.hasMaterialSearchRows() || !CalamusMaterial.isEnabled()) {
+                        view.setBackgroundColor(Theme.getColor(Theme.key_graySection) & 0xf2ffffff);
+                    }
                     break;
                 case 1:
                 default:
@@ -1275,8 +1279,10 @@ public class FilteredSearchView extends FrameLayout implements NotificationCente
         @Override
         public View getSectionHeaderView(int section, View view) {
             if (view == null) {
-                view = new GraySectionCell(mContext);
-                view.setBackgroundColor(Theme.getColor(Theme.key_graySection) & 0xf2ffffff);
+                view = new GraySectionCell(mContext).setMaterialSearchStyle(recyclerListView.hasMaterialSearchRows());
+                if (!recyclerListView.hasMaterialSearchRows() || !CalamusMaterial.isEnabled()) {
+                    view.setBackgroundColor(Theme.getColor(Theme.key_graySection) & 0xf2ffffff);
+                }
             }
             if (section == 0) {
                 view.setAlpha(0f);
@@ -1298,7 +1304,7 @@ public class FilteredSearchView extends FrameLayout implements NotificationCente
             View view;
             switch (viewType) {
                 case 0:
-                    view = new GraySectionCell(mContext);
+                    view = new GraySectionCell(mContext).setMaterialSearchStyle(recyclerListView.hasMaterialSearchRows());
                     break;
                 case 1:
                     view = new SharedLinkCell(mContext, SharedLinkCell.VIEW_TYPE_GLOBAL_SEARCH);
@@ -1416,8 +1422,10 @@ public class FilteredSearchView extends FrameLayout implements NotificationCente
         @Override
         public View getSectionHeaderView(int section, View view) {
             if (view == null) {
-                view = new GraySectionCell(mContext);
-                view.setBackgroundColor(Theme.getColor(Theme.key_graySection) & 0xf2ffffff);
+                view = new GraySectionCell(mContext).setMaterialSearchStyle(recyclerListView.hasMaterialSearchRows());
+                if (!recyclerListView.hasMaterialSearchRows() || !CalamusMaterial.isEnabled()) {
+                    view.setBackgroundColor(Theme.getColor(Theme.key_graySection) & 0xf2ffffff);
+                }
             }
             if (section == 0) {
                 view.setAlpha(0f);
@@ -1440,7 +1448,7 @@ public class FilteredSearchView extends FrameLayout implements NotificationCente
             View view;
             switch (viewType) {
                 case 0:
-                    view = new GraySectionCell(mContext);
+                    view = new GraySectionCell(mContext).setMaterialSearchStyle(recyclerListView.hasMaterialSearchRows());
                     break;
                 case 1:
                     view = new SharedDocumentCell(mContext, SharedDocumentCell.VIEW_TYPE_GLOBAL_SEARCH);
@@ -1676,7 +1684,7 @@ public class FilteredSearchView extends FrameLayout implements NotificationCente
                     break;
                 default:
                 case 2:
-                    GraySectionCell cell = new GraySectionCell(parent.getContext());
+                    GraySectionCell cell = new GraySectionCell(parent.getContext()).setMaterialSearchStyle(recyclerListView.hasMaterialSearchRows());
                     cell.setText(LocaleController.getString(R.string.SearchMessages));
                     view = cell;
                     break;
@@ -1959,8 +1967,10 @@ public class FilteredSearchView extends FrameLayout implements NotificationCente
         arrayList.add(new ThemeDescription(recyclerListView, ThemeDescription.FLAG_CHECKBOX, new Class[]{DialogCell.class}, new String[]{"checkBox"}, null, null, null, Theme.key_windowBackgroundWhite));
         arrayList.add(new ThemeDescription(recyclerListView, ThemeDescription.FLAG_CHECKBOXCHECK, new Class[]{DialogCell.class}, new String[]{"checkBox"}, null, null, null, Theme.key_checkboxCheck));
 
-        arrayList.add(new ThemeDescription(recyclerListView, ThemeDescription.FLAG_SECTIONS, new Class[]{GraySectionCell.class}, new String[]{"textView"}, null, null, null, Theme.key_graySectionText));
-        arrayList.add(new ThemeDescription(recyclerListView, ThemeDescription.FLAG_CELLBACKGROUNDCOLOR | ThemeDescription.FLAG_SECTIONS, new Class[]{GraySectionCell.class}, null, null, null, Theme.key_graySection));
+        if (!recyclerListView.hasMaterialSearchRows() || !CalamusMaterial.isEnabled()) {
+            arrayList.add(new ThemeDescription(recyclerListView, ThemeDescription.FLAG_SECTIONS, new Class[]{GraySectionCell.class}, new String[]{"textView"}, null, null, null, Theme.key_graySectionText));
+            arrayList.add(new ThemeDescription(recyclerListView, ThemeDescription.FLAG_CELLBACKGROUNDCOLOR | ThemeDescription.FLAG_SECTIONS, new Class[]{GraySectionCell.class}, null, null, null, Theme.key_graySection));
+        }
 
         arrayList.add(new ThemeDescription(emptyView.title, ThemeDescription.FLAG_TEXTCOLOR, null, null, null, null, Theme.key_windowBackgroundWhiteBlackText));
         arrayList.add(new ThemeDescription(emptyView.subtitle, ThemeDescription.FLAG_TEXTCOLOR, null, null, null, null, Theme.key_windowBackgroundWhiteGrayText));

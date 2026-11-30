@@ -55,6 +55,7 @@ import org.telegram.ui.Adapters.DialogsSearchAdapter;
 import org.telegram.ui.Adapters.FiltersView;
 import org.telegram.ui.Cells.ContextLinkCell;
 import org.telegram.ui.Cells.DialogCell;
+import org.telegram.ui.Cells.GraySectionCell;
 import org.telegram.ui.Cells.HashtagSearchCell;
 import org.telegram.ui.Cells.ProfileSearchCell;
 import org.telegram.ui.Cells.SharedAudioCell;
@@ -71,6 +72,8 @@ import org.telegram.ui.FilteredSearchView;
 import org.telegram.ui.PremiumPreviewFragment;
 import org.telegram.ui.ReportBottomSheet;
 import org.telegram.ui.SearchAdsInfoBottomSheet;
+
+import uz.ksnxdev.calamus.CalamusMaterial;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -309,6 +312,7 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
         searchListView.setItemAnimator(itemAnimator);
         searchListView.setPivotY(0);
         searchListView.setClipToPadding(false);
+        searchListView.setMaterialSearchRows(true);
         searchListView.setAdapter(dialogsSearchAdapter);
         searchListView.setVerticalScrollBarEnabled(true);
         searchListView.setInstantClick(true);
@@ -342,6 +346,7 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
 
         noMediaFiltersSearchView = new FilteredSearchView(parent);
         noMediaFiltersSearchView.recyclerListView.setClipToPadding(false);
+        noMediaFiltersSearchView.recyclerListView.setMaterialSearchRows(true);
         noMediaFiltersSearchView.recyclerListView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
@@ -401,6 +406,7 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
         channelsSearchListView.setLayoutManager(channelsSearchLayoutManager = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
         channelsSearchListView.setAnimateEmptyView(true, RecyclerListView.EMPTY_VIEW_ANIMATION_TYPE_ALPHA);
         channelsSearchListView.setClipToPadding(false);
+        channelsSearchListView.setMaterialSearchRows(true);
 
         loadingView = new FlickerLoadingView(context);
         loadingView.setViewType(1);
@@ -476,6 +482,7 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
         botsSearchListView.setItemAnimator(botsItemAnimator);
         botsSearchListView.setPivotY(0);
         botsSearchListView.setClipToPadding(false);
+        botsSearchListView.setMaterialSearchRows(true);
         botsSearchListView.setVerticalScrollBarEnabled(true);
         botsSearchListView.setInstantClick(true);
         botsSearchListView.setVerticalScrollbarPosition(LocaleController.isRTL ? RecyclerListView.SCROLLBAR_POSITION_LEFT : RecyclerListView.SCROLLBAR_POSITION_RIGHT);
@@ -554,6 +561,7 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
         hashtagSearchListView.setLayoutManager(hashtagSearchLayoutManager = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
         hashtagSearchListView.setAnimateEmptyView(true, RecyclerListView.EMPTY_VIEW_ANIMATION_TYPE_ALPHA);
         hashtagSearchListView.setClipToPadding(false);
+        hashtagSearchListView.setMaterialSearchRows(true);
 
         loadingView = new FlickerLoadingView(context);
         loadingView.setViewType(1);
@@ -610,6 +618,7 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
         postsAreNew = false; // MessagesController.getGlobalMainSettings().getInt("searchpostsnew", 0) < 3;
         postsSearchContainer = new PostsSearchContainer(context, fragment);
         postsSearchContainer.listView.setClipToPadding(false);
+        postsSearchContainer.listView.setMaterialSearchRows(true);
         postsSearchContainer.listView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
@@ -1171,7 +1180,7 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
     public void getThemeDescriptions(ArrayList<ThemeDescription> arrayList) {
         for (int i = 0; i < searchListView.getChildCount(); ++i) {
             View child = searchListView.getChildAt(i);
-            if (child instanceof ProfileSearchCell || child instanceof DialogCell || child instanceof HashtagSearchCell) {
+            if (!CalamusMaterial.isEnabled() && (child instanceof ProfileSearchCell || child instanceof DialogCell || child instanceof HashtagSearchCell)) {
                 arrayList.add(new ThemeDescription(child, ThemeDescription.FLAG_BACKGROUND, null, null, null, null, Theme.key_windowBackgroundWhite));
             }
         }
@@ -1202,42 +1211,40 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
         }, Theme.key_actionBarActionModeDefaultIcon));
     }
 
-    public void updateColors() {
-        for (int i = 0; i < getChildCount(); i++) {
-            if (getChildAt(i) instanceof FilteredSearchView) {
-                RecyclerListView recyclerListView = ((FilteredSearchView) getChildAt(i)).recyclerListView;
-                int count = recyclerListView.getChildCount();
-                for (int a = 0; a < count; a++) {
-                    View child = recyclerListView.getChildAt(a);
-                    if (child instanceof DialogCell) {
-                        ((DialogCell) child).update(0);
-                    }
-                }
+    private void updateSearchListColors(RecyclerListView list) {
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View child = list.getChildAt(i);
+            if (child instanceof GraySectionCell) {
+                ((GraySectionCell) child).updateColors();
+            } else if (CalamusMaterial.isEnabled() &&
+                    (child instanceof ProfileSearchCell || child instanceof DialogCell || child instanceof HashtagSearchCell)) {
+                child.setBackground(null);
+            }
+            if (child instanceof DialogCell) {
+                ((DialogCell) child).update(0);
             }
         }
-        int n = viewsByType.size();
-        for (int i = 0; i < n; i++) {
-            View v = viewsByType.valueAt(i);
-            if (v instanceof FilteredSearchView) {
-                RecyclerListView recyclerListView = ((FilteredSearchView) v).recyclerListView;
-                int count = recyclerListView.getChildCount();
-                for (int a = 0; a < count; a++) {
-                    View child = recyclerListView.getChildAt(a);
-                    if (child instanceof DialogCell) {
-                        ((DialogCell) child).update(0);
-                    }
-                }
+        list.invalidate();
+    }
+
+    public void updateColors() {
+        updateSearchListColors(searchListView);
+        updateSearchListColors(channelsSearchListView);
+        updateSearchListColors(botsSearchListView);
+        updateSearchListColors(hashtagSearchListView);
+        updateSearchListColors(postsSearchContainer.listView);
+        for (int i = 0; i < getChildCount(); i++) {
+            if (getChildAt(i) instanceof FilteredSearchView filtered) {
+                updateSearchListColors(filtered.recyclerListView);
+            }
+        }
+        for (int i = 0; i < viewsByType.size(); i++) {
+            if (viewsByType.valueAt(i) instanceof FilteredSearchView filtered) {
+                updateSearchListColors(filtered.recyclerListView);
             }
         }
         if (noMediaFiltersSearchView != null) {
-            RecyclerListView recyclerListView = noMediaFiltersSearchView.recyclerListView;
-            int count = recyclerListView.getChildCount();
-            for (int a = 0; a < count; a++) {
-                View child = recyclerListView.getChildAt(a);
-                if (child instanceof DialogCell) {
-                    ((DialogCell) child).update(0);
-                }
-            }
+            updateSearchListColors(noMediaFiltersSearchView.recyclerListView);
         }
         if (postsSearchContainer != null) {
             postsSearchContainer.updateColors();
@@ -1641,6 +1648,7 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
                     filteredSearchView.setBlurredBackgroundDrawableFactory(blurredBackgroundDrawableFactory);
                 }
                 filteredSearchView.recyclerListView.setClipToPadding(false);
+                filteredSearchView.recyclerListView.setMaterialSearchRows(true);
                 filteredSearchView.recyclerListView.addOnScrollListener(new RecyclerView.OnScrollListener() {
                     @Override
                     public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {

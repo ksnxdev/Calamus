@@ -52,6 +52,7 @@ import java.util.ArrayList;
 import me.vkryl.android.animator.ListAnimator;
 import me.vkryl.android.animator.ReplaceAnimator;
 import me.vkryl.core.lambda.Destroyable;
+import uz.ksnxdev.calamus.CalamusMaterial;
 
 @SuppressLint("ViewConstructor")
 public class BotKeyboardView extends LinearLayout implements InAppKeyboardInsetView, ReplaceAnimator.Callback {
@@ -88,7 +89,7 @@ public class BotKeyboardView extends LinearLayout implements InAppKeyboardInsetV
     }
 
     public void updateColors() {
-        AndroidUtilities.setScrollViewEdgeEffectColor(scrollView, getThemedColor(Theme.key_chat_emojiPanelBackground));
+        AndroidUtilities.setScrollViewEdgeEffectColor(scrollView, getPanelColor());
         for (int i = 0; i < buttonViews.size(); i++) {
             buttonViews.get(i).updateColors();
         }
@@ -239,18 +240,21 @@ public class BotKeyboardView extends LinearLayout implements InAppKeyboardInsetV
             int textColor = getThemedColor(Theme.key_chat_botKeyboardButtonText);
 
             if (button.style != null) {
+                int styleColorKey = -1;
                 if (button.style.bg_primary) {
-                    color = Theme.multAlpha(getThemedColor(Theme.key_botKeyboard_button_primary), 0.8f);
-                    pressed = ColorUtils.compositeColors(getThemedColor(Theme.key_listSelector), color);
-                    textColor = Color.WHITE;
+                    styleColorKey = Theme.key_botKeyboard_button_primary;
                 } else if (button.style.bg_danger) {
-                    color = Theme.multAlpha(getThemedColor(Theme.key_botKeyboard_button_danger), 0.8f);
-                    pressed = ColorUtils.compositeColors(getThemedColor(Theme.key_listSelector), color);
-                    textColor = Color.WHITE;
+                    styleColorKey = Theme.key_botKeyboard_button_danger;
                 } else if (button.style.bg_success) {
-                    color = Theme.multAlpha(getThemedColor(Theme.key_botKeyboard_button_success), 0.8f);
+                    styleColorKey = Theme.key_botKeyboard_button_success;
+                }
+                if (styleColorKey != -1) {
+                    color = getThemedColor(styleColorKey);
+                    if (!CalamusMaterial.isEnabled()) {
+                        color = Theme.multAlpha(color, 0.8f);
+                        textColor = Color.WHITE;
+                    }
                     pressed = ColorUtils.compositeColors(getThemedColor(Theme.key_listSelector), color);
-                    textColor = Color.WHITE;
                 }
             }
 
@@ -272,6 +276,10 @@ public class BotKeyboardView extends LinearLayout implements InAppKeyboardInsetV
             return 0;
         }
         return isFullSize ? panelHeight : botButtons.rows.size() * dp(buttonHeight) + dp(BORDER_MARGIN * 2) + (botButtons.rows.size() - 1) * dp(MIDDLE_MARGIN);
+    }
+
+    private int getPanelColor() {
+        return getThemedColor(CalamusMaterial.isEnabled() ? Theme.key_chat_messagePanelBackground : Theme.key_chat_emojiPanelBackground);
     }
 
     private int getThemedColor(int key) {
@@ -307,7 +315,7 @@ public class BotKeyboardView extends LinearLayout implements InAppKeyboardInsetV
         super.dispatchDraw(canvas);
         float navbarAlpha = AndroidUtilities.getNavigationBarThirdButtonsFactor(navigationBarHeight);
         if (navbarAlpha > 0) {
-            final int color = Theme.multAlpha(getThemedColor(Theme.key_chat_emojiPanelBackground), navbarAlpha);
+            final int color = Theme.multAlpha(getPanelColor(), navbarAlpha);
             if (lastFadeColor != color) {
                 fadeDrawable.setColors(new int[] {color, Theme.multAlpha(color, 0.66f), ColorUtils.setAlphaComponent(color, 0)});
                 lastFadeColor = color;

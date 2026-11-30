@@ -2689,6 +2689,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     private boolean ignoreClipChild;
     private uz.ksnxdev.calamus.MaterialCardDecoration materialCardDecoration;
     private boolean materialCardRows;
+    private boolean materialSearchRows;
 
     public boolean hasMaterialCardRows() {
         return materialCardRows;
@@ -2696,6 +2697,15 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
     public void setMaterialCardRows(boolean enabled) {
         materialCardRows = enabled;
+        invalidateItemDecorations();
+    }
+
+    public boolean hasMaterialSearchRows() {
+        return materialSearchRows;
+    }
+
+    public void setMaterialSearchRows(boolean enabled) {
+        materialSearchRows = enabled;
         invalidateItemDecorations();
     }
 

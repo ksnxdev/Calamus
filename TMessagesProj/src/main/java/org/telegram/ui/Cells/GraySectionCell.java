@@ -11,6 +11,7 @@ package org.telegram.ui.Cells;
 import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
+import android.graphics.drawable.InsetDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.widget.Button;
@@ -30,6 +31,8 @@ import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
 
 import java.util.List;
+
+import uz.ksnxdev.calamus.CalamusMaterial;
 
 public class GraySectionCell extends FrameLayout implements Theme.Colorable {
 
@@ -77,22 +80,41 @@ public class GraySectionCell extends FrameLayout implements Theme.Colorable {
     }
 
     private boolean noBackground;
+    private boolean materialSearchStyle;
+
+    public GraySectionCell setMaterialSearchStyle(boolean enabled) {
+        materialSearchStyle = enabled;
+        updateColors();
+        return this;
+    }
+
+    private boolean isMaterialSearchStyle() {
+        return materialSearchStyle && CalamusMaterial.isEnabled();
+    }
+
     public void setNoBackground(boolean no) {
         this.noBackground = no;
         updateColors();
     }
 
     public void updateColors() {
-        setBackgroundColor(noBackground ? 0 : getThemedColor(Theme.key_graySection));
-        textView.setTextColor(getThemedColor(Theme.key_graySectionText));
-        rightTextView.setTextColor(getThemedColor(Theme.key_graySectionText));
+        if (isMaterialSearchStyle()) {
+            setBackground(new InsetDrawable(CalamusMaterial.surfaceDrawable(getThemedColor(Theme.key_dialogBackground), 18, false, 0),
+                    dp(16), dp(2), dp(16), dp(2)));
+            textView.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
+            rightTextView.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlueText));
+        } else {
+            setBackgroundColor(noBackground ? 0 : getThemedColor(Theme.key_graySection));
+            textView.setTextColor(getThemedColor(Theme.key_graySectionText));
+            rightTextView.setTextColor(getThemedColor(Theme.key_graySectionText));
+        }
     }
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(
                 MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(dp(layerHeight), MeasureSpec.EXACTLY));
+                MeasureSpec.makeMeasureSpec(dp(isMaterialSearchStyle() ? Math.max(40, layerHeight) : layerHeight), MeasureSpec.EXACTLY));
     }
 
     public void setLayerHeight(int dp){
@@ -151,6 +173,9 @@ public class GraySectionCell extends FrameLayout implements Theme.Colorable {
     }
 
     public static void createThemeDescriptions(List<ThemeDescription> descriptions, RecyclerListView listView) {
+        if (listView.hasMaterialSearchRows() && CalamusMaterial.isEnabled()) {
+            return;
+        }
         descriptions.add(new ThemeDescription(listView, 0, new Class[]{GraySectionCell.class}, new String[]{"textView"}, null, null, null, Theme.key_graySectionText));
         descriptions.add(new ThemeDescription(listView, 0, new Class[]{GraySectionCell.class}, new String[]{"rightTextView"}, null, null, null, Theme.key_graySectionText));
         descriptions.add(new ThemeDescription(listView, ThemeDescription.FLAG_CELLBACKGROUNDCOLOR, new Class[]{GraySectionCell.class}, null, null, null, Theme.key_graySection));

@@ -61,11 +61,13 @@ public final class CalamusMaterial {
         put(colors, secondary, Theme.key_chats_unreadCounterMuted,
                 Theme.key_windowBackgroundWhiteGrayText, Theme.key_windowBackgroundWhiteGrayText2, Theme.key_windowBackgroundWhiteGrayText3, Theme.key_dialogTextGray, Theme.key_dialogTextGray2, Theme.key_actionBarDefaultSubtitle, Theme.key_actionBarDefaultIcon, Theme.key_actionBarDefaultSearchPlaceholder, Theme.key_actionBarDefaultSubmenuItemIcon, Theme.key_chats_message, Theme.key_chats_date, Theme.key_chat_inTimeText, Theme.key_chat_outTimeText, Theme.key_chat_messagePanelHint, Theme.key_chat_messagePanelIcons, Theme.key_glass_tabUnselected);
         put(colors, primary, Theme.key_switchTrackChecked, Theme.key_switchTrackBlueChecked,
-                Theme.key_windowBackgroundWhiteValueText, Theme.key_dialogTextBlue2, Theme.key_windowBackgroundWhiteBlueText, Theme.key_windowBackgroundWhiteBlueText2, Theme.key_windowBackgroundWhiteBlueText3, Theme.key_windowBackgroundWhiteBlueHeader, Theme.key_windowBackgroundWhiteLinkText, Theme.key_dialogTextBlue, Theme.key_dialogTextLink, Theme.key_actionBarTabActiveText, Theme.key_actionBarTabLine, Theme.key_featuredStickers_addButton, Theme.key_featuredStickers_addButtonPressed, Theme.key_chats_unreadCounter, Theme.key_glass_tabSelected, Theme.key_glass_tabSelectedText, Theme.key_chat_messageLinkIn, Theme.key_chat_messageLinkOut, Theme.key_chat_inReplyNameText, Theme.key_chat_outReplyNameText, Theme.key_chat_outSentCheck, Theme.key_chat_outSentCheckSelected, Theme.key_chat_outSentCheckRead, Theme.key_chat_messagePanelSend, Theme.key_cgGradient1, Theme.key_cgGradient2);
+                Theme.key_windowBackgroundWhiteValueText, Theme.key_dialogTextBlue2, Theme.key_windowBackgroundWhiteBlueText, Theme.key_windowBackgroundWhiteBlueText2, Theme.key_windowBackgroundWhiteBlueText3, Theme.key_windowBackgroundWhiteBlueText4, Theme.key_windowBackgroundWhiteBlueHeader, Theme.key_windowBackgroundWhiteLinkText, Theme.key_dialogTextBlue, Theme.key_dialogTextLink, Theme.key_actionBarTabActiveText, Theme.key_actionBarTabLine, Theme.key_featuredStickers_addButton, Theme.key_featuredStickers_addButtonPressed, Theme.key_chats_unreadCounter, Theme.key_glass_tabSelected, Theme.key_glass_tabSelectedText, Theme.key_chat_messageLinkIn, Theme.key_chat_messageLinkOut, Theme.key_chat_inReplyNameText, Theme.key_chat_outReplyNameText, Theme.key_chat_outSentCheck, Theme.key_chat_outSentCheckSelected, Theme.key_chat_outSentCheckRead, Theme.key_chat_messagePanelSend, Theme.key_cgGradient1, Theme.key_cgGradient2);
         put(colors, onPrimary, Theme.key_switchTrackBlueThumbChecked,
                 Theme.key_featuredStickers_buttonText, Theme.key_chats_unreadCounterText);
         put(colors, onContainer,
                 Theme.key_chats_actionIcon);
+        put(colors, primary, Theme.key_chat_messagePanelCursor, Theme.key_groupcreate_cursor);
+        put(colors, secondary, Theme.key_actionBarTabUnactiveText);
         put(colors, outline,
                 Theme.key_switchTrack);
         put(colors, tonal(seed, 7, dark ? 30 : 90), Theme.key_divider);
@@ -87,8 +89,17 @@ public final class CalamusMaterial {
         put(colors, onSurface, Theme.key_groupcreate_spanText, Theme.key_chat_botSwitchToInlineText);
         put(colors, container, Theme.key_graySection);
         put(colors, secondary, Theme.key_graySectionText);
-        put(colors, tonal(seed, 28, 40), Theme.key_chat_messagePanelVoiceBackground);
-        put(colors, 0xffffffff, Theme.key_chat_messagePanelVoicePressed);
+        int action = tonal(seed, 24, dark ? 35 : 84);
+        int onAction = tonal(seed, 14, dark ? 95 : 16);
+        put(colors, action, Theme.key_chat_messagePanelVoiceBackground);
+        put(colors, onAction, Theme.key_chat_messagePanelVoicePressed);
+        int keyboardButton = tonal(seed, 9, dark ? 25 : 89);
+        put(colors, keyboardButton, Theme.key_chat_botKeyboardButtonBackground);
+        put(colors, ColorUtils.blendARGB(keyboardButton, primary, 0.14f), Theme.key_chat_botKeyboardButtonBackgroundPressed);
+        put(colors, onSurface, Theme.key_chat_botKeyboardButtonText);
+        put(colors, primaryContainer, Theme.key_botKeyboard_button_primary);
+        put(colors, tonal(0xffba1a1a, 25, dark ? 30 : 90), Theme.key_botKeyboard_button_danger);
+        put(colors, tonal(0xff307749, 22, dark ? 30 : 90), Theme.key_botKeyboard_button_success);
         put(colors, onContainer, Theme.key_chat_messagePanelVoiceDuration);
         int fileSecondary = ColorUtils.blendARGB(secondary, onSurface, 0.65f);
         put(colors, onSurface, Theme.key_chat_inReplyMessageText, Theme.key_chat_outReplyMessageText);

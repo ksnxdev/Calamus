@@ -11,6 +11,10 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.DialogCell;
 import org.telegram.ui.Cells.HeaderCell;
+import org.telegram.ui.Cells.HashtagSearchCell;
+import org.telegram.ui.Cells.ProfileSearchCell;
+import org.telegram.ui.Cells.TextCell;
+import org.telegram.ui.Cells.TopicSearchCell;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UItem;
@@ -25,6 +29,10 @@ public final class MaterialCardDecoration extends RecyclerView.ItemDecoration {
         if (!CalamusMaterial.isEnabled()) return false;
         if (parent.getLayoutManager() instanceof androidx.recyclerview.widget.GridLayoutManager grid && grid.getSpanCount() > 1) return false;
         if (view instanceof DialogCell) return true;
+        if (parent.hasMaterialSearchRows()) {
+            return view instanceof ProfileSearchCell || view instanceof TopicSearchCell
+                    || view instanceof HashtagSearchCell || view instanceof TextCell;
+        }
         if (!(view.getLayoutParams() instanceof RecyclerView.LayoutParams)) return false;
         RecyclerView.ViewHolder holder = parent.getChildViewHolder(view);
         if (holder == null || holder.getAdapterPosition() == RecyclerView.NO_POSITION) return false;

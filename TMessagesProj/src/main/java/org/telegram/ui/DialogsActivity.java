@@ -7679,6 +7679,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
             if (searchTabsView == null && searchViewPager != null && !onlyDialogsAdapter && communityId == 0) {
                 searchTabsView = searchViewPager.createTabsView(false, ViewPagerFixed.SELECTOR_TYPE_BUBBLE_STYLE);
+                if (uz.ksnxdev.calamus.CalamusMaterial.isEnabled()) {
+                    searchTabsView.setColors(Theme.key_actionBarTabLine, Theme.key_chats_actionIcon,
+                            Theme.key_actionBarTabUnactiveText, Theme.key_listSelector, Theme.key_dialogBackground);
+                }
                 searchTabsAndFiltersLayout.addView(searchTabsView, 0, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL));
             } else if (searchTabsAndFiltersLayout != null && onlyDialogsAdapter && communityId == 0) {
                 AndroidUtilities.removeFromParent(searchTabsView);

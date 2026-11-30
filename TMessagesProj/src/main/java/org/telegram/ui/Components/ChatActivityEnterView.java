@@ -229,6 +229,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 
+import uz.ksnxdev.calamus.CalamusMaterial;
 import uz.unnarsx.cherrygram.chats.gemini.GeminiButtonsLayout;
 import uz.unnarsx.cherrygram.chats.gemini.GeminiSDKImplementation;
 import uz.unnarsx.cherrygram.core.configs.CherrygramChatsConfig;
@@ -3383,7 +3384,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     }
 
                     final float r = dpf2(19);
-                    paint.setColor(iOSMessageInputFieldAvailable() ? Color.TRANSPARENT : uz.ksnxdev.calamus.CalamusMaterial.filledActionColor(resourcesProvider));
+                    paint.setColor(iOSMessageInputFieldAvailable() && !CalamusMaterial.isEnabled() ? Color.TRANSPARENT : CalamusMaterial.filledActionColor(resourcesProvider));
                     final float margin = dpf2(3);
                     final float height = dpf2(38);
                     final float width = dpf2(38);
@@ -6986,8 +6987,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
         audioVideoButtonContainer.setAlpha(audioVideoButtonContainerForbidden ? 0.5f : 1.0f);
         audioVideoButtonContainer.invalidate();
-        audioVideoSendButton.setColorFilter(new PorterDuffColorFilter(audioVideoButtonContainerForbidden ?
-            getThemedColor(Theme.key_glass_defaultIcon) : iOSMessageInputFieldAvailable() ? getThemedColor(Theme.key_actionBarActionModeDefaultIcon) : Color.WHITE, PorterDuff.Mode.SRC_IN));
+        updateRecordButtonIconColor();
         audioVideoSendButton.invalidate();
         updateFieldHint(false);
         boolean currentModeVideo = isInVideoMode;
@@ -10926,7 +10926,8 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (botKeyboardView != null) {
             botKeyboardView.updateColors();
         }
-        audioVideoSendButton.setColorFilter(new PorterDuffColorFilter(audioVideoButtonContainerForbidden ? getThemedColor(Theme.key_glass_defaultIcon) : Color.WHITE, PorterDuff.Mode.SRC_IN));
+        updateRecordButtonIconColor();
+        audioVideoButtonContainer.invalidate();
         emojiButton.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_glass_defaultIcon), PorterDuff.Mode.SRC_IN));
         emojiButton.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)));
         deleteRichDraftButton.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_glass_defaultIcon), PorterDuff.Mode.SRC_IN));
@@ -15653,7 +15654,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
 
         public int getFillColor() {
-            return uz.ksnxdev.calamus.CalamusMaterial.filledActionColor(resourcesProvider);
+            return CalamusMaterial.filledActionColor(resourcesProvider);
         }
 
         public final AnimatedFloat open = new AnimatedFloat(this, 0, 420, CubicBezierInterpolator.EASE_OUT_QUINT);
@@ -15793,7 +15794,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }
                 canvas.clipPath(path);
                 if (loadingShown > 0) {
-                    loadingPaint.setColor(0xFFFFFFFF);
+                    loadingPaint.setColor(inverseDrawableColor);
                     loadingPaint.setAlpha((int) (0xFF * loadingShown));
                     final float R = dp(8.66f);
                     AndroidUtilities.rectTmp.set(right - w / 2.0f - R, cy - R, right - w / 2.0f + R, cy + R);
@@ -15960,23 +15961,28 @@ public class ChatActivityEnterView extends FrameLayout implements
         private int inverseDrawableColor;
 
         public void updateColors() {
-            int color = isNewDesignSendButton ? Color.WHITE : Theme.getColor(Theme.key_chat_messagePanelSend, resourcesProvider);
+            boolean materialFilledButton = isNewDesignSendButton && CalamusMaterial.isEnabled();
+            int color = materialFilledButton ? Theme.getColor(Theme.key_chat_messagePanelVoicePressed, resourcesProvider) :
+                    isNewDesignSendButton ? Color.WHITE : Theme.getColor(Theme.key_chat_messagePanelSend, resourcesProvider);
             if (color != drawableColor) {
                 drawableColor = color;
                 drawable.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
             }
-            int c = ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_glass_defaultIcon, resourcesProvider), 0xb4);
+            int c = ColorUtils.setAlphaComponent(materialFilledButton ? color : Theme.getColor(Theme.key_glass_defaultIcon, resourcesProvider), 0xb4);
             if (c != inactiveDrawableColor) {
                 inactiveDrawableColor = c;
                 inactiveDrawable.setColorFilter(new PorterDuffColorFilter(c, PorterDuff.Mode.SRC_IN));
             }
-            int inverseColor = Theme.getColor(Theme.key_chat_messagePanelVoicePressed, resourcesProvider);
+            int inverseColor = CalamusMaterial.isEnabled() && !isNewDesignSendButton ? Color.WHITE :
+                    Theme.getColor(Theme.key_chat_messagePanelVoicePressed, resourcesProvider);
             if (inverseColor != inverseDrawableColor) {
                 inverseDrawableColor = inverseColor;
                 drawableInverse.setColorFilter(new PorterDuffColorFilter(inverseColor, PorterDuff.Mode.SRC_IN));
             }
             if (isNewDesignSendButton) {
-                backgroundPaint.setColor(uz.ksnxdev.calamus.CalamusMaterial.filledActionColor(resourcesProvider));
+                backgroundPaint.setColor(CalamusMaterial.filledActionColor(resourcesProvider));
+                priceText.setTextColor(inverseColor);
+                count.setTextColor(inverseColor);
             } else if (shouldDrawBackground()) {
                 backgroundPaint.setColor(getFillColor());
             } else {
@@ -16539,10 +16545,21 @@ public class ChatActivityEnterView extends FrameLayout implements
         invalidate();
     }
 
+    private void updateRecordButtonIconColor() {
+        int color;
+        if (audioVideoButtonContainerForbidden) {
+            color = getThemedColor(Theme.key_glass_defaultIcon);
+        } else if (CalamusMaterial.isEnabled()) {
+            color = getThemedColor(Theme.key_chat_messagePanelVoicePressed);
+        } else {
+            color = iOSMessageInputFieldAvailable() ? getThemedColor(Theme.key_actionBarActionModeDefaultIcon) : Color.WHITE;
+        }
+        audioVideoSendButton.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
+    }
+
     public void updateAudioVideoButton() {
         if (audioVideoSendButton != null) {
-            audioVideoSendButton.setColorFilter(new PorterDuffColorFilter(audioVideoButtonContainerForbidden ?
-                    getThemedColor(Theme.key_glass_defaultIcon) : iOSMessageInputFieldAvailable() ? getThemedColor(Theme.key_actionBarActionModeDefaultIcon) : Color.WHITE, PorterDuff.Mode.SRC_IN));
+            updateRecordButtonIconColor();
 
             audioVideoSendButton.reloadState();
             audioVideoSendButton.invalidate();
