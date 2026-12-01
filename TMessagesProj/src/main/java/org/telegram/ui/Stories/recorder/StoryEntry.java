@@ -513,6 +513,9 @@ public class StoryEntry {
 
         if (scale && enoughMemory && SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_AVERAGE) {
             Bitmap bitmap = decode.decode(opts);
+            if (bitmap == null) {
+                return null;
+            }
 
             final float scaleX = maxWidth / (float) bitmap.getWidth(), scaleY = maxHeight / (float) bitmap.getHeight();
             float s = Math.max(scaleX, scaleY);
@@ -523,7 +526,13 @@ public class StoryEntry {
 
             Bitmap scaledBitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
 
-            Utilities.libyuvARGBSaleBitmap(bitmap, scaledBitmap, Utilities.libyuv_ScaleFilter.Box);
+            if (!Utilities.libyuvARGBSaleBitmap(bitmap, scaledBitmap, Utilities.libyuv_ScaleFilter.Box)) {
+                scaledBitmap.recycle();
+                scaledBitmap = Bitmap.createScaledBitmap(bitmap, w, h, true);
+            }
+            if (scaledBitmap != bitmap) {
+                bitmap.recycle();
+            }
 
             int blurRadius = Utilities.clamp(Math.round(1f / s), 8, 0);
 //            if (allowBlur && blurRadius > 0) {
