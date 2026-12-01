@@ -322,43 +322,24 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
         addButton.setVisibility(value ? VISIBLE : GONE);
     }
 
-    private boolean isAdmin, isOwner;
+    private boolean isAdmin, isOwner, showAddTag;
     public void setAdminRole(String role, boolean isAdmin, boolean isOwner, boolean canAddTag, View.OnClickListener onClick) {
         if (adminTextView == null) {
             return;
         }
         this.isAdmin = isAdmin;
         this.isOwner = isOwner;
-        final int color;
-        if (isOwner) {
-            color = Theme.getColor(Theme.key_chat_tagCreator, resourcesProvider);
-        } else if (isAdmin) {
-            color = Theme.getColor(Theme.key_chat_tagAdmin, resourcesProvider);
-        } else if (canAddTag && TextUtils.isEmpty(role)) {
-            color = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
-        } else {
-            color = Theme.getColor(Theme.key_chat_inAdminText, resourcesProvider);
-        }
-        adminTextView.setTextColor(color);
-        if (isAdmin || isOwner) {
-            adminTextView.setText(role);
+        showAddTag = !isAdmin && !isOwner && canAddTag && TextUtils.isEmpty(role);
+        adminTextView.setText(showAddTag ? getString(R.string.AddTag) : role);
+        if (isAdmin || isOwner || showAddTag) {
             adminTextView.setPadding(dp(6), dp(0.66f), dp(6), dp(1));
             adminTextView.setTranslationX(dp(6));
-            adminTextView.setBackground(Theme.createRoundRectDrawable(dp(32), Theme.multAlpha(color, .12f)));
-            adminTextView.setOnClickListener(onClick);
-        } else if (canAddTag && TextUtils.isEmpty(role)) {
-            adminTextView.setText(getString(R.string.AddTag));
-            adminTextView.setPadding(dp(6), dp(0.66f), dp(6), dp(1));
-            adminTextView.setTranslationX(dp(6));
-            adminTextView.setBackground(Theme.createRadSelectorDrawable(Theme.multAlpha(color, .12f), dp(32), dp(32)));
-            adminTextView.setOnClickListener(onClick);
         } else {
-            adminTextView.setText(role);
             adminTextView.setPadding(0, 0, 0, 0);
             adminTextView.setTranslationX(0);
-            adminTextView.setBackground(null);
-            adminTextView.setOnClickListener(onClick);
         }
+        adminTextView.setOnClickListener(onClick);
+        updateColors();
         adminTextView.setVisibility(role != null || canAddTag ? VISIBLE : GONE);
         if (role != null || canAddTag) {
             CharSequence text = adminTextView.getText();
@@ -823,6 +804,21 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
 
     @Override
     public void updateColors() {
+        if (adminTextView == null) {
+            return;
+        }
+        if (isAdmin || isOwner) {
+            int color = Theme.getChatAdminTagColor(isOwner, resourcesProvider);
+            adminTextView.setTextColor(color);
+            adminTextView.setBackground(Theme.createRoundRectDrawable(dp(32), Theme.multAlpha(color, .12f)));
+        } else if (showAddTag) {
+            int color = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
+            adminTextView.setTextColor(color);
+            adminTextView.setBackground(Theme.createRadSelectorDrawable(Theme.multAlpha(color, .12f), dp(32), dp(32)));
+        } else {
+            adminTextView.setTextColor(Theme.getColor(Theme.key_chat_inAdminText, resourcesProvider));
+            adminTextView.setBackground(null);
+        }
     }
 
     public void setSelfAsSavedMessages(boolean value) {

@@ -9093,6 +9093,14 @@ public class Theme {
         return currentColors.get(key);
     }
 
+    public static int getChatAdminTagColor(boolean owner, ResourcesProvider provider) {
+        boolean dark = provider != null ? provider.isDark() : isCurrentThemeDark();
+        if (owner) {
+            return dark ? 0xffcda8ff : 0xff6233a5;
+        }
+        return dark ? 0xff86dca0 : 0xff21633e;
+    }
+
     public static int getColor(int key) {
         return getColor(key, null, false);
     }

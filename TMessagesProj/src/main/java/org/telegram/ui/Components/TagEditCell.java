@@ -394,7 +394,7 @@ public class TagEditCell extends LinearLayout {
         final String rankStr = rank == null ? (owner ? getString(R.string.ChatTagOwner) : admin ? getString(R.string.ChatTagAdmin) : "") : rank;
         SpannableStringBuilder tag = new SpannableStringBuilder(rankStr);
         if (owner || admin) {
-            final int textColor = owner ? 0xFF955CDB : 0xFF40A920;
+            final int textColor = Theme.getChatAdminTagColor(owner, resourcesProvider);
             final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             bgPaint.setColor(Theme.multAlpha(textColor, 0.10f));
             tag.setSpan(new ReplacementSpan() {
@@ -406,9 +406,11 @@ public class TagEditCell extends LinearLayout {
                 @Override
                 public void draw(@NonNull Canvas canvas, CharSequence text, int start, int end, float x, int top, int y, int bottom, @NonNull Paint paint) {
                     final float cy = (top + bottom) / 2f, h = dp(19);
+                    final int previousColor = paint.getColor();
                     paint.setColor(textColor);
                     canvas.drawRoundRect(x, cy - h / 2f, x + textWidth + dp(11.33f), cy + h / 2f, h / 2f, h / 2f, bgPaint);
                     canvas.drawText(rankStr, x + dpf2(5.66f), bottom - dp(6), paint);
+                    paint.setColor(previousColor);
                 }
             }, 0, tag.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         } else {

@@ -22433,18 +22433,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
             if (adminLayout != null) {
                 int color;
-                if (currentMessageObject.shouldDrawWithoutBackground()) {
+                if (adminLayoutIsAdmin) {
+                    color = Theme.getChatAdminTagColor(adminLayoutIsOwner, resourcesProvider);
+                } else if (currentMessageObject.shouldDrawWithoutBackground()) {
                     color = getThemedColor(Theme.key_chat_stickerReplyNameText);
                 } else if (currentMessageObject.isOutOwner()) {
                     color = getThemedColor(isDrawSelectionBackground() ? Theme.key_chat_outAdminSelectedText : Theme.key_chat_outAdminText);
                 } else {
-                    if (adminLayoutIsOwner) {
-                        color = getThemedColor(Theme.key_chat_tagCreator);
-                    } else if (adminLayoutIsAdmin) {
-                        color = getThemedColor(Theme.key_chat_tagAdmin);
-                    } else {
-                        color = getThemedColor(isDrawSelectionBackground() ? Theme.key_chat_inAdminSelectedText : Theme.key_chat_inAdminText);
-                    }
+                    color = getThemedColor(isDrawSelectionBackground() ? Theme.key_chat_inAdminSelectedText : Theme.key_chat_inAdminText);
                 }
                 Theme.chat_adminPaint.setColor(color);
 
