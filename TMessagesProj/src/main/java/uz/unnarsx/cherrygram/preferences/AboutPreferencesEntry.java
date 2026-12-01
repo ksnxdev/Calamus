@@ -136,7 +136,7 @@ public class AboutPreferencesEntry extends BaseCGPreferencesEntry {
         } else if (item.id == exteraRow) {
             Browser.openUrl(getContext(), "https://github.com/exteraSquad/exteraGram");
         } else if (item.id == policyRow) {
-            presentFragment(new ksnxdev.calamus.CalamusPrivacyActivity());
+            Browser.openUrl(getContext(), Constants.CALAMUS_PRIVACY_URL);
         }
     }
 
