@@ -2594,13 +2594,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     getProfileActivityHelper().getProfileBackground(getParentLayout().getSafeLastFragment(), getDialogId());
                 } else if (id == ProfileActivityHelper.OPTION_APPLY_PROFILE_BACKGROUND) {
                     getProfileActivityHelper().applyProfileBackground(getParentLayout().getSafeLastFragment(), getDialogId());
-                } else if (id == ProfileActivityHelper.OPTION_USER_INFO) {
-                    final TLRPC.User user = getMessagesController().getUser(getDialogId());
-                    if (user != null) {
-                        getProfileActivityHelper().showCherryUserInfo(getParentLayout().getSafeLastFragment(), getDialogId());
-                    } else {
-                        final TLRPC.Chat chat = getMessagesController().getChat(-getDialogId());
-                        if (chat != null) getProfileActivityHelper().showRestrictionReason(getParentLayout().getSafeLastFragment(), chat);
+                } else if (id == ProfileActivityHelper.OPTION_RESTRICTION_INFO) {
+                    final TLRPC.Chat chat = getMessagesController().getChat(-getDialogId());
+                    if (chat != null) {
+                        getProfileActivityHelper().showRestrictionReason(getParentLayout().getSafeLastFragment(), chat);
                     }
                 } else if (id == -1) {
                     if (sharedMediaLayout != null && sharedMediaLayout.scrollSlidingTextTabStrip != null && sharedMediaLayout.scrollSlidingTextTabStrip.isReordering()) {
@@ -12608,8 +12605,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             otherItem.addSubItem(report, R.drawable.msg_report, LocaleController.getString(R.string.ReportBot)).setColors(getThemedColor(Theme.key_text_RedRegular), getThemedColor(Theme.key_text_RedRegular));
         }
 
-        if (!selfUser && !myProfile) {
-            getProfileActivityHelper().injectCherryInfo(otherItem);
+        if (userId == 0 && !myProfile) {
+            getProfileActivityHelper().injectRestrictionInfo(otherItem);
         }
 
         if (selfUser && !myProfile) {

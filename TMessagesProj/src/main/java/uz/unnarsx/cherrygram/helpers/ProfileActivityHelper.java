@@ -63,7 +63,6 @@ import java.util.ArrayList;
 
 import uz.unnarsx.cherrygram.core.CherrygramLogger;
 import uz.unnarsx.cherrygram.core.configs.CherrygramAppearanceConfig;
-import uz.unnarsx.cherrygram.donates.BadgeHelper;
 import uz.unnarsx.cherrygram.donates.DonatesManager;
 import uz.unnarsx.cherrygram.misc.Constants;
 import uz.unnarsx.cherrygram.preferences.CherrygramPreferencesNavigator;
@@ -94,7 +93,7 @@ public class ProfileActivityHelper extends BaseController {
     public final static int OPTION_BOOST_CHANNEL = 1001;
     public final static int OPTION_GET_PROFILE_BACKGROUND = 1002;
     public final static int OPTION_APPLY_PROFILE_BACKGROUND = 1003;
-    public final static int OPTION_USER_INFO = 1004;
+    public final static int OPTION_RESTRICTION_INFO = 1004;
 
     public void injectCherryFeats(ActionBarMenuItem otherItem, TLRPC.User user, TLRPC.EncryptedChat currentEncryptedChat, boolean isBot) {
         long emojiDocumentId = UserObject.getProfileEmojiId(user);
@@ -115,9 +114,9 @@ public class ProfileActivityHelper extends BaseController {
         }
     }
 
-    public void injectCherryInfo(ActionBarMenuItem otherItem) {
+    public void injectRestrictionInfo(ActionBarMenuItem otherItem) {
         otherItem.addColoredGap();
-        otherItem.addSubItem(ProfileActivityHelper.OPTION_USER_INFO, R.drawable.icon_json_solar, getString(R.string.Info));
+        otherItem.addSubItem(ProfileActivityHelper.OPTION_RESTRICTION_INFO, R.drawable.icon_json_solar, getString(R.string.Info));
     }
 
     public void injectPhoneNumber(
@@ -238,34 +237,6 @@ public class ProfileActivityHelper extends BaseController {
                 AndroidUtilities.runOnUIThread(() -> fragment.presentFragment(new PeerColorActivity(0).startOnProfile().setOnApplied(fragment)), 300);
             }
         });
-    }
-
-    public void showCherryUserInfo(BaseFragment baseFragment, long userID) {
-        boolean isCGPremium = false; // cgPremium
-        boolean isDonated = DonatesManager.INSTANCE.didUserDonate2(userID);
-        boolean isDonatedForMarketplace = DonatesManager.INSTANCE.didUserDonateForMarketplace(userID);
-        boolean hasCustomEmojiColor = BadgeHelper.Companion.hasCustomUserColor(userID);
-        String customColor = BadgeHelper.Companion.getUserColorString(userID);
-
-        boolean isBlocked = DonatesManager.INSTANCE.isUserBlocked(userID);
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("isCherryPremium: ").append(isCGPremium)
-                .append("\nisDonated: ").append(isDonated)
-                .append("\nisDonatedForMarketplace: ").append(isDonatedForMarketplace)
-                .append("\n\nhasCustomEmojiColor: ").append(hasCustomEmojiColor);
-
-        if (customColor != null && hasCustomEmojiColor) {
-            sb.append("\ncustomColor: ").append(customColor);
-        }
-
-        sb.append("\n\nisBlocked: ").append(isBlocked);
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(baseFragment.getParentActivity(), baseFragment.getResourceProvider());
-        builder.setTitle(getString(R.string.Info));
-        builder.setMessage(sb);
-        builder.setPositiveButton(getString(R.string.OK), null);
-        baseFragment.showDialog(builder.create());
     }
 
     public void showRestrictionReason(BaseFragment baseFragment, TLRPC.Chat chat) {

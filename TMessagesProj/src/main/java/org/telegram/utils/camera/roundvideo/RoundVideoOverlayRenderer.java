@@ -8,9 +8,7 @@ import android.util.Size;
 
 import androidx.annotation.NonNull;
 
-import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.R;
-import org.telegram.ui.Components.RLottieNative;
+import ksnxdev.calamus.RoundVideoWatermark;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -31,7 +29,6 @@ final class RoundVideoOverlayRenderer {
     private static final float SWITCH_OLD_SHARP_BLEND_RADIUS = 2f;
     private static final long TEMPORAL_RESET_NS = 100_000_000L;
     private static final double TEMPORAL_TIME_CONSTANT_NS = 280_000_000.0;
-    private static final int LOGO_FRAME_COUNT = 27;
 
     private static final int TEXTURE_BLUR = 0;
     private static final int TEXTURE_BLUR_TEMP = 1;
@@ -260,7 +257,6 @@ final class RoundVideoOverlayRenderer {
     private final int[] frameBuffers = new int[8];
     private final int[] textures = new int[10];
 
-    private int logoFrame;
     private int historyReadTexture = TEXTURE_BLUR;
     private int historyWriteTexture = TEXTURE_BLUR_TEMP;
     private int switchOldBackgroundTexture = TEXTURE_BLUR;
@@ -301,7 +297,7 @@ final class RoundVideoOverlayRenderer {
                 ? new Program(TEXTURE_VERTEX_SHADER, WATERMARK_FRAGMENT_SHADER)
                 : null;
 
-        float[] textureData = new float[TEXTURE_BUFFER_WATERMARK + LOGO_FRAME_COUNT * 24];
+        float[] textureData = new float[TEXTURE_BUFFER_WATERMARK + 24];
         setTextureCoordinates(textureData, TEXTURE_NORMAL, 0f, 1f, 1f, 0f);
 
         float[] vertexData = new float[48];
@@ -576,10 +572,9 @@ final class RoundVideoOverlayRenderer {
         GLES20.glEnable(GLES20.GL_BLEND);
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
 
-        int frame = logoFrame++ % LOGO_FRAME_COUNT;
         bindProgram(
                 watermarkProgram,
-                TEXTURE_BUFFER_WATERMARK + frame * 24,
+                TEXTURE_BUFFER_WATERMARK,
                 VERTEX_WATERMARK
         );
         bindTexture(0, TEXTURE_WATERMARK, watermarkProgram.textureHandle);
@@ -911,27 +906,10 @@ final class RoundVideoOverlayRenderer {
     private void createWatermarkAtlas(float[] vertexData, float[] textureData) {
         configureTexture(TEXTURE_WATERMARK, GLES20.GL_LINEAR);
         WatermarkAtlas atlas = getWatermarkAtlas(outputSize);
-        for (int frame = 0; frame < LOGO_FRAME_COUNT; frame++) {
-            int x = frame % 8;
-            int y = frame / 8;
-            int textureOffset = TEXTURE_BUFFER_WATERMARK + frame * 24;
-            setTriangleTextureCoordinates(
-                    textureData,
-                    textureOffset,
-                    0f,
-                    atlas.logoAtlasHeight / (float) atlas.height,
-                    atlas.textSize / (float) atlas.width,
-                    1f
-            );
-            setTriangleTextureCoordinates(
-                    textureData,
-                    textureOffset + 12,
-                    atlas.frameSize * x / (float) atlas.width,
-                    atlas.frameSize * y / (float) atlas.height,
-                    atlas.frameSize * (x + 1) / (float) atlas.width,
-                    atlas.frameSize * (y + 1) / (float) atlas.height
-            );
-        }
+        setTriangleTextureCoordinates(textureData, TEXTURE_BUFFER_WATERMARK,
+                0f, atlas.logoSize / (float) atlas.height, atlas.textSize / (float) atlas.width, 1f);
+        setTriangleTextureCoordinates(textureData, TEXTURE_BUFFER_WATERMARK + 12,
+                0f, 0f, atlas.logoSize / (float) atlas.width, atlas.logoSize / (float) atlas.height);
 
         float textScale = atlas.textSize / (float) outputSize;
         setTriangleVertexCoordinates(
@@ -942,7 +920,7 @@ final class RoundVideoOverlayRenderer {
                 1f,
                 -1f + textScale * 2f
         );
-        float logoScale = atlas.frameSize / (float) outputSize;
+        float logoScale = atlas.logoSize / (float) outputSize;
         setTriangleVertexCoordinates(
                 vertexData,
                 VERTEX_WATERMARK + 18,
@@ -974,59 +952,24 @@ final class RoundVideoOverlayRenderer {
                 : outputSize == 480 ? cachedWatermark480 : null;
         if (cached != null) return cached;
 
-        int textSize = Math.round(outputSize * 372f / 1536f);
-        int logoSize = Math.round(outputSize * 0.2f);
-        int logoOffset = Math.round(outputSize * 28f / 1536f);
-        int frameSize = logoSize - logoOffset * 2;
-        int logoAtlasWidth = frameSize * 8;
-        int logoAtlasHeight = frameSize * 4;
-        int atlasWidth = Math.max(logoAtlasWidth, textSize);
-        int atlasHeight = logoAtlasHeight + textSize;
-
-        RLottieNative lottie = RLottieNative.createFromRawJson(
-                AndroidUtilities.readRes(R.raw.plane_logo_plain)
-        );
-        if (lottie == null) throw new IllegalStateException("Unable to load watermark animation");
-        Bitmap frameBitmap = Bitmap.createBitmap(logoSize, logoSize, Bitmap.Config.ARGB_8888);
+        int textSize = RoundVideoWatermark.textSize(outputSize);
+        int logoSize = RoundVideoWatermark.logoSize(outputSize);
+        int atlasWidth = (Math.max(logoSize, textSize) + 3) & ~3;
+        int atlasHeight = logoSize + textSize;
         Bitmap atlasBitmap = Bitmap.createBitmap(atlasWidth, atlasHeight, Bitmap.Config.ALPHA_8);
+        Bitmap logo = RoundVideoWatermark.createLogo(logoSize);
+        Bitmap text = RoundVideoWatermark.createText(textSize);
         Canvas canvas = new Canvas(atlasBitmap);
-        for (int frame = 0; frame < LOGO_FRAME_COUNT; frame++) {
-            int x = frame % 8;
-            int y = frame / 8;
-            lottie.getFrame(frame * 2, frameBitmap, true);
-            canvas.drawBitmap(frameBitmap, frameSize * x - logoOffset, frameSize * y - logoOffset, null);
-        }
-
-        Bitmap text = AndroidUtilities.getBitmapFromRaw(R.raw.round_blur_overlay_text_cherry);
-        if (text != null) {
-            Bitmap scaled = Bitmap.createScaledBitmap(text, textSize, textSize, true);
-            Bitmap alpha = scaled.extractAlpha();
-            canvas.drawBitmap(alpha, 0f, logoAtlasHeight, null);
-            alpha.recycle();
-            scaled.recycle();
-            text.recycle();
-        }
-
-        if (atlasBitmap.getRowBytes() != atlasWidth) {
-            atlasBitmap.recycle();
-            frameBitmap.recycle();
-            lottie.recycle();
-            throw new IllegalStateException("Unexpected watermark atlas stride");
-        }
-        ByteBuffer pixels = ByteBuffer.allocateDirect(atlasWidth * atlasHeight);
+        canvas.drawBitmap(logo, 0, 0, null);
+        canvas.drawBitmap(text, 0, logoSize, null);
+        atlasWidth = atlasBitmap.getRowBytes();
+        ByteBuffer pixels = ByteBuffer.allocateDirect(atlasBitmap.getByteCount());
         atlasBitmap.copyPixelsToBuffer(pixels);
-        pixels.position(0);
-        WatermarkAtlas result = new WatermarkAtlas(
-                atlasWidth,
-                atlasHeight,
-                textSize,
-                frameSize,
-                logoAtlasHeight,
-                pixels
-        );
+        pixels.flip();
         atlasBitmap.recycle();
-        frameBitmap.recycle();
-        lottie.recycle();
+        logo.recycle();
+        text.recycle();
+        WatermarkAtlas result = new WatermarkAtlas(atlasWidth, atlasHeight, textSize, logoSize, pixels);
         if (outputSize == 360) cachedWatermark360 = result;
         else if (outputSize == 480) cachedWatermark480 = result;
         return result;
@@ -1229,23 +1172,20 @@ final class RoundVideoOverlayRenderer {
         final int width;
         final int height;
         final int textSize;
-        final int frameSize;
-        final int logoAtlasHeight;
+        final int logoSize;
         final ByteBuffer pixels;
 
         WatermarkAtlas(
                 int width,
                 int height,
                 int textSize,
-                int frameSize,
-                int logoAtlasHeight,
+                int logoSize,
                 @NonNull ByteBuffer pixels
         ) {
             this.width = width;
             this.height = height;
             this.textSize = textSize;
-            this.frameSize = frameSize;
-            this.logoAtlasHeight = logoAtlasHeight;
+            this.logoSize = logoSize;
             this.pixels = pixels;
         }
     }

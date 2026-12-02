@@ -76,7 +76,7 @@ public class AboutPreferencesEntry extends BaseCGPreferencesEntry {
                         IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom,
                         R.drawable.settings_refresh_filled_solar,
                         getString(R.string.UP_Category_Updates),
-                        "@CalamusGram"
+                        getString(R.string.UP_CheckForUpdates)
                 )
                 .slug(DeeplinkHelper.DeepLinksRepo.CG_Updater_Bottom_Sheet)
         );
@@ -124,7 +124,9 @@ public class AboutPreferencesEntry extends BaseCGPreferencesEntry {
         if (item.id == readmeRow) {
             Browser.openUrl(getContext(), Constants.CG_GITHUB_URL + "#readme");
         } else if (item.id == updatesRow) {
-            getMessagesController().openByUserName("CalamusGram", this, 1);
+            if (getParentActivity() instanceof LaunchActivity launchActivity) {
+                launchActivity.checkAppUpdate(true, null);
+            }
         } else if (item.id == debugPrefsRow) {
             CherrygramPreferencesNavigator.INSTANCE.createDebug(this);
         } else if (item.id == channelRow) {

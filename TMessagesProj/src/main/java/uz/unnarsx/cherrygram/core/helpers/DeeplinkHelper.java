@@ -152,7 +152,7 @@ public class DeeplinkHelper {
                 fragment = CherrygramPreferencesNavigator.INSTANCE.createTabs(hostFragment);
             }
             case DeepLinksRepo.CG_Updater_Bottom_Sheet -> {
-                LaunchActivity.instance.showUpdaterBottomSheet(hostFragment, false, null);
+                LaunchActivity.instance.checkAppUpdate(true, null);
                 return;
             }
             case DeepLinksRepo.CG_Username_Limits -> {
@@ -348,7 +348,7 @@ public class DeeplinkHelper {
                     return;
                 }
                 case DeepLinksRepoDeprecated.CG_Updater_Bottom_Sheet, "updates" -> {
-                    LaunchActivity.instance.showUpdaterBottomSheet(fragment, false, null);
+                    LaunchActivity.instance.checkAppUpdate(true, progress);
                     return;
                 }
                 case DeepLinksRepoDeprecated.CG_Username_Limits -> {

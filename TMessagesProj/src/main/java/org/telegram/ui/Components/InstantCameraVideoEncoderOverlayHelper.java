@@ -1,7 +1,6 @@
 package org.telegram.ui.Components;
 
 import android.graphics.Bitmap;
-import android.graphics.Canvas;
 import android.opengl.GLES20;
 import android.opengl.GLUtils;
 
@@ -10,6 +9,8 @@ import androidx.annotation.RawRes;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.R;
+
+import ksnxdev.calamus.RoundVideoWatermark;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -30,7 +31,6 @@ public class InstantCameraVideoEncoderOverlayHelper {
     
     private static final int TEXTURE_BUFFER_NORMAL_POSITION = 0;
     private static final int TEXTURE_BUFFER_Y_REVERSE_POSITION = 8;
-    private static final int TEXTURE_BUFFER_WATERMARK_LOGO_POSITION = 16;
 
     private final int videoWidth, videoHeight;
 
@@ -42,8 +42,6 @@ public class InstantCameraVideoEncoderOverlayHelper {
     private final FloatBuffer attributeVertexBuffer;
     private final FloatBuffer attributeTextureBuffer;
 
-    private int logoFrame = 0;
-
     private final int[] glFrameBuffers = new int[1];
     private final int[] glTextures = new int[5];
 
@@ -51,7 +49,7 @@ public class InstantCameraVideoEncoderOverlayHelper {
         this.videoWidth = width;
         this.videoHeight = height;
 
-        final float[] texData = new float[8 * (27 + 2)];
+        final float[] texData = new float[16];
         setTextureCords(texData, TEXTURE_BUFFER_NORMAL_POSITION, 0, 1, 1, 0);
         setTextureCords(texData, TEXTURE_BUFFER_Y_REVERSE_POSITION, 0, 0, 1, 1);
 
@@ -67,58 +65,19 @@ public class InstantCameraVideoEncoderOverlayHelper {
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
 
             if (i == TEXTURE_INDEX_WATERMARK_LOGO) {
-                final int logoSize = Math.round(width * 0.2f);
-                final int logoOffset = Math.round(width * 28 / 1536f);
-                final int trueSize = logoSize - logoOffset - logoOffset;
-
-                final RLottieNative rLottie = RLottieNative.createFromRawJson(AndroidUtilities.readRes(R.raw.round_overlay_animation_cherry));
-                final Bitmap logoBitmap = Bitmap.createBitmap(logoSize, logoSize, Bitmap.Config.ARGB_8888);
-
-                Bitmap bitmap = Bitmap.createBitmap(trueSize * 8, trueSize * 4, Bitmap.Config.ALPHA_8);
-                Canvas canvas = new Canvas(bitmap);
-                for (int x = 0; x < 8; x++) {
-                    for (int y = 0; y < 4; y++) {
-                        final int index = y * 8 + x;
-                        if (index >= 27) {
-                            continue;
-                        }
-
-                        final float l, t, r, b;
-                        l = x / 8f;
-                        t = y / 4f;
-                        r = (x + 1) / 8f;
-                        b = (y + 1) / 4f;
-
-                        setTextureCords(texData, TEXTURE_BUFFER_WATERMARK_LOGO_POSITION + index * 8, l, t, r, b);
-                        rLottie.getFrame(index * 2, logoBitmap, true);
-                        canvas.drawBitmap(logoBitmap, trueSize * x - logoOffset, trueSize * y - logoOffset, null);
-                    }
-                }
-
-                float scale2 = (float) trueSize / videoWidth;
-                setVertexCords(verData, VERTEX_BUFFER_WATERMARK_LOGO_POSITION, -1, -1f + scale2 * 2f, -1f + scale2 * 2f, -1);
-
+                final int logoSize = RoundVideoWatermark.logoSize(width);
+                final float scale = (float) logoSize / videoWidth;
+                setVertexCords(verData, VERTEX_BUFFER_WATERMARK_LOGO_POSITION, -1, -1f + scale * 2f, -1f + scale * 2f, -1);
+                Bitmap bitmap = RoundVideoWatermark.createLogo(logoSize);
                 GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0);
-
                 bitmap.recycle();
-                logoBitmap.recycle();
-                rLottie.recycle();
             } else if (i == TEXTURE_INDEX_WATERMARK_TEXT) {
-                final int logoSize = Math.round(width * 372f / 1536f);
-                float scale = (float) logoSize / videoWidth;
+                final int textSize = RoundVideoWatermark.textSize(width);
+                final float scale = (float) textSize / videoWidth;
                 setVertexCords(verData, VERTEX_BUFFER_WATERMARK_TEXT_POSITION, 1f - scale * 2f, -1f + scale * 2f, 1, -1);
-
-                Bitmap bitmap = AndroidUtilities.getBitmapFromRaw(R.raw.round_blur_overlay_text_cherry);
-                if (bitmap != null) {
-                    Bitmap sBitmap = Bitmap.createScaledBitmap(bitmap, logoSize, logoSize, true);
-                    Bitmap aBitmap = sBitmap.extractAlpha();
-
-                    GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, aBitmap, 0);
-
-                    aBitmap.recycle();
-                    sBitmap.recycle();
-                    bitmap.recycle();
-                }
+                Bitmap bitmap = RoundVideoWatermark.createText(textSize);
+                GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0);
+                bitmap.recycle();
             } else  {
                 GLES20.glTexImage2D(
                         GLES20.GL_TEXTURE_2D,
@@ -253,12 +212,9 @@ public class InstantCameraVideoEncoderOverlayHelper {
 
                     GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, glTextures[TEXTURE_INDEX_WATERMARK_TEXT]);
                 } else {
-                    final int frame = logoFrame % 27;
-                    logoFrame += 1;
-
                     GLES20.glVertexAttribPointer(program.attributePositionHandle, 3, GLES20.GL_FLOAT, false, 12, attributeVertexBuffer.position(VERTEX_BUFFER_WATERMARK_LOGO_POSITION));
                     GLES20.glEnableVertexAttribArray(program.attributePositionHandle);
-                    GLES20.glVertexAttribPointer(program.attributeTextureHandle, 2, GLES20.GL_FLOAT, false, 8, attributeTextureBuffer.position(TEXTURE_BUFFER_WATERMARK_LOGO_POSITION + frame * 8));
+                    GLES20.glVertexAttribPointer(program.attributeTextureHandle, 2, GLES20.GL_FLOAT, false, 8, attributeTextureBuffer.position(TEXTURE_BUFFER_Y_REVERSE_POSITION));
                     GLES20.glEnableVertexAttribArray(program.attributeTextureHandle);
 
                     GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, glTextures[TEXTURE_INDEX_WATERMARK_LOGO]);

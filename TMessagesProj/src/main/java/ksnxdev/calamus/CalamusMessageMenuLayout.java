@@ -50,6 +50,7 @@ public final class CalamusMessageMenuLayout extends FrameLayout {
     public static boolean enabled(MessageObject message, View view) {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                 && !AndroidUtilities.isTablet()
+                && CalamusRemoteConfig.isIosMessageMenuEnabled()
                 && CherrygramMessagesConfig.INSTANCE.getBlurMessageMenuBackground()
                 && message != null && !message.isSecretMedia()
                 && message.getGroupId() == 0 && view instanceof ChatMessageCell

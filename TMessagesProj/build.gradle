@@ -226,6 +226,7 @@ android {
 
     defaultConfig {
         buildConfigField "String", "CALAMUS_BLOCKLIST_URL", groovy.json.JsonOutput.toJson(calamusBlocklistUrl)
+        buildConfigField "int", "CALAMUS_VERSION_CODE", Integer.parseInt(APP_VERSION_CODE).toString()
         buildConfigField "String", "CALAMUS_VERSION_NAME", groovy.json.JsonOutput.toJson(project.findProperty('CALAMUS_VERSION_NAME') ?: APP_VERSION_NAME)
         buildConfigField "boolean", "CALAMUS_FIREBASE_ENABLED", rootProject.ext.calamusFirebaseEnabled.toString()
         buildConfigField "int", "CALAMUS_API_ID", calamusApiConfigured ? calamusApiId : '0'

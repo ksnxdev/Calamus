@@ -532,6 +532,8 @@
     <string name="UP_BTBeta">Beta</string>
     <string name="UP_InstallBetas">Install Beta Versions</string>
     <string name="UP_Auto_OTA">Check on launch</string>
+    <string name="CalamusUpdateTitle">Update Calamus</string>
+    <string name="CalamusUpdateAvailable">Calamus %1$s is available. You can download it from GitHub.</string>
     <string name="UP_CheckForUpdates">Check for updates</string>
     <string name="UP_UpdateAvailable">Update available!</string>
     <string name="UP_Version">Version</string>

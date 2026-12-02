@@ -8,6 +8,8 @@
 
 package org.telegram.ui;
 
+import ksnxdev.calamus.CalamusRemoteConfig;
+
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.formatPluralString;
 import static org.telegram.messenger.LocaleController.formatString;
@@ -6111,11 +6113,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     public void checkAppUpdate(boolean force, Browser.Progress progress, boolean updateAlways) {
         if ("ksnxdev.calamus".equals(ApplicationLoader.getApplicationId())) {
-            if (progress != null) progress.end();
-            if (force && getLastFragment() != null) {
-                BulletinFactory.of(getLastFragment()).createSimpleBulletin(R.raw.chats_infotip,
-                        getString(R.string.CG_ManualUpdates)).show();
-            }
+            checkCalamusUpdate(force, progress);
             return;
         }
         /*if (!ApplicationLoader.isStandaloneBuild() && !ApplicationLoader.isBetaBuild()) {
@@ -6214,6 +6212,47 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         if (progress != null) {
             progress.init();
         }
+    }
+
+    private final Runnable calamusUpdateCheck = () -> checkCalamusUpdate(false, null);
+
+    private void checkCalamusUpdate(boolean manual, Browser.Progress progress) {
+        if (!isResumed || isFinishing() || isDestroyed()) {
+            if (progress != null) progress.end();
+            return;
+        }
+        if (progress != null) progress.init();
+        CalamusRemoteConfig.refresh(manual, success -> {
+            if (progress != null) progress.end();
+            if (!isResumed || isFinishing() || isDestroyed()) return;
+
+            CalamusRemoteConfig.Config update = CalamusRemoteConfig.newerRelease(manual);
+            BaseFragment fragment = getLastFragment();
+            long delay = success ? CalamusRemoteConfig.CHECK_INTERVAL_MS : 60_000L;
+            if (fragment != null && !SharedConfig.appLocked && !SharedConfig.isWaitingForPasscodeEnter
+                    && fragment.getVisibleDialog() == null) {
+                if (update != null && (success || manual)) {
+                    AlertDialog dialog = new AlertDialog.Builder(this, fragment.getResourceProvider())
+                            .setTitle(getString(R.string.CalamusUpdateTitle))
+                            .setMessage(LocaleController.formatString(R.string.CalamusUpdateAvailable, update.versionName))
+                            .setPositiveButton(getString(R.string.AppUpdateNow), (d, which) -> Browser.openUrl(this, update.releaseUrl))
+                            .setNegativeButton(getString(R.string.Cancel), null)
+                            .create();
+                    if (fragment.showDialog(dialog) != null) {
+                        CalamusRemoteConfig.markPromptShown(update);
+                    } else {
+                        delay = 30_000L;
+                    }
+                } else if (manual) {
+                    BulletinFactory.of(fragment).createSimpleBulletin(R.raw.chats_infotip,
+                            getString(success ? R.string.YourVersionIsLatest : R.string.ErrorOccurred)).show();
+                }
+            } else if (success && update != null) {
+                delay = 30_000L;
+            }
+            AndroidUtilities.cancelRunOnUIThread(calamusUpdateCheck);
+            AndroidUtilities.runOnUIThread(calamusUpdateCheck, delay);
+        });
     }
 
     public Dialog showAlertDialog(AlertDialog.Builder builder) {
@@ -6891,6 +6930,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onPause() {
         super.onPause();
+        AndroidUtilities.cancelRunOnUIThread(calamusUpdateCheck);
         ksnxdev.calamus.extera.ExteraPluginManager.getInstance().appEvent("app_pause");
         ksnxdev.calamus.plugins.PluginManager.getInstance(this).event("app.background");
         isResumed = false;
