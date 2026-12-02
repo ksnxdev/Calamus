@@ -642,7 +642,9 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
         UItem prevItem = getItem(position - 1);
         if (item == null) return;
         final int viewType = holder.getItemViewType();
-        final boolean divider = hasDivider(position) && !(listView != null && listView.hasMaterialSearchRows() && uz.ksnxdev.calamus.CalamusMaterial.isEnabled());
+        final boolean divider = hasDivider(position) && !(listView != null && (listView.hasMaterialSearchRows()
+                || listView.hasMaterialSegmentedRows())
+                && uz.ksnxdev.calamus.CalamusMaterial.isEnabled());
         updateColors(holder);
         if (viewType >= UItem.factoryViewTypeStartsWith) {
             UItem.UItemFactory<?> factory = UItem.findFactory(viewType);

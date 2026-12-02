@@ -75,6 +75,10 @@ public class SeekBarView extends FrameLayout {
     private int transitionThumbX;
     private int separatorsCount;
     private int lineWidthDp = 3;
+    private Path playedWave;
+    private Paint playedWavePaint;
+    private float waveOffset;
+    private long waveFrameTime;
 
     private boolean twoSided;
     private final Theme.ResourcesProvider resourcesProvider;
@@ -171,6 +175,26 @@ public class SeekBarView extends FrameLayout {
 
     public void setSeparatorsCount(int separatorsCount) {
         this.separatorsCount = separatorsCount;
+    }
+
+    public void setWavyProgress(boolean enabled) {
+        if (enabled == (playedWave != null)) return;
+        if (enabled) {
+            playedWave = new Path();
+            playedWavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            playedWavePaint.setStyle(Paint.Style.STROKE);
+            playedWavePaint.setStrokeCap(Paint.Cap.ROUND);
+            playedWavePaint.setStrokeJoin(Paint.Join.ROUND);
+        } else {
+            playedWave = null;
+            playedWavePaint = null;
+        }
+        waveFrameTime = 0;
+        invalidate();
+    }
+
+    protected boolean isWavePlaying() {
+        return false;
     }
 
     public void setColors(int inner, int outer) {
@@ -451,11 +475,14 @@ public class SeekBarView extends FrameLayout {
         float left = selectorWidth / 2f, right = getMeasuredWidth() - selectorWidth / 2;
         float top = centerY - AndroidUtilities.dp(lineWidthDp) / 2f, bottom = centerY + AndroidUtilities.dp(lineWidthDp) / 2f;
 
-        rect.set(left, top, right, bottom);
+        boolean wavy = playedWave != null && !twoSided && minProgress < 0 && separatorsCount <= 1;
+        float remainingStart = wavy ? left + thumbX : left;
+        rect.set(remainingStart, top, right, bottom);
         drawProgressBar(canvas, rect, innerPaint1);
-        if (bufferedProgress > 0) {
+        float bufferedEnd = left + bufferedProgress * (getMeasuredWidth() - selectorWidth);
+        if (bufferedEnd > remainingStart) {
             innerPaint1.setColor(getThemedColor(Theme.key_player_progressCachedBackground));
-            rect.set(left, top, selectorWidth / 2f + bufferedProgress * (getMeasuredWidth() - selectorWidth), bottom);
+            rect.set(remainingStart, top, bufferedEnd, bottom);
             drawProgressBar(canvas, rect, innerPaint1);
         }
         if (twoSided) {
@@ -465,6 +492,8 @@ public class SeekBarView extends FrameLayout {
             } else {
                 canvas.drawRect(thumbX + selectorWidth / 2, getMeasuredHeight() / 2 - AndroidUtilities.dp(1), getMeasuredWidth() / 2, getMeasuredHeight() / 2 + AndroidUtilities.dp(1), outerPaint1);
             }
+        } else if (wavy) {
+            drawPlayedWave(canvas, left, centerY, thumbX);
         } else {
             if (minProgress >= 0) {
                 rect.set(left + minProgress * (right - left), top, left + thumbX, bottom);
@@ -532,6 +561,40 @@ public class SeekBarView extends FrameLayout {
         if (needInvalidate) {
             postInvalidateOnAnimation();
         }
+    }
+
+    private void drawPlayedWave(Canvas canvas, float left, float centerY, float length) {
+        if (length <= 0) {
+            waveFrameTime = 0;
+            return;
+        }
+        float wavelength = dp(18);
+        boolean animate = !pressed && isShown() && isWavePlaying()
+                && (Build.VERSION.SDK_INT < 26 || android.animation.ValueAnimator.areAnimatorsEnabled());
+        if (animate) {
+            long now = SystemClock.uptimeMillis();
+            if (waveFrameTime != 0) {
+                waveOffset = (waveOffset + wavelength * Math.min(now - waveFrameTime, 32) / 1100f) % wavelength;
+            }
+            waveFrameTime = now;
+            postInvalidateOnAnimation();
+        } else {
+            waveFrameTime = 0;
+        }
+        float taper = dp(6);
+        float amplitude = dp(3);
+        float step = dp(1);
+        playedWave.rewind();
+        playedWave.moveTo(left, centerY);
+        for (float x = step; x < length; x += step) {
+            float envelope = Math.min(1f, Math.min(x, length - x) / taper);
+            float wave = (float) Math.sin((x - waveOffset) * 2 * Math.PI / wavelength);
+            playedWave.lineTo(left + x, centerY + amplitude * envelope * wave);
+        }
+        playedWave.lineTo(left + length, centerY);
+        playedWavePaint.setStrokeWidth(dp(lineWidthDp));
+        playedWavePaint.setColor(outerPaint1.getColor());
+        canvas.drawPath(playedWave, playedWavePaint);
     }
 
     private ArrayList<Pair<Float, CharSequence>> timestamps;

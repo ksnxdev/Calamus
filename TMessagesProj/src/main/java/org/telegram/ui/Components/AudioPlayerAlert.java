@@ -344,6 +344,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
 
                 LayoutParams layoutParams = (LayoutParams) listView.getLayoutParams();
                 layoutParams.topMargin = ActionBar.getCurrentActionBarHeight() + AndroidUtilities.statusBarHeight;
+                boolean material = uz.ksnxdev.calamus.CalamusMaterial.isEnabled();
+                if (material) {
+                    availableHeight = Math.max(0, availableHeight - layoutParams.topMargin);
+                }
 
                 layoutParams = (LayoutParams) actionBarShadow.getLayoutParams();
                 layoutParams.topMargin = ActionBar.getCurrentActionBarHeight() + AndroidUtilities.statusBarHeight;
@@ -353,7 +357,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
 
                 int contentSize = dp(179 + (!isMyList() && !noforwards ? 52 : 0));
                 if (playlist.size() > 1) {
-                    contentSize += backgroundPaddingTop + playlist.size() * dp(56);
+                    int rowHeight = dp(56) + (material ? 2 * dp(1) : 0);
+                    contentSize += backgroundPaddingTop + playlist.size() * rowHeight;
+                    if (material) contentSize += dp(8);
                 }
                 int padding;
                 if (searching || keyboardVisible) {
@@ -474,8 +480,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
 
                     if (isProfilePlaylist) {
                         actionBar.setVisibility(View.VISIBLE);
-                        actionBar.setTranslationY(Math.max(0, top - backgroundPaddingTop - dp(10) + dp(6) * (1.0f - actionBarSlide) - actionBar.getTop()));
-                        actionBarShadow.setTranslationY(Math.max(0, top - backgroundPaddingTop - dp(10) + dp(6) * (1.0f - actionBarSlide) - actionBar.getTop()));
+                        int titleGap = dp(uz.ksnxdev.calamus.CalamusMaterial.isEnabled() ? 20 : 10);
+                        float titleOffset = top - backgroundPaddingTop - titleGap + dp(6) * (1.0f - actionBarSlide);
+                        actionBar.setTranslationY(Math.max(0, titleOffset - actionBar.getTop()));
+                        actionBarShadow.setTranslationY(Math.max(0, titleOffset - actionBar.getTop()));
                     }
                 }
             }
@@ -636,6 +644,12 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
 
         seekBarView = new SeekBarView(context, resourcesProvider) {
             @Override
+            protected boolean isWavePlaying() {
+                MediaController controller = MediaController.getInstance();
+                return controller.getPlayingMessageObject() != null && !controller.isMessagePaused();
+            }
+
+            @Override
             boolean onTouch(MotionEvent ev) {
                 if (rewindingState != 0) {
                     return false;
@@ -644,6 +658,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             }
         };
         seekBarView.setLineWidth(4);
+        seekBarView.setWavyProgress(uz.ksnxdev.calamus.CalamusMaterial.isEnabled());
         seekBarView.setDelegate(new SeekBarView.SeekBarViewDelegate() {
             @Override
             public void onSeekBarDrag(boolean stop, float progress) {
@@ -1160,7 +1175,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         emptySubtitleTextView.setPadding(dp(40), 0, dp(40), 0);
         emptyView.addView(emptySubtitleTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER, 0, 6, 0, 0));
 
-        listView = new RecyclerListView(context) {
+        listView = new RecyclerListView(context, resourcesProvider) {
 
             boolean ignoreLayout;
 
@@ -1197,6 +1212,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                 super.requestLayout();
             }
         };
+        listView.setMaterialCardRows(true);
         listView.setClipToPadding(false);
         listView.setLayoutManager(layoutManager = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
         listView.setHorizontalScrollBarEnabled(false);
@@ -1358,7 +1374,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         editText.setCursorColor(getThemedColor(Theme.key_player_actionBarTitle));
 
         if (isProfilePlaylist) {
-            listView.setSections();
+            if (!uz.ksnxdev.calamus.CalamusMaterial.isEnabled()) listView.setSections();
             setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider));
 
             actionBar.setAlpha(1.0f);
@@ -2446,7 +2462,16 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         }
     }
 
-    private class ListAdapter extends RecyclerListView.SelectionAdapter {
+    private void updatePlayerBackground() {
+        int color = getThemedColor(Theme.key_player_background);
+        if (uz.ksnxdev.calamus.CalamusMaterial.isEnabled()) {
+            playerLayout.setBackground(uz.ksnxdev.calamus.CalamusMaterial.surfaceDrawable(color, 24, true, 0));
+        } else {
+            playerLayout.setBackgroundColor(color);
+        }
+    }
+
+    private class ListAdapter extends RecyclerListView.SelectionAdapter implements uz.ksnxdev.calamus.MaterialCardDecoration.SegmentedRows {
 
         private Context context;
         private ArrayList<MessageObject> searchResult = new ArrayList<>();
@@ -2494,11 +2519,11 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                 }
             }
             if (playlist.size() > 1) {
-                playerLayout.setBackgroundColor(getThemedColor(Theme.key_player_background));
+                updatePlayerBackground();
                 playerShadow.setVisibility(View.VISIBLE);
                 listView.setPadding(0, listView.getPaddingTop(), 0, dp(179 + 52));
             } else {
-                playerLayout.setBackgroundColor(getThemedColor(Theme.key_player_background));
+                updatePlayerBackground();
                 playerShadow.setVisibility(View.VISIBLE);
                 listView.setPadding(0, listView.getPaddingTop(), 0, 0);
             }
@@ -2576,8 +2601,13 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             } else {
                 onReorderTouch = null;
             }
-            cell.setBackgroundColor(Theme.getColor(Theme.key_dialogBackground, resourcesProvider));
-            cell.setMessageObject(messageObject, isMyList(), isMyList() || noforwards || messageObject.getId() <= 0 ? null : btn -> showOptions(cell, messageObject), needDivider, onReorderTouch);
+            boolean material = uz.ksnxdev.calamus.CalamusMaterial.isEnabled();
+            if (!material) {
+                cell.setBackgroundColor(Theme.getColor(Theme.key_dialogBackground, resourcesProvider));
+            } else {
+                cell.setBackground(null);
+            }
+            cell.setMessageObject(messageObject, isMyList(), isMyList() || noforwards || messageObject.getId() <= 0 ? null : btn -> showOptions(cell, messageObject), needDivider && !material, onReorderTouch);
         }
 
         @Override
@@ -2586,6 +2616,11 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                 return 1;
             }
             return 0;
+        }
+
+        @Override
+        public boolean isMaterialCardPosition(int position) {
+            return getItemViewType(position) == 0;
         }
 
         public void search(final String query) {
@@ -2761,7 +2796,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         themeDescriptions.add(new ThemeDescription(nextButton, 0, null, new RLottieDrawable[]{nextButton.getAnimatedDrawable()}, "Rectangle 4", Theme.key_player_button));
         themeDescriptions.add(new ThemeDescription(nextButton, ThemeDescription.FLAG_IMAGECOLOR | ThemeDescription.FLAG_USEBACKGROUNDDRAWABLE, null, null, null, null, Theme.key_listSelector));
 
-        themeDescriptions.add(new ThemeDescription(playerLayout, ThemeDescription.FLAG_BACKGROUND, null, null, null, null, Theme.key_player_background));
+        themeDescriptions.add(new ThemeDescription(playerLayout, 0, null, null, null, this::updatePlayerBackground, Theme.key_player_background));
 
         themeDescriptions.add(new ThemeDescription(playerShadow, ThemeDescription.FLAG_BACKGROUND, null, null, null, null, Theme.key_dialogShadowLine));
 

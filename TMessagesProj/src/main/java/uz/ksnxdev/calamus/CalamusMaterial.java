@@ -43,7 +43,13 @@ public final class CalamusMaterial {
         int onContainer = tonal(seed, 18, dark ? 90 : 10);
         int outline = tonal(seed, 7, dark ? 60 : 50);
         put(colors, surface,
-                Theme.key_windowBackgroundWhite, Theme.key_actionBarDefault, Theme.key_actionBarDefaultArchived, Theme.key_chat_inBubble, Theme.key_chat_inBubbleShadow);
+                Theme.key_windowBackgroundWhite, Theme.key_actionBarDefault, Theme.key_actionBarDefaultArchived, Theme.key_chat_inBubble, Theme.key_chat_inBubbleShadow,
+                Theme.key_player_background);
+        put(colors, onSurface, Theme.key_player_actionBarTitle, Theme.key_player_button);
+        put(colors, secondary, Theme.key_player_actionBarSubtitle, Theme.key_player_time);
+        put(colors, primary, Theme.key_player_progress, Theme.key_player_buttonActive);
+        put(colors, ColorUtils.blendARGB(outline, surface, 0.35f), Theme.key_player_progressBackground);
+        put(colors, ColorUtils.blendARGB(primary, surface, 0.30f), Theme.key_player_progressCachedBackground);
         put(colors, background,
                 Theme.key_windowBackgroundGray, Theme.key_windowBackgroundGrayShadow);
         put(colors, container,

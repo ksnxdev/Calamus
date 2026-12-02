@@ -60,6 +60,7 @@ import androidx.core.graphics.ColorUtils;
 import androidx.core.util.Consumer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -1375,6 +1376,9 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
             return;
         }
         child.setPressed(pressed);
+        if (hasMaterialSegmentedRows() && materialCardDecoration != null && materialCardDecoration.isCard(child, this)) {
+            invalidate();
+        }
     }
 
     protected boolean allowSelectChildAtPosition(float x, float y) {
@@ -2516,7 +2520,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     @Override
     public void setAdapter(Adapter adapter) {
         if (materialCardDecoration == null) {
-            materialCardDecoration = new uz.ksnxdev.calamus.MaterialCardDecoration();
+            materialCardDecoration = new uz.ksnxdev.calamus.MaterialCardDecoration(resourcesProvider);
             addItemDecoration(materialCardDecoration);
         }
         final Adapter oldAdapter = getAdapter();
@@ -2671,7 +2675,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
     private void drawSelector(Canvas canvas) {
         if (selectorView != null && materialCardDecoration != null && materialCardDecoration.isCard(selectorView, this)) {
-            int save = materialCardDecoration.clipSelector(canvas, selectorView);
+            int save = materialCardDecoration.clipSelector(canvas, selectorView, this);
             selectorDrawable.draw(canvas);
             canvas.restoreToCount(save);
             return;
@@ -2690,6 +2694,16 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     private uz.ksnxdev.calamus.MaterialCardDecoration materialCardDecoration;
     private boolean materialCardRows;
     private boolean materialSearchRows;
+    public boolean hasMaterialSegmentedRows() {
+        return getLayoutManager() instanceof LinearLayoutManager layout
+                && layout.getOrientation() == VERTICAL
+                && (!(layout instanceof GridLayoutManager grid) || grid.getSpanCount() == 1)
+                && !(getAdapter() instanceof org.telegram.ui.Adapters.DialogsAdapter);
+    }
+
+    public boolean isMaterialSectionItem(View child) {
+        return sectionsItemDecoration != null && sectionsItemDecoration.isSectionItem.run(child);
+    }
 
     public boolean hasMaterialCardRows() {
         return materialCardRows;
@@ -2712,7 +2726,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     @Override
     public boolean drawChild(Canvas canvas, View child, long drawingTime) {
         if (materialCardDecoration != null && materialCardDecoration.isCard(child, this)) {
-            int save = materialCardDecoration.clip(canvas, child);
+            int save = materialCardDecoration.clip(canvas, child, this);
             boolean drawn = super.drawChild(canvas, child, drawingTime);
             canvas.restoreToCount(save);
             return drawn;
@@ -3524,6 +3538,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     }
     public void drawSectionsBackgrounds(Canvas canvas) {
         if (drawSectionBackground == null) return;
+        if (uz.ksnxdev.calamus.CalamusMaterial.isEnabled() && hasMaterialSegmentedRows()) return;
 
         if (isAnimating()) {
             if (sections == null) {
