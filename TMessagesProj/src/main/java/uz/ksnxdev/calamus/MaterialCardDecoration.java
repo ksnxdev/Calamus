@@ -171,7 +171,7 @@ public final class MaterialCardDecoration extends RecyclerView.ItemDecoration {
             int position = list.getChildAdapterPosition(child);
             if (position != RecyclerView.NO_POSITION) {
                 float pressed = pressProgress(child, list);
-                float round = AndroidUtilities.dp(26);
+                float round = AndroidUtilities.dp(16);
                 float outer = AndroidUtilities.lerp(AndroidUtilities.dp(24), round, pressed);
                 float inner = AndroidUtilities.lerp(AndroidUtilities.dp(4), round, pressed);
                 top = areNeighbors(list, position, position - 1) ? inner : outer;
