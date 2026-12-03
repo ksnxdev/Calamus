@@ -6222,16 +6222,17 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             return;
         }
         if (progress != null) progress.init();
-        CalamusRemoteConfig.refresh(manual, success -> {
+        CalamusRemoteConfig.refresh(manual, result -> {
+            boolean success = result.outcome == ksnxdev.calamus.ConfigRefresh.Outcome.VERIFIED;
             if (progress != null) progress.end();
             if (!isResumed || isFinishing() || isDestroyed()) return;
 
             CalamusRemoteConfig.Config update = CalamusRemoteConfig.newerRelease(manual);
             BaseFragment fragment = getLastFragment();
-            long delay = success ? CalamusRemoteConfig.CHECK_INTERVAL_MS : 60_000L;
+            long delay = result.retryAfter;
             if (fragment != null && !SharedConfig.appLocked && !SharedConfig.isWaitingForPasscodeEnter
                     && fragment.getVisibleDialog() == null) {
-                if (update != null && (success || manual)) {
+                if (update != null && (success || result.usingCache)) {
                     AlertDialog dialog = new AlertDialog.Builder(this, fragment.getResourceProvider())
                             .setTitle(LocaleController.getString(R.string.CalamusUpdateTitle))
                             .setMessage(LocaleController.formatString(R.string.CalamusUpdateAvailable, update.versionName))

@@ -60,7 +60,7 @@ public class CrashReportBottomSheet extends OnceBottomSheetHelper {
         description.setGravity(Gravity.CENTER_HORIZONTAL);
         description.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
         description.setTextColor(Theme.getColor(Theme.key_dialogTextGray3));
-        description.setText(getString(R.string.CG_AppCrashedDesc));
+        description.setText(getString(R.string.CalamusCrashDescription));
         linearLayout.addView(description, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 21, 15, 21, 16));
 
         ButtonWithCounterView sendLogsButton = new ButtonWithCounterView(getContext(), resourcesProvider);

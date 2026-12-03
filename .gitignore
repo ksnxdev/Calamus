@@ -40,3 +40,8 @@ agconnect-services.json
 .env.*
 *.session
 *.session-journal
+
+*.pem
+*.key
+*.pk8
+*.pfx
