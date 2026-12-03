@@ -6233,10 +6233,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     && fragment.getVisibleDialog() == null) {
                 if (update != null && (success || manual)) {
                     AlertDialog dialog = new AlertDialog.Builder(this, fragment.getResourceProvider())
-                            .setTitle(getString(R.string.CalamusUpdateTitle))
+                            .setTitle(LocaleController.getString(R.string.CalamusUpdateTitle))
                             .setMessage(LocaleController.formatString(R.string.CalamusUpdateAvailable, update.versionName))
-                            .setPositiveButton(getString(R.string.AppUpdateNow), (d, which) -> Browser.openUrl(this, update.releaseUrl))
-                            .setNegativeButton(getString(R.string.Cancel), null)
+                            .setPositiveButton(LocaleController.getString(R.string.AppUpdateNow), (d, which) -> Browser.openUrl(this, update.releaseUrl))
+                            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
                             .create();
                     if (fragment.showDialog(dialog) != null) {
                         CalamusRemoteConfig.markPromptShown(update);
@@ -6245,7 +6245,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     }
                 } else if (manual) {
                     BulletinFactory.of(fragment).createSimpleBulletin(R.raw.chats_infotip,
-                            getString(success ? R.string.YourVersionIsLatest : R.string.ErrorOccurred)).show();
+                            LocaleController.getString(success ? R.string.YourVersionIsLatest : R.string.ErrorOccurred)).show();
                 }
             } else if (success && update != null) {
                 delay = 30_000L;

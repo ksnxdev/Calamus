@@ -173,7 +173,8 @@ public final class CalamusRemoteConfig {
         JSONObject config = new JSONObject(new String(payload, StandardCharsets.UTF_8));
         long schema = integer(config, "schema");
         long revision = integer(config, "revision");
-        JSONObject update = config.getJSONObject("update");
+        JSONObject update = config.optJSONObject("release");
+        if (update == null) update = config.getJSONObject("update");
         long versionCode = integer(update, "versionCode");
         String versionName = update.getString("versionName");
         String tag = update.getString("tag");

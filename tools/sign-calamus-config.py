@@ -39,6 +39,12 @@ payload = json.dumps({
     "schema": 1,
     "revision": revision,
     "update": {
+        "versionCode": 35,
+        "versionName": "1.8.12 Beta",
+        "tag": "v1.8.12-beta",
+        "announce": False,
+    },
+    "release": {
         "versionCode": args.version_code,
         "versionName": args.version_name,
         "tag": args.tag,
