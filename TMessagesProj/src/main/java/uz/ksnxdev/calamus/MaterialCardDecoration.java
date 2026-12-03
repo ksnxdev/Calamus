@@ -5,8 +5,10 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.os.SystemClock;
 import android.util.SparseBooleanArray;
 import android.view.View;
+import android.view.ViewConfiguration;
 import androidx.recyclerview.widget.RecyclerView;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.ActionBar.Theme;
@@ -45,7 +47,7 @@ public final class MaterialCardDecoration extends RecyclerView.ItemDecoration {
     private final RectF bounds = new RectF();
     private final Path path = new Path();
     private final float[] radii = new float[8];
-    private final WeakHashMap<View, AnimatedFloat> presses = new WeakHashMap<>();
+    private final WeakHashMap<View, Press> presses = new WeakHashMap<>();
     private final SparseBooleanArray segmentTypes = new SparseBooleanArray();
     private RecyclerView.Adapter<?> observedAdapter;
 
@@ -200,16 +202,34 @@ public final class MaterialCardDecoration extends RecyclerView.ItemDecoration {
         return save;
     }
 
+    public void animateTap(View child, RecyclerListView list) {
+        if (!list.hasMaterialSegmentedRows() || !child.isEnabled() || !isCard(child, list)) return;
+        Press press = presses.computeIfAbsent(child, view -> new Press(list));
+        press.holdUntil = SystemClock.uptimeMillis() + ViewConfiguration.getPressedStateDuration();
+        press.progress.set(1f, true);
+        list.invalidate();
+        list.postInvalidateDelayed(ViewConfiguration.getPressedStateDuration());
+    }
+
     private float pressProgress(View child, RecyclerListView list) {
-        AnimatedFloat animation = presses.get(child);
-        boolean pressed = child.isPressed();
-        if (animation == null) {
-            if (!pressed) return 0f;
-            animation = new AnimatedFloat(0f, list::postInvalidateOnAnimation, 0, 115, CubicBezierInterpolator.EASE_OUT);
-            presses.put(child, animation);
+        Press press = presses.get(child);
+        if (press == null) {
+            if (!child.isPressed()) return 0f;
+            press = new Press(list);
+            presses.put(child, press);
         }
-        float progress = animation.set(pressed);
-        if (!pressed && !animation.isInProgress()) presses.remove(child);
+        boolean pressed = child.isPressed() || SystemClock.uptimeMillis() < press.holdUntil;
+        float progress = press.progress.set(pressed);
+        if (!pressed && !press.progress.isInProgress()) presses.remove(child);
         return progress;
+    }
+
+    private static final class Press {
+        final AnimatedFloat progress;
+        long holdUntil;
+
+        Press(RecyclerListView list) {
+            progress = new AnimatedFloat(0f, list::postInvalidateOnAnimation, 0, 115, CubicBezierInterpolator.EASE_OUT);
+        }
     }
 }

@@ -23,6 +23,7 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.ui.ActionBar.ActionBarPopupWindow;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.ChatMessageCell;
+import org.telegram.ui.MessageSeenView;
 import org.telegram.ui.Components.PopupSwipeBackLayout;
 import org.telegram.ui.Components.ReactionsContainerLayout;
 
@@ -37,7 +38,7 @@ public final class CalamusMessageMenuLayout extends FrameLayout {
     private boolean outsideMoved;
     private float outsideX, outsideY;
     private final int touchSlop;
-    private final ScrollView scroll;
+    private final MenuScrollView scroll;
     private final LinearLayout column;
     private final ScrollView previewScroll;
     private final ScrollView actionScroll;
@@ -67,7 +68,7 @@ public final class CalamusMessageMenuLayout extends FrameLayout {
         outgoing = message.isOutOwner();
         int[] position = new int[2]; original.getLocationOnScreen(position); anchorY = position[1];
         setOnClickListener(v -> dismiss.run());
-        scroll = new ScrollView(context);
+        scroll = new MenuScrollView(context);
         scroll.setClipToPadding(false);
         scroll.setVerticalScrollBarEnabled(true);
         scroll.setScrollbarFadingEnabled(false);
@@ -142,7 +143,11 @@ public final class CalamusMessageMenuLayout extends FrameLayout {
         scroll.setOnScrollChangeListener((v, x, y, oldX, oldY) -> updateMoreActions());
         swipeBack = actions.getSwipeBack();
         if (swipeBack != null) {
-            swipeBack.addOnSwipeBackProgressListener((layout, target, progress) -> updateMoreActions());
+            swipeBack.addOnSwipeBackProgressListener((layout, target, progress) -> {
+                View panel = layout.getActiveForegroundView();
+                scroll.setActivePanel(panel != null && panel.findViewWithTag(MessageSeenView.LIST_TAG) != null ? panel : null);
+                updateMoreActions();
+            });
         }
     }
 
@@ -246,6 +251,10 @@ public final class CalamusMessageMenuLayout extends FrameLayout {
         if (footer > 0) scroll.measure(exactWidth, MeasureSpec.makeMeasureSpec(limit - footer, MeasureSpec.AT_MOST));
         FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) scroll.getLayoutParams();
         params.topMargin = Math.max(topInset, Math.min(anchorY - AndroidUtilities.dp(80), height - scroll.getMeasuredHeight() - footer - bottomInset));
+        if (scroll.hasActivePanel() && footer > 0) {
+            int available = Math.max(1, height - params.topMargin - bottomInset);
+            scroll.measure(exactWidth, MeasureSpec.makeMeasureSpec(available, MeasureSpec.AT_MOST));
+        }
         int hintHeight = swipeBack != null && swipeBack.hasActiveForeground() ? 0 : Math.max(0, footer - AndroidUtilities.dp(4));
         moreActions.measure(MeasureSpec.makeMeasureSpec(width - AndroidUtilities.dp(24), MeasureSpec.AT_MOST),
                 MeasureSpec.makeMeasureSpec(hintHeight, MeasureSpec.EXACTLY));
@@ -254,4 +263,68 @@ public final class CalamusMessageMenuLayout extends FrameLayout {
         hint.leftMargin = outgoing ? width - moreActions.getMeasuredWidth() - AndroidUtilities.dp(12) : AndroidUtilities.dp(12);
         setMeasuredDimension(width, height);
     }
+    private static final class MenuScrollView extends ScrollView {
+        private final int[] viewportOffset = new int[2];
+        private final int[] panelOffset = new int[2];
+        private View activePanel;
+        private int anchorScroll;
+
+        MenuScrollView(Context context) {
+            super(context);
+        }
+
+        void setActivePanel(View panel) {
+            if (panel != activePanel) {
+                anchorScroll = getScrollY();
+                activePanel = panel;
+                requestLayout();
+            }
+        }
+
+        boolean hasActivePanel() {
+            return activePanel != null;
+        }
+
+        private int panelTop() {
+            getLocationInWindow(viewportOffset);
+            activePanel.getLocationInWindow(panelOffset);
+            return panelOffset[1] - viewportOffset[1] + getScrollY();
+        }
+
+        private int minimumScroll() {
+            return Math.max(0, Math.min(anchorScroll, panelTop()));
+        }
+
+        private int maximumScroll() {
+            int contentRange = Math.max(0, getChildAt(0).getHeight() - getHeight());
+            return Math.min(contentRange, Math.max(anchorScroll, panelTop() + activePanel.getHeight() - getHeight()));
+        }
+
+        @Override public boolean canScrollVertically(int direction) {
+            if (activePanel == null) return super.canScrollVertically(direction);
+            return direction < 0 ? getScrollY() > minimumScroll() : getScrollY() < maximumScroll();
+        }
+
+        private boolean canScrollPanel() {
+            return activePanel == null || maximumScroll() > minimumScroll();
+        }
+
+        @Override public boolean onInterceptTouchEvent(MotionEvent event) {
+            return canScrollPanel() && super.onInterceptTouchEvent(event);
+        }
+
+        @Override public boolean onTouchEvent(MotionEvent event) {
+            return canScrollPanel() && super.onTouchEvent(event);
+        }
+
+        @Override protected boolean overScrollBy(int deltaX, int deltaY, int scrollX, int scrollY,
+                int rangeX, int rangeY, int overX, int overY, boolean touch) {
+            if (activePanel != null) {
+                deltaY = Math.max(minimumScroll(), Math.min(maximumScroll(), scrollY + deltaY)) - scrollY;
+                overY = 0;
+            }
+            return super.overScrollBy(deltaX, deltaY, scrollX, scrollY, rangeX, rangeY, overX, overY, touch);
+        }
+    }
+
 }

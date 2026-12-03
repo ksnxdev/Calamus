@@ -286,25 +286,17 @@ public class MessageSeenView extends FrameLayout {
         }
     }
 
+    public static final String LIST_TAG = "message_seen_readers";
+
     private RecyclerListView listView;
 
     public RecyclerListView createListView() {
         if (listView != null) {
             return listView;
         }
-        listView = new RecyclerListView(getContext()) {
-            @Override
-            protected void onMeasure(int widthSpec, int heightSpec) {
-                int height = MeasureSpec.getSize(heightSpec);
-                int listViewTotalHeight = AndroidUtilities.dp(4) + AndroidUtilities.dp(50) * getAdapter().getItemCount();
-
-                if (listViewTotalHeight > height) {
-                    listViewTotalHeight = height;
-                }
-
-                super.onMeasure(widthSpec, MeasureSpec.makeMeasureSpec(listViewTotalHeight, MeasureSpec.EXACTLY));
-            }
-        };
+        listView = new RecyclerListView(getContext());
+        listView.setTag(LIST_TAG);
+        listView.setOverScrollMode(OVER_SCROLL_NEVER);
         listView.setLayoutManager(new LinearLayoutManager(getContext()));
         listView.addItemDecoration(new RecyclerView.ItemDecoration() {
             @Override

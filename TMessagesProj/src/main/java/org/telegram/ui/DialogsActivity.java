@@ -8,6 +8,8 @@
 
 package org.telegram.ui;
 
+import ksnxdev.calamus.CalamusWeather;
+
 import uz.unnarsx.cherrygram.core.helpers.CGResourcesHelper;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.dpf2;
@@ -3143,6 +3145,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onFragmentDestroy() {
         super.onFragmentDestroy();
+        CalamusWeather.removeListener(weatherHeaderListener);
         if (observersGroup != null) {
             observersGroup.removeAllObservers();
             observersGroup = null;
@@ -7197,9 +7200,32 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
+    private final Runnable weatherHeaderListener = this::updateWeatherHeader;
+
+    private boolean showsWeatherHeader() {
+        return isMainDialogList() && !onlySelect && !inPreviewMode && folderId == 0 && communityId == 0;
+    }
+
+    private void updateWeatherHeader() {
+        if (!showsWeatherHeader() || actionBar == null) return;
+        CharSequence title = CalamusWeather.getTitle();
+        if (title == null) title = CGResourcesHelper.getAppName();
+        if (dialogStoriesCell != null) dialogStoriesCell.setAppName(title);
+        if (TextUtils.equals(title, actionBarDefaultTitle)) return;
+        actionBarDefaultTitle = title;
+        if (filterTabsView == null || !CherrygramAppearanceConfig.INSTANCE.getFolderNameInHeader()
+                || filterTabsView.currentTabIsDefault()) {
+            actionBar.setDefaultTitle(title, statusDrawable);
+        }
+    }
+
     @Override
     public void onResume() {
         super.onResume();
+        if (showsWeatherHeader()) {
+            updateWeatherHeader();
+            CalamusWeather.addListener(weatherHeaderListener);
+        }
         if (dialogStoriesCell != null) {
             dialogStoriesCell.onResume();
         }
@@ -7421,6 +7447,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onPause() {
         super.onPause();
+        CalamusWeather.removeListener(weatherHeaderListener);
         if (storiesBulletin != null) {
             storiesBulletin.hide();
             storiesBulletin = null;

@@ -343,6 +343,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         appNameView.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
         appNameView.setIncludeFontPadding(false);
         appNameView.setSingleLine(true);
+        appNameView.setEllipsize(TextUtils.TruncateAt.END);
         appNameView.setTextColor(getTextLogoColor());
         appNameView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         appNameView.setFocusableInTouchMode(true);
@@ -1018,6 +1019,9 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         titleView.setTextSize(dp(!AndroidUtilities.isTablet() && getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 18 : 20));
+        int menuWidth = actionBar == null || actionBar.menu == null ? 0 : actionBar.menu.getVisibleItemsMeasuredWidthWithAlpha();
+        int maxNameWidth = Math.max(dp(48), MeasureSpec.getSize(widthMeasureSpec) - menuWidth - dp(102));
+        if (appNameView.getMaxWidth() != maxNameWidth) appNameView.setMaxWidth(maxNameWidth);
         currentCellWidth = dp(ITEM_WIDTH);
         AndroidUtilities.rectTmp.set(0, 0, getMeasuredWidth(), getMeasuredHeight());
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(dp(85 + FAKE_TOP_PADDING), MeasureSpec.EXACTLY));
@@ -1275,6 +1279,13 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
     }
 
     EllipsizeSpanAnimator ellipsizeSpanAnimator = new EllipsizeSpanAnimator(this);
+
+    public void setAppName(CharSequence name) {
+        if (!TextUtils.equals(appNameView.getText(), name)) {
+            appNameView.setText(name);
+            appNameView.setContentDescription(name);
+        }
+    }
 
     public void setTitleOverlayText(String titleOverlayText, int textId) {
         final CharSequence subtitleToSet;

@@ -235,6 +235,10 @@ public class PopupSwipeBackLayout extends FrameLayout {
         invalidate();
     }
 
+    public View getActiveForegroundView() {
+        return currentForegroundIndex >= 0 ? getChildAt(currentForegroundIndex) : null;
+    }
+
     public boolean hasActiveForeground() {
         return currentForegroundIndex >= 0;
     }

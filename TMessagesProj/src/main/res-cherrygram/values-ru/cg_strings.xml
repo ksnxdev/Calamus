@@ -675,4 +675,17 @@
     <string name="CalamusPluginSystem">Система плагинов Calamus</string>
     <string name="CalamusExteraPluginSystem">Система плагинов exteraGram</string>
     <string name="CalamusPluginSystemOff">Система плагинов отключена. Включите её для установки и запуска плагинов.</string>
+    <string name="CalamusAdditionalFeatures">Дополнительные функции</string>
+    <string name="CalamusWeatherInChats">Погода в списке чатов</string>
+    <string name="CalamusWeatherLocation">Город и страна</string>
+    <string name="CalamusWeatherDisabled">Выключена</string>
+    <string name="CalamusWeatherDisable">Скрыть погоду</string>
+    <string name="CalamusWeatherHint">Укажите город, чтобы видеть температуру вверху списка чатов.</string>
+    <string name="CalamusWeatherSource">Данные о погоде</string>
+    <string name="CalamusWeatherPlaceNames">Каталог городов</string>
+    <string name="CalamusWeatherCity">Город</string>
+    <string name="CalamusWeatherCountry">Страна</string>
+    <string name="CalamusWeatherRequired">Укажите город и страну.</string>
+    <string name="CalamusWeatherNotFound">Город в указанной стране не найден.</string>
+    <string name="CalamusWeatherTitle">%1$s: %2$d°</string>
 </resources>

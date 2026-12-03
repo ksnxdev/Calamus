@@ -685,4 +685,17 @@
     <string name="CalamusPluginSystem">Calamus plugin system</string>
     <string name="CalamusExteraPluginSystem">exteraGram plugin system</string>
     <string name="CalamusPluginSystemOff">The plugin system is disabled. Enable it to install and run plugins.</string>
+    <string name="CalamusAdditionalFeatures">Additional features</string>
+    <string name="CalamusWeatherInChats">Weather in the chat list</string>
+    <string name="CalamusWeatherLocation">City and country</string>
+    <string name="CalamusWeatherDisabled">Off</string>
+    <string name="CalamusWeatherDisable">Hide weather</string>
+    <string name="CalamusWeatherHint">Set a city to show the temperature at the top of Chats.</string>
+    <string name="CalamusWeatherSource">Weather data</string>
+    <string name="CalamusWeatherPlaceNames">City catalogue</string>
+    <string name="CalamusWeatherCity">City</string>
+    <string name="CalamusWeatherCountry">Country</string>
+    <string name="CalamusWeatherRequired">Enter a city and country.</string>
+    <string name="CalamusWeatherNotFound">City not found in this country.</string>
+    <string name="CalamusWeatherTitle">%1$s: %2$d°</string>
 </resources>

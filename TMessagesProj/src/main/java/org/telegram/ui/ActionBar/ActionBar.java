@@ -608,6 +608,14 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         fromBottom = false;
     }
 
+    public void setDefaultTitle(CharSequence title, Drawable rightDrawable) {
+        if (titleOverlayShown) {
+            lastTitle = title;
+        } else {
+            setTitle(title, rightDrawable, true);
+        }
+    }
+
     public void setRightDrawableOnClick(OnClickListener onClickListener) {
         rightDrawableOnClickListener = onClickListener;
         if (titleTextView[0] != null) {

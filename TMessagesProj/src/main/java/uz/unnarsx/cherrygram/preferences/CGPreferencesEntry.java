@@ -34,6 +34,7 @@ import org.telegram.ui.SettingsActivity;
 import java.util.ArrayList;
 
 import kotlin.Pair;
+import ksnxdev.calamus.AdditionalFeaturesPreferencesEntry;
 import uz.unnarsx.cherrygram.chats.CGChatMenuInjector;
 import uz.unnarsx.cherrygram.core.configs.CherrygramExperimentalConfig;
 import uz.unnarsx.cherrygram.core.configs.CherrygramFirebaseConfig;
@@ -55,6 +56,7 @@ public class CGPreferencesEntry extends BaseCGPreferencesEntry {
     private final int aboutRow = 7;
 
     private final int proxyRow = 9;
+    private final int additionalFeaturesRow = 10;
 
 
     @Override
@@ -149,6 +151,10 @@ public class CGPreferencesEntry extends BaseCGPreferencesEntry {
                 )
                 .slug(DeeplinkHelper.DeepLinksRepo.CG_Privacy)
         );
+        items.add(SettingsActivity.SettingCell.Factory.of(
+                additionalFeaturesRow, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom,
+                R.drawable.settings_tube_filled_solar, getString(R.string.CalamusAdditionalFeatures),
+                getString(R.string.CalamusWeatherInChats), true));
         items.add(
                 SettingsActivity.SettingCell.Factory.of(
                         aboutRow,
@@ -190,6 +196,8 @@ public class CGPreferencesEntry extends BaseCGPreferencesEntry {
             CherrygramPreferencesNavigator.INSTANCE.createExperimental(this);
         } else if (item.id == privacyRow) {
             CherrygramPreferencesNavigator.INSTANCE.createPrivacy(this);
+        } else if (item.id == additionalFeaturesRow) {
+            presentFragment(new AdditionalFeaturesPreferencesEntry());
         } else if (item.id == aboutRow) {
             CherrygramPreferencesNavigator.INSTANCE.createAbout(this);
         } else if (item.id == proxyRow) {
