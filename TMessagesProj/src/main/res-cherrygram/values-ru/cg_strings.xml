@@ -18,6 +18,9 @@
 
     <string name="CG_HiddenGifts">Скрытые</string>
     <!--Sign in screen-->
+    <string name="CG_PrivacyAccept">Я принимаю **Политику конфиденциальности Cherrygram**</string>
+    <string name="CG_PrivacyNotAccepted">Примите Политику конфиденциальности Cherrygram, чтобы продолжить</string>
+
     <string name="CG_QRLoginTitle">Вход по QR</string>
     <string name="CG_QRLoginMessage">Отсканируйте QR-код с помощью другого устройства для входа в систему.</string>
 
@@ -117,6 +120,7 @@
     <!--Chats screen-->
 
     <!--Misc-->
+    <string name="CG_Edify_Desc">Автомонтаж видео для Reels</string>
     <string name="CG_SafeStars_buy">Купить через SafeStars</string>
     <string name="CG_SafeStars_Desc">Мультичейн и без KYC</string>
     <string name="CG_SafeStars_BuyPremiumButton">Проверить на сайте</string>
@@ -149,6 +153,8 @@
     <string name="CG_ExportSettings">Экспорт настроек</string>
     <string name="CG_ImportSettings">Импорт настроек</string>
     <string name="CG_ImportSettingsAlert">Перезаписать настройки приложения\? Импорт настроек из ненадежных источников может привести к неработоспособности приложения.</string>
+    <string name="CG_ResetSettings">Сбросить настройки</string>
+    <string name="CG_ResetSettingsAlert">Все настройки Cherrygram будут сброшены до значений по умолчанию. Это действие нельзя отменить.</string>
     <string name="CG_OpenStickerPack">Нажмите для открытия стикера</string>
     <string name="CG_OpenEmojiPack">Нажмите для открытия эмодзи</string>
 
@@ -183,14 +189,16 @@
     <string name="CGP_About_Desc">Экспериментальная модификация официального приложения Telegram. Нажмите здесь, чтобы получить информацию о всех функциях приложения.</string>
     <string name="CGP_Header_About">О Calamus</string>
     <string name="CGP_Header_About_Desc">Обновления, исходный код и другое</string>
-    <string name="CGP_Links">Ссылки</string>
     <string name="CGP_ToChannel">Новости и обновления</string>
     <string name="CGP_ToBetaChannel">Бета-версии</string>
     <string name="CGP_ToChat">Основной чат</string>
     <string name="CGP_ToOfftopicChat">Чат для флуда</string>
+    <string name="CGP_About_Project">Проект</string>
+    <string name="CGP_About_Website">Сайт</string>
+    <string name="CGP_About_Credits">Основано на Telegram для Android. Спасибо авторам форков, чей код используется в Cherrygram.</string>
+    <string name="CGP_About_Community">Сообщество</string>
     <string name="CGP_Source">Исходный код</string>
     <string name="CGP_Crowdin">Помогите нам с переводом</string>
-    <string name="CGP_Header_Categories">Категории</string>
 
     <string name="CGP_General_Desc">Основные настройки приложения и функции, не относящиеся к отдельным разделам</string>
     <string name="CGP_Appearance_Desc">Внешний вид приложения и настройка интерфейса</string>
@@ -225,6 +233,8 @@
     <!--Appearance Preferences-->
     <string name="AP_Header_Appearance">Внешний вид</string>
     <string name="AP_Header">Заголовок</string>
+    <string name="AP_IconBasedSplash">Сплеш в цвет иконки</string>
+    <string name="AP_IconBasedSplash_Desc">Экран загрузки будет оформлен под выбранную иконку приложения. Изменения применятся при следующем запуске. Доступно на Android 13 и выше.</string>
     <string name="AP_IconReplacements">Пакет иконок</string>
     <string name="AP_Old_Notification_Icon">Стандартная иконка уведомлений (Telegram)</string>
     <string name="AP_Tablet_Mode">Режим планшета</string>
@@ -236,10 +246,15 @@
     <string name="AP_ChangeIcon_Lavanda">Лаванда</string>
     <string name="AP_ChangeIcon_Sunset">Закат</string>
     <string name="AP_ChangeIcon_Sunrise">Восход</string>
+    <string name="AP_ChangeIcon_Palms">Пальмы</string>
+    <string name="AP_AppIcon_Hint">Нажмите на иконку, чтобы посмотреть превью. Иконка сменится только после нажатия «Применить».</string>
+    <string name="AP_AppIcon_Current_Desc">Эта иконка уже используется.</string>
     <string name="AP_IconReplacement_Solar">Иконки Solar от @Design480</string>
     <string name="AP_SystemEmoji">Системные эмодзи</string>
     <string name="AP_ShowPencilIcon">Иконка карандаша для изменённых сообщений</string>
     <string name="CP_StrokeOnViews">Эффекты бликов</string>
+    <string name="AP_StrokeOnViews_Type">Тип</string>
+    <string name="AP_StrokeOnViews_Stroke">Сплошная обводка</string>
     <string name="AP_CenterTitle">Центрирование заголовка</string>
     <string name="AP_CenterTitle_AdaptiveWidth">Адаптивная ширина пузыря</string>
     <string name="AP_HideSearchBar">Скрыть поле поиска в чатах</string>
@@ -260,6 +275,10 @@
     <string name="CP_ReplyBackground">Фон в ответах</string>
     <string name="CP_ReplyCustomColors">Кастомные цвета в ответах и превью ссылок</string>
     <string name="CP_ReplyBackgroundEmoji">Эмодзи в ответах и превью ссылок</string>
+    <string name="CG_NewProfileDesign">Новый дизайн профиля</string>
+    <string name="CG_NewProfileDesign_Desc">Цвет профиля заполняет весь экран, а карточки, текст и иконки подстраиваются под него.</string>
+    <string name="CP_RoundProfileActions">Круглые кнопки профиля</string>
+    <string name="CP_RoundProfileActions_Desc">Кнопки под именем в виде кругов с подписью снизу, как в iOS.</string>
     <string name="CP_HideStories">Скрыть Истории (локально)</string>
     <string name="CP_HideStories_Desc">Истории исчезнут из списка чатов и из профилей.</string>
     <string name="CP_ArchiveStories">Архивация историй</string>
@@ -316,16 +335,13 @@
     <string name="CP_MessageMenuItems">Элементы меню сообщения</string>
     <string name="CP_BlurMessageMenu">Меню сообщений в стиле iOS</string>
     <string name="CP_BlurMessageMenu_Desc">Добавляет размытие фона в меню сообщений и размещает панель реакций над сообщением, как в Telegram на iOS. Не поддерживается на планшетах.</string>
-    <string name="CP_MessageMenuUnifiedScroll">Единый скролл</string>
-    <string name="CP_MessageMenuUnifiedScroll_Desc">Контент меню и сообщения будет отображаться на одном непрерывном листе, используя единый скролл вместо двух отдельных.</string>
-    <string name="CP_MessageMenuAutoscroll">Автопрокрутка сообщения</string>
-    <string name="CP_MessageMenuAutoscroll_Desc">При открытии меню сообщений автоматически прокручивает содержимое вниз, как в Telegram на iOS.</string>
-    <string name="CP_MessageMenuFixedHeight">Комфортная высота меню сообщений</string>
-    <string name="CP_MessageMenuFixedHeight_Desc">Меню сообщений займет половину площади экрана для удобного взаимодействия.</string>
-    <string name="CP_BlurMessageMenuItems">Размывать элементы меню</string>
-    <string name="CP_BlurMessageMenuItems_Desc">Размывает элементы меню для более аутентичного вида в стиле iOS.</string>
     <string name="CP_MessageMenuNativeBlur">Системный блюр</string>
     <string name="CP_MessageMenuNativeBlur_Desc">Для размытия фона меню сообщений будет использоваться встроенная в Android система размытия: плавная, живая и с минимальной нагрузкой на устройство.</string>
+    <string name="CG_MsgMenuOpenByLongPress">Меню по долгому нажатию</string>
+    <string name="CG_MsgMenuOpenByLongPress_Desc">Как в iOS: удерживайте сообщение, чтобы открыть меню</string>
+    <string name="CG_MsgMenuShowWholeAlbum">Показывать альбом целиком</string>
+    <string name="CG_MsgMenuShowWholeAlbum_Desc">При нажатии на фото, видео или файл из альбома в меню открывается весь альбом, а не одно сообщение.</string>
+    <string name="CP_RememberKeyboardState">Запоминать состояние клавиатуры</string>
     <string name="CP_MessageMenuCompactLayout">Компактная компоновка меню</string>
     <string name="CP_MessageMenuCompactLayout_Desc">Отображает основные действия сообщения в компактном виде в нижней части меню.</string>
     <string name="CP_MessageMenuCompactLayout_Dot">Точка рядом с кнопкой указывает, что у неё есть действие по зажатию.</string>
@@ -378,29 +394,30 @@
     <string name="CP_Message_Filtering_Filter">Включить фильтр</string>
     <string name="CP_Message_Filtering_Filter_Desc">При включённом фильтре выбранные слова во входящих сообщениях будут автоматически скрываться под спойлером, делая их нечитаемыми до раскрытия.</string>
     <string name="CP_Message_Filtering_Field">Введите слова для фильтрации</string>
-    <string name="CP_Message_Filtering_Field_Desc">Разделяйте слова запятой, пробелом или новой строкой. Используйте скобки, чтобы объединять несколько слов в словосочетание. Регистр не имеет значения.
-        \nПример: слово, другое, (несколько слов вместе).
-    </string>
+    <string name="CP_Message_Filtering_Field_Desc">Разделяйте слова запятой, пробелом или новой строкой. Используйте скобки, чтобы объединять несколько слов в словосочетание. Регистр не имеет значения.\nПример: слово, другое, (несколько слов вместе).</string>
     <string name="CP_Message_Filtering_Translit">Обнаружение транслита</string>
-    <string name="CP_Message_Filtering_Translit_Desc">Когда включено, фильтр будет учитывать слова, написанные транслитом (например, \"test\" будет распознано как \"тест\").
-        Это позволяет находить и скрывать сообщения под спойлер даже при замене кириллических букв на латинские. Может слегка увеличить нагрузку на процессор устройства.
-    </string>
+    <string name="CP_Message_Filtering_Translit_Desc">Когда включено, фильтр будет учитывать слова, написанные транслитом (например, \"test\" будет распознано как \"тест\"). Это позволяет находить и скрывать сообщения под спойлер даже при замене кириллических букв на латинские. Может слегка увеличить нагрузку на процессор устройства.</string>
     <string name="CP_Message_Filtering_Exact_Words">Точное совпадение слов</string>
-    <string name="CP_Message_Filtering_Exact_Words_Desc">При включении этой опции будут скрываться только те слова, которые полностью совпадают с указанными в списке фильтрации.
-        Если слово встречается в другом виде (с приставками, окончаниями или внутри других слов), оно не будет скрыто.
-    </string>
+    <string name="CP_Message_Filtering_Exact_Words_Desc">При включении этой опции будут скрываться только те слова, которые полностью совпадают с указанными в списке фильтрации. Если слово встречается в другом виде (с приставками, окончаниями или внутри других слов), оно не будет скрыто.</string>
     <string name="CP_Message_Filtering_Exclusions">Исключения</string>
     <string name="CP_Message_Filtering_Exclude_Destination">для добавления в список исключений</string>
     <string name="CP_Message_Filtering_Exclude_Sure">будет исключен(о)</string>
+    <string name="CP_Message_Filtering_Exclusions_Users">Исключить юзеров</string>
+    <string name="CP_Message_Filtering_Exclusions_Bots">Исключить ботов</string>
+    <string name="CP_Message_Filtering_Exclusions_Groups">Исключить группы</string>
+    <string name="CP_Message_Filtering_Exclusions_Channels">Исключить каналы</string>
+    <string name="CP_Message_Filtering_Exclusions_Desc">Cherrygram **не будет фильтровать** сообщения в выбранных чатах.</string>
     <string name="CP_Message_Filtering_Entities">Фильтр по ссылкам</string>
-    <string name="CP_Message_Filtering_EntitiesDesc">При включении эта опция расширяет фильтрацию и на ссылки (entities) внутри сообщений. Система проверяет адреса URL на наличие заданных ключевых слов.
-        Если совпадение найдено в ссылке, под спойлер будет скрыто всё сообщение, даже если само слово отсутствует в тексте.
-        \n\nЭто позволяет защититься от замаскированной рекламы, скрытых спам-ссылок и фишинговых доменов, которые могли бы обойти обычный фильтр по тексту.
-    </string>
+    <string name="CP_Message_Filtering_EntitiesDesc">При включении эта опция расширяет фильтрацию и на ссылки (entities) внутри сообщений. Система проверяет адреса URL на наличие заданных ключевых слов. Если совпадение найдено в ссылке, под спойлер будет скрыто всё сообщение, даже если само слово отсутствует в тексте.\n\nЭто позволяет защититься от замаскированной рекламы, скрытых спам-ссылок и фишинговых доменов, которые могли бы обойти обычный фильтр по тексту.</string>
     <string name="CP_Message_Filtering_FilterBlocked">Фильтровать сообщения от заблокированных пользователей</string>
     <string name="CP_Message_Filtering_FilterBlockedDesc">Если включено, все сообщения и пересланные сообщения от заблокированных пользователей будут автоматически фильтроваться.</string>
+    <string name="CP_Message_Filtering_Shadowban">Теневой бан</string>
+    <string name="CP_Message_Filtering_Shadowban_Add">В теневой бан</string>
+    <string name="CP_Message_Filtering_Shadowban_Remove">Убрать из теневого бана</string>
+    <string name="CP_Message_Filtering_Shadowban_Added">**%1$s** добавлен в теневой бан</string>
+    <string name="CP_Message_Filtering_Shadowban_Removed">**%1$s** убран из теневого бана</string>
     <string name="CP_Message_Filtering_FullyHide">Скрывать сообщения</string>
-    <string name="CP_Message_Filtering_FullyHide_Desc">Полностью скрывать сообщения вместо того, чтобы покрывать часть текст эффектом спойлера.</string>
+    <string name="CP_Message_Filtering_FullyHide_Desc">Полностью скрывать сообщения вместо того, чтобы покрывать часть текста эффектом спойлера.</string>
     <string name="CP_Message_Filtering_HideAll">Спойлер на все сообщение</string>
     <string name="CP_Message_Filtering_HideAllDesc">Скрывает весь текст и медиа сообщения под спойлером, если в нем есть слово из фильтра.</string>
     <string name="CP_Message_Filtering_Collapse">Сворачивать сообщения</string>
@@ -416,6 +433,8 @@
     <string name="CP_RecordMultiMic">Мультимикрофонная запись</string>
     <string name="CP_RecordMultiMic_Desc">Записывает звук одновременно со всех микрофонов устройства для более объемного и детального захвата голоса</string>
     <string name="CP_RecordInStereo">Стереозапись</string>
+    <string name="CP_MuteSystemSounds">Отключение системных звуков</string>
+    <string name="CP_MuteSystemSounds_Desc">Отключение звуков уведомлений и мелодий вызова во время записи</string>
     <string name="CP_RecordInStereo_Desc">Передает голос в формате стерео. \n\n**Важно:** если собеседник слушает вас в одном наушнике или с динамика громкой связи, он может слышать вас тихо или с провалами</string>
     <string name="CP_VoiceMessagesAutoPlay">Автовоспроизведение голосовых сообщений</string>
     <string name="CP_PlayVideo">Воспроизводить видео по нажатию на кнопку громкости</string>
@@ -435,6 +454,7 @@
     <!--Camera Preferences-->
     <string name="CP_Category_Camera">Камера</string>
     <string name="CP_CameraType">Тип камеры</string>
+    <string name="CP_NewEncoder">Новый движок камеры</string>
     <string name="CP_CameraUW">Начинать с ширика</string>
     <string name="CP_CameraUW_Desc">Запись видеосообщений начнется со сверхширокоугольного объектива (если это поддерживает API вашего устройства)</string>
     <string name="CP_CameraDualCamera">Двойная камера</string>
@@ -446,6 +466,7 @@
     <string name="CP_ContinuousAutofocus">Непрерывная автофокусировка</string>
     <string name="CP_NoiseReduction">Шумоподавление</string>
     <string name="CP_FaceDetection">Обнаружение лиц</string>
+    <string name="CP_BokehEffect">Эффект боке</string>
     <string name="CP_CameraQuality">Качество камеры</string>
     <string name="CP_CameraTypeSystem">Системная</string>
 
@@ -472,7 +493,6 @@
     <!--Experimental Preferences-->
     <string name="EP_Category_Experimental">Экспериментальные</string>
     <string name="EP_NavigationAnimation">Анимация навигации</string>
-    <string name="EP_NavigationAnimationBezier">Обычная</string>
     <string name="EP_NavigationAnimationCrossfading">Эффект плавного затухания</string>
     <string name="CG_PredictiveBackAnimation">Predictive-Back навигация</string>
     <string name="EP_CustomChat">Пользовательский чат для Избранного</string>
@@ -497,6 +517,8 @@
     <string name="SP_LockedChats_Lock_Destination_Sure">будет заблокирован(о)</string>
     <string name="SP_HideArchive">Скрыть архив из списка чатов</string>
     <string name="SP_HideArchive_Desc">Архив будет замаскирован под канал Calamus. \nВы сможете открыть архив из бокового меню или долгим нажатием на кнопку поиска.</string>
+    <string name="CG_AccSwipeForArchive">Потяните вниз, чтобы открыть канал</string>
+    <string name="CG_AccReleaseForArchive">Отпустите, чтобы открыть канал</string>
 
     <string name="SP_AskPin">Запрашивать пароль</string>
     <string name="SP_DoNotAskPin">Не запрашивать пароль</string>
@@ -539,7 +561,7 @@
     <string name="DP_DonatesThanks">Спасибо за поддержку! Вишенка счастлива благодаря вам ❤️️</string>
 
     <string name="DP_DonateBadge">Поддержите проект и получите бонусы</string>
-    <string name="DP_Donate_Desc">При поддержке от 2$ вы также получите небольшие бонусы:</string>
+    <string name="DP_Donate_Desc">При поддержке от 3$ вы также получите небольшие бонусы:</string>
 
     <string name="DP_Donate_Badge_desc">1. **Значок Cherrygram** рядом с вашим ником.</string>
     <string name="DP_Donate_MsgMenuCompactView_Desc">2. Компактный вид элементов **меню сообщения**.</string>
@@ -670,6 +692,7 @@
     <string name="CalamusPluginAllowedAccounts">Разрешённые аккаунты</string>
     <string name="CalamusMoreMessageActions">Ещё действия</string>
     <string name="CalamusSwitchCheckmarks">Галочки в переключателях</string>
+    <string name="CalamusComposerSparks">Анимация при вводе текста</string>
     <string name="CalamusSwapStickerAttachButtons">Поменять местами стикеры и скрепку</string>
     <string name="CalamusSwapStickerAttachButtonsDesc">Меняет местами кнопки стикеров и прикрепления файлов в обоих стилях панели.</string>
     <string name="CalamusPluginSystem">Система плагинов Calamus</string>
@@ -688,4 +711,11 @@
     <string name="CalamusWeatherRequired">Укажите город и страну.</string>
     <string name="CalamusWeatherNotFound">Город в указанной стране не найден.</string>
     <string name="CalamusWeatherTitle">%1$s: %2$d°</string>
+    <string name="CGP_Links">Ссылки</string>
+    <string name="CP_MessageMenuUnifiedScroll">Единый скролл</string>
+    <string name="CP_MessageMenuUnifiedScroll_Desc">Контент меню и сообщения будет отображаться на одном непрерывном листе, используя единый скролл вместо двух отдельных.</string>
+    <string name="CP_MessageMenuAutoscroll">Автопрокрутка сообщения</string>
+    <string name="CP_MessageMenuAutoscroll_Desc">При открытии меню сообщений автоматически прокручивает содержимое вниз, как в Telegram на iOS.</string>
+    <string name="CP_MessageMenuFixedHeight">Комфортная высота меню сообщений</string>
+    <string name="CP_MessageMenuFixedHeight_Desc">Меню сообщений займет половину площади экрана для удобного взаимодействия.</string>
 </resources>

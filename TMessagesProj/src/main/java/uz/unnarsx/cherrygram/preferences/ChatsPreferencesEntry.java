@@ -74,7 +74,7 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
 
     private final int notificationSoundRow = 28, vibrateInChatsRow = 29;
 
-    private final int iosMessageMenuRow = 30, swapStickerAttachButtonsRow = 31;
+    private final int iosMessageMenuRow = 30, swapStickerAttachButtonsRow = 31, composerSparksRow = 32;
 
     private boolean expandedHeaderSettingsSection = false;
     private boolean expandedBottomBarSettingsSection = false;
@@ -109,6 +109,10 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
         items.add(SettingsHelper.asSwitchCG(glareEffectsRow, getString(R.string.CP_StrokeOnViews))
                 .setChecked(CherrygramChatsConfig.INSTANCE.getGlareEffects())
                 .slug("glareEffects")
+        );
+        items.add(SettingsHelper.asSwitchCG(composerSparksRow, getString(R.string.CalamusComposerSparks))
+                .setChecked(CherrygramChatsConfig.INSTANCE.getComposerSparks())
+                .slug("composerSparks")
         );
         items.add(
                 SettingsHelper.asExpandableSwitch(
@@ -365,6 +369,11 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
             SettingsHelper.updateCheckState(view, CherrygramChatsConfig.INSTANCE.getDrawSnowInChat());
 
             getParentLayout().rebuildAllFragmentViews(false, false);
+        } else if (item.id == composerSparksRow) {
+            boolean enabled = !CherrygramChatsConfig.INSTANCE.getComposerSparks();
+            CherrygramChatsConfig.INSTANCE.setComposerSparks(enabled);
+            item.setChecked(enabled);
+            SettingsHelper.updateCheckState(view, enabled);
         } else if (item.id == bottomBarSettingsRow) {
             expandedBottomBarSettingsSection = !expandedBottomBarSettingsSection;
             item.collapsed = !item.collapsed;

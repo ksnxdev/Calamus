@@ -8,7 +8,7 @@ import android.graphics.Shader;
 import android.os.Build;
 import androidx.annotation.RequiresApi;
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.ui.Components.blur3.source.BlurredBackgroundSource;
+import org.telegram.utils.glass.source.GlassSource;
 
 @RequiresApi(Build.VERSION_CODES.S)
 public final class FrostedPanelRenderer {
@@ -19,7 +19,7 @@ public final class FrostedPanelRenderer {
         node.setRenderEffect(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP));
     }
 
-    public void draw(Canvas canvas, BlurredBackgroundSource source, Rect bounds, float offsetX, float offsetY) {
+    public void draw(Canvas canvas, GlassSource source, Rect bounds, float offsetX, float offsetY) {
         int padding = AndroidUtilities.dp(36);
         int width = bounds.width() + 2 * padding;
         int height = bounds.height() + 2 * padding;

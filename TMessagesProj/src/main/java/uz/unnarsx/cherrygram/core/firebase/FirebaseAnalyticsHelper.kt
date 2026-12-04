@@ -12,9 +12,7 @@ package uz.unnarsx.cherrygram.core.firebase
 import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
-import com.google.firebase.Firebase
 import com.google.firebase.analytics.FirebaseAnalytics
-import com.google.firebase.analytics.analytics
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import uz.unnarsx.cherrygram.core.CherrygramLogger

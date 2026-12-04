@@ -8,6 +8,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.PorterDuff;
+import android.graphics.drawable.Drawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -27,7 +28,7 @@ import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProvider;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProviderThemed;
-import org.telegram.ui.Components.blur3.source.BlurredBackgroundSourceColor;
+import org.telegram.utils.glass.source.GlassSourceColor;
 import org.telegram.ui.DialogsActivity;
 
 import java.util.ArrayList;
@@ -36,7 +37,7 @@ import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
 
 @SuppressLint("ViewConstructor")
-public class FragmentFloatingButton extends FrameLayout implements FactorAnimator.Target {
+public class FragmentFloatingButton extends FrameLayout implements FactorAnimator.Target, Theme.Colorable {
     private final int ANIMATOR_ID_BUTTON_VISIBLE = 0;
     private final int ANIMATOR_ID_PROGRESS_VISIBLE = 1;
 
@@ -101,8 +102,8 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
                     return isDark() ? 0x04FFFFFF : 0x20000000;
                 }
             };
-            iBlur3SourceColor = new BlurredBackgroundSourceColor();
-            iBlur3Background = iBlur3SourceColor.createDrawable();
+            iBlur3SourceColor = new GlassSourceColor();
+            iBlur3Background = new BlurredBackgroundDrawable(iBlur3SourceColor);
             iBlur3Background.setColorProvider(iBlur3ColorProviderTabs);
             iBlur3Background.setStrokeWidth(dpf2(0.4f), dpf2(0.4f));
             iBlur3Background.setRadius(dp(18));
@@ -153,10 +154,16 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
         imageView.setImageResource(drawable);
     }
 
-    private BlurredBackgroundSourceColor iBlur3SourceColor;
+    private GlassSourceColor iBlur3SourceColor;
     private BlurredBackgroundDrawable iBlur3Background;
     private BlurredBackgroundColorProviderThemed iBlur3ColorProviderTabs;
 
+    private Drawable themedBackground;
+    private int themedIconColor;
+    private boolean themedIconColorSet;
+    private int themedBackgroundColor, themedBackgroundPressedColor;
+
+    @Override
     public void updateColors() {
         if (isSubButton && uz.ksnxdev.calamus.CalamusMaterial.isEnabled()) {
             int foreground = Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider);
@@ -171,19 +178,42 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
             return;
         }
         if (isSubButton) {
-            imageView.setColorFilter(Theme.getColor(Theme.key_actionBarDefaultIcon, resourcesProvider), PorterDuff.Mode.SRC_IN);
+            final int iconColor = Theme.getColor(Theme.key_actionBarDefaultIcon, resourcesProvider);
+            if (iconColor != themedIconColor || !themedIconColorSet) {
+                themedIconColor = iconColor;
+                themedIconColorSet = true;
+                imageView.setColorFilter(iconColor, PorterDuff.Mode.SRC_IN);
+            }
             progressView.setProgressColor(Theme.getColor(Theme.key_actionBarDefaultIcon, resourcesProvider));
 
-            iBlur3SourceColor.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
-            iBlur3ColorProviderTabs.updateColors();
-            iBlur3Background.updateColors();
+            if (iBlur3SourceColor != null) {
+                iBlur3SourceColor.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+            }
+            if (iBlur3ColorProviderTabs != null) {
+                iBlur3ColorProviderTabs.updateColors();
+            }
+            if (iBlur3Background != null) {
+                iBlur3Background.updateColors();
+            }
             invalidate();
 
             int rad = dp(18);
             int pressedColor = Theme.getColor(Theme.key_listSelector, resourcesProvider);
-            setBackground(Theme.createInsetRoundRectDrawable(pressedColor, rad, dp(6)));
+            if (themedBackground != null && getBackground() == themedBackground) {
+                if (pressedColor != themedBackgroundPressedColor) {
+                    themedBackgroundPressedColor = pressedColor;
+                    Theme.setSelectorDrawableColor(themedBackground, pressedColor, true);
+                }
+            } else {
+                setBackground(themedBackground = Theme.createInsetRoundRectDrawable(themedBackgroundPressedColor = pressedColor, rad, dp(6)));
+            }
         } else {
-            imageView.setColorFilter(Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider), PorterDuff.Mode.SRC_IN);
+            final int iconColor = Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider);
+            if (iconColor != themedIconColor || !themedIconColorSet) {
+                themedIconColor = iconColor;
+                themedIconColorSet = true;
+                imageView.setColorFilter(iconColor, PorterDuff.Mode.SRC_IN);
+            }
             progressView.setProgressColor(Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider));
             setBackground(Theme.createSimpleSelectorRoundRectDrawable(dp(16),
                 Theme.getColor(Theme.key_chats_actionBackground, resourcesProvider),

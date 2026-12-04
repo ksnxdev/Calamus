@@ -9,7 +9,7 @@ import android.os.SystemClock;
 import android.text.Layout;
 import android.widget.EditText;
 
-import org.telegram.messenger.SharedConfig;
+import uz.unnarsx.cherrygram.core.configs.CherrygramChatsConfig;
 
 import static org.telegram.messenger.AndroidUtilities.dpf2;
 
@@ -30,7 +30,7 @@ final class ComposerSparks {
     }
 
     void draw(Canvas canvas, EditText field, int color) {
-        if (!field.isFocused() || field.length() == 0 || !SharedConfig.animationsEnabled()
+        if (!field.isFocused() || field.length() == 0 || !CherrygramChatsConfig.INSTANCE.getComposerSparks()
                 || Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ValueAnimator.areAnimatorsEnabled()) {
             pendingOffset = -1;
             java.util.Arrays.fill(started, 0);

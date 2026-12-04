@@ -1,2 +1,3 @@
 /calamus-config.json export-ignore
 /SIGNED_CONFIG.md export-ignore
+TMessagesProj/src/main/assets/WidgetSandbox/** -text

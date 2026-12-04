@@ -71,11 +71,12 @@ def metadata(file_path):
 
 
 def _incompatibilities(info):
+    from _sdk_version import __version__ as sdk_version
     from packaging.specifiers import InvalidSpecifier, SpecifierSet
     from org.telegram.messenger import BuildVars
     versions = [
         ("client", info.get("app_version", info.get("min_version")), str(BuildVars.BUILD_VERSION_STRING)),
-        ("sdk", info.get("sdk_version"), "1.4.6.5"),
+        ("sdk", info.get("sdk_version"), sdk_version),
     ]
     failed = []
     for kind, requirement, actual in versions:

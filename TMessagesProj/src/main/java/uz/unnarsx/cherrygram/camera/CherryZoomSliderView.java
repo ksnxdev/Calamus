@@ -112,6 +112,20 @@ public class CherryZoomSliderView extends View {
         }
     };
 
+    public interface ZoomController {
+        boolean isCameraReady();
+
+        float getZoomRatio();
+
+        float getMinZoomRatio();
+
+        float getMaxZoomRatio();
+
+        void setZoomRatio(float ratio);
+
+        boolean isFrontface();
+    }
+
     public interface OnPresetSelectedListener {
         void onPresetSelected(float zoom);
     }
@@ -239,7 +253,7 @@ public class CherryZoomSliderView extends View {
     private final Runnable bindRunnable = this::tryBind;
     private final Runnable zoomFlushRunnable = this::flushPendingZoom;
 
-    private CameraXController cameraXController;
+    private ZoomController cameraXController;
     private int bindRetries;
     private float pendingZoom = Float.NaN;
     private float lastAppliedZoom = Float.NaN;
@@ -1539,7 +1553,7 @@ public class CherryZoomSliderView extends View {
         if (!arrived) scheduleZoomFlush();
     }
 
-    public void bindCamera(CameraXController controller) {
+    public void bindCamera(ZoomController controller) {
         cameraXController = controller;
         bindRetries = 0;
         baselineSettled = false;
@@ -1550,7 +1564,6 @@ public class CherryZoomSliderView extends View {
             hideImmediately();
             return;
         }
-        controller.setOnZoomSettledListener(this::onZoomSettled);
         tryBind();
     }
 
@@ -1606,7 +1619,7 @@ public class CherryZoomSliderView extends View {
 
         minZoom = minRatio;
         maxZoom = maxRatio;
-        final float[] lensBreakpoints = frontFace ? null : cameraXController.getLensZoomBreakpoints();
+        final float[] lensBreakpoints = null;
         if (lensBreakpoints != null && lensBreakpoints.length > 0) {
             toggleStops = boundStops(lensBreakpoints, minRatio, maxRatio, true);
             rulerStops = boundStops(lensBreakpoints, minRatio, maxRatio, true);

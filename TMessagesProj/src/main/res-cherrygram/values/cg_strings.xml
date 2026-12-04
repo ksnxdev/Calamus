@@ -19,6 +19,9 @@
 
     <string name="CG_HiddenGifts">Hidden Gifts</string>
     <!--Sign in screen-->
+    <string name="CG_PrivacyAccept">I accept the **Cherrygram Privacy Policy**</string>
+    <string name="CG_PrivacyNotAccepted">Please accept the Cherrygram Privacy Policy to continue</string>
+
     <string name="CG_QRLoginTitle">QR Login</string>
     <string name="CG_QRLoginMessage">Scan the QR code with another device to log in.</string>
 
@@ -118,6 +121,7 @@
     <!--Chats screen-->
 
     <!--Misc-->
+    <string name="CG_Edify_Desc">Automated video editing for Reels</string>
     <string name="CG_SafeStars_buy">Buy via SafeStars</string>
     <string name="CG_SafeStars_Desc">Multi-chain &amp; No KYC</string>
     <string name="CG_SafeStars_BuyPremiumButton">Check on the website</string>
@@ -150,6 +154,8 @@
     <string name="CG_ExportSettings">Export settings</string>
     <string name="CG_ImportSettings">Import settings</string>
     <string name="CG_ImportSettingsAlert">Overwrite the settings\? Importing settings from unknown sources may result in the app not working.</string>
+    <string name="CG_ResetSettings">Reset settings</string>
+    <string name="CG_ResetSettingsAlert">All Cherrygram settings will be reset to their default values. This action cannot be undone.</string>
     <string name="CG_OpenStickerPack">Tap to get the sticker</string>
     <string name="CG_OpenEmojiPack">Tap to get the emoji</string>
 
@@ -184,14 +190,16 @@
     <string name="CGP_About_Desc">An experimental Telegram app modification. Tap here to read the list of features.</string>
     <string name="CGP_Header_About">About Calamus</string>
     <string name="CGP_Header_About_Desc">Updates, source code and more</string>
-    <string name="CGP_Links">Links</string>
     <string name="CGP_ToChannel">News &amp; Updates</string>
     <string name="CGP_ToBetaChannel">Beta Versions</string>
     <string name="CGP_ToChat">General Chat</string>
     <string name="CGP_ToOfftopicChat">Off-topic Chat</string>
+    <string name="CGP_About_Project">Project</string>
+    <string name="CGP_About_Website">Website</string>
+    <string name="CGP_About_Credits">Based on Telegram for Android. Thanks to the authors of the forks whose code is used in Cherrygram.</string>
+    <string name="CGP_About_Community">Community</string>
     <string name="CGP_Source">Source code</string>
     <string name="CGP_Crowdin">Help with translation</string>
-    <string name="CGP_Header_Categories">Categories</string>
 
     <string name="CGP_General_Desc">Main app settings and features not related to specific sections</string>
     <string name="CGP_Appearance_Desc">App appearance and interface customization</string>
@@ -226,6 +234,8 @@
     <!--Appearance Preferences-->
     <string name="AP_Header_Appearance">Appearance</string>
     <string name="AP_Header">Header</string>
+    <string name="AP_IconBasedSplash">Splash screen matching the icon</string>
+    <string name="AP_IconBasedSplash_Desc">The splash screen will match the selected app icon. Changes apply on the next app launch. Available on Android 13 and above.</string>
     <string name="AP_IconReplacements">Icon pack</string>
     <string name="AP_Old_Notification_Icon">Default notification icon (Telegram)</string>
     <string name="AP_Tablet_Mode">Tablet mode</string>
@@ -239,10 +249,15 @@
     <string name="AP_ChangeIcon_Violet_Sunset" translatable="false">Violet Sunset</string>
     <string name="AP_ChangeIcon_Sunset">Sunset</string>
     <string name="AP_ChangeIcon_Sunrise">Sunrise</string>
+    <string name="AP_ChangeIcon_Palms">Palms</string>
+    <string name="AP_AppIcon_Hint">Tap an icon to preview it. The icon changes only after you tap Apply.</string>
+    <string name="AP_AppIcon_Current_Desc">This icon is already in use.</string>
     <string name="AP_IconReplacement_Solar">Solar Icons by @Design480</string>
     <string name="AP_SystemEmoji">System emoji</string>
     <string name="AP_ShowPencilIcon">Pencil Icon for Edited Messages</string>
     <string name="CP_StrokeOnViews">Glare effects</string>
+    <string name="AP_StrokeOnViews_Type">Type</string>
+    <string name="AP_StrokeOnViews_Stroke">Solid stroke</string>
     <string name="AP_CenterTitle">Center title</string>
     <string name="AP_CenterTitle_AdaptiveWidth">Adaptive bubble width</string>
     <string name="AP_HideSearchBar">Hide search bar in chats</string>
@@ -263,6 +278,10 @@
     <string name="CP_ReplyBackground">Background in replies</string>
     <string name="CP_ReplyCustomColors">Custom colors in replies and links preview</string>
     <string name="CP_ReplyBackgroundEmoji">Emoji in replies and links preview</string>
+    <string name="CG_NewProfileDesign">New profile design</string>
+    <string name="CG_NewProfileDesign_Desc">The profile color fills the whole screen, and cards, text and icons adapt to it.</string>
+    <string name="CP_RoundProfileActions">Round profile buttons</string>
+    <string name="CP_RoundProfileActions_Desc">Show the buttons under the name as circles with a label below, like on iOS.</string>
     <string name="CP_HideStories">Hide Stories (locally)</string>
     <string name="CP_HideStories_Desc">Stories will disappear from your chats list and from profiles.</string>
     <string name="CP_ArchiveStories">Archive stories</string>
@@ -319,16 +338,13 @@
     <string name="CP_MessageMenuItems">Message menu items</string>
     <string name="CP_BlurMessageMenu">iOS-styled message menu</string>
     <string name="CP_BlurMessageMenu_Desc">Applies a blurred background to the message menu and displays the reaction panel above the message, similar to Telegram on iOS. Not supported on tablets.</string>
-    <string name="CP_MessageMenuUnifiedScroll">Unified Scroll</string>
-    <string name="CP_MessageMenuUnifiedScroll_Desc">Menu and message content will be displayed on a single, continuous sheet, utilizing a unified scroll instead of two separate scrolling areas.</string>
-    <string name="CP_MessageMenuAutoscroll">Message Autoscroll</string>
-    <string name="CP_MessageMenuAutoscroll_Desc">Automatically scrolls the message menu content to the bottom on opening, similar to Telegram on iOS.</string>
-    <string name="CP_MessageMenuFixedHeight">Comfortable message menu height</string>
-    <string name="CP_MessageMenuFixedHeight_Desc">The message menu will occupy half of the screen area for easier interaction.</string>
-    <string name="CP_BlurMessageMenuItems">Blur menu items</string>
-    <string name="CP_BlurMessageMenuItems_Desc">Blurs the menu items for a more authentic iOS look.</string>
     <string name="CP_MessageMenuNativeBlur">Native Blur</string>
     <string name="CP_MessageMenuNativeBlur_Desc">Android\'s built-in blur system will be used for the message menu background: smooth, live, and with minimal impact on performance.</string>
+    <string name="CG_MsgMenuOpenByLongPress">Open menu by long press</string>
+    <string name="CG_MsgMenuOpenByLongPress_Desc">Like on iOS: hold a message to open its menu</string>
+    <string name="CG_MsgMenuShowWholeAlbum">Show the whole album</string>
+    <string name="CG_MsgMenuShowWholeAlbum_Desc">Pressing a photo, video or file from an album opens the whole album in the menu instead of a single message.</string>
+    <string name="CP_RememberKeyboardState">Remember keyboard state</string>
     <string name="CP_MessageMenuCompactLayout">Compact menu layout</string>
     <string name="CP_MessageMenuCompactLayout_Desc">Displays primary message actions in a compact layout at the bottom of the menu.</string>
     <string name="CP_MessageMenuCompactLayout_Dot">A dot next to the button indicates it has a long-press action.</string>
@@ -385,27 +401,28 @@
     <string name="CP_Message_Filtering_Filter">Enable filter</string>
     <string name="CP_Message_Filtering_Filter_Desc">When the filter is enabled, selected words in incoming messages will automatically be hidden under a spoiler effect, making them unreadable until revealed.</string>
     <string name="CP_Message_Filtering_Field">Enter words to filter</string>
-    <string name="CP_Message_Filtering_Field_Desc">Separate words with a comma, space, or line break. Use parentheses to group multiple words into a phrase. Case insensitive.
-        \nExample: word, another, (multiple words here).
-    </string>
+    <string name="CP_Message_Filtering_Field_Desc">Separate words with a comma, space, or line break. Use parentheses to group multiple words into a phrase. Case insensitive.\nExample: word, another, (multiple words here).</string>
     <string name="CP_Message_Filtering_Translit">Translit detection</string>
-    <string name="CP_Message_Filtering_Translit_Desc">When enabled, the filter will also detect words written in transliteration (for example, \"test\" will be recognized as \"тест\").
-        This helps to catch and hide messages under a spoiler even if Cyrillic letters are replaced with Latin ones. May slightly increase device CPU load.
-    </string>
+    <string name="CP_Message_Filtering_Translit_Desc">When enabled, the filter will also detect words written in transliteration (for example, \"test\" will be recognized as \"тест\"). This helps to catch and hide messages under a spoiler even if Cyrillic letters are replaced with Latin ones. May slightly increase device CPU load.</string>
     <string name="CP_Message_Filtering_Exact_Words">Exact word match</string>
-    <string name="CP_Message_Filtering_Exact_Words_Desc">When enabled, only words that fully match those in the filter list will be hidden.
-        If a word appears in a different form (with prefixes, endings, or inside other words), it will not be hidden.
-    </string>
+    <string name="CP_Message_Filtering_Exact_Words_Desc">When enabled, only words that fully match those in the filter list will be hidden. If a word appears in a different form (with prefixes, endings, or inside other words), it will not be hidden.</string>
     <string name="CP_Message_Filtering_Exclusions">Exclusions</string>
     <string name="CP_Message_Filtering_Exclude_Destination">to update exclusions</string>
     <string name="CP_Message_Filtering_Exclude_Sure">will be excluded</string>
+    <string name="CP_Message_Filtering_Exclusions_Users">Exclude users</string>
+    <string name="CP_Message_Filtering_Exclusions_Bots">Exclude bots</string>
+    <string name="CP_Message_Filtering_Exclusions_Groups">Exclude groups</string>
+    <string name="CP_Message_Filtering_Exclusions_Channels">Exclude channels</string>
+    <string name="CP_Message_Filtering_Exclusions_Desc">Cherrygram **will not filter** messages in selected chats.</string>
     <string name="CP_Message_Filtering_Entities">Link Entity Filter</string>
-    <string name="CP_Message_Filtering_EntitiesDesc">When enabled, this option extends filtering to links (entities) contained in messages. The system will scan the URLs for any of your configured filter keywords.
-        If a match is found inside the link, the entire message will be automatically hidden under a spoiler, regardless of whether the keyword appears in the visible text or not.
-        \n\nThis helps protect against disguised spam, hidden advertising, or phishing domains that could otherwise bypass regular text-based filtering.
-    </string>
+    <string name="CP_Message_Filtering_EntitiesDesc">When enabled, this option extends filtering to links (entities) contained in messages. The system will scan the URLs for any of your configured filter keywords. If a match is found inside the link, the entire message will be automatically hidden under a spoiler, regardless of whether the keyword appears in the visible text or not.\n\nThis helps protect against disguised spam, hidden advertising, or phishing domains that could otherwise bypass regular text-based filtering.</string>
     <string name="CP_Message_Filtering_FilterBlocked">Filter messages from blocked users</string>
     <string name="CP_Message_Filtering_FilterBlockedDesc">When enabled, all messages and forwarded messages from blocked users will automatically be filtered.</string>
+    <string name="CP_Message_Filtering_Shadowban">Shadowban</string>
+    <string name="CP_Message_Filtering_Shadowban_Add">Shadowban</string>
+    <string name="CP_Message_Filtering_Shadowban_Remove">Remove from shadowban</string>
+    <string name="CP_Message_Filtering_Shadowban_Added">**%1$s** has been shadowbanned</string>
+    <string name="CP_Message_Filtering_Shadowban_Removed">**%1$s** has been removed from shadowban</string>
     <string name="CP_Message_Filtering_FullyHide">Hide messages</string>
     <string name="CP_Message_Filtering_FullyHide_Desc">Fully hide filtered messages instead of hiding the text under a spoiler effect.</string>
     <string name="CP_Message_Filtering_HideAll">Entire message spoiler</string>
@@ -423,6 +440,8 @@
     <string name="CP_RecordMultiMic">Multi-microphone recording</string>
     <string name="CP_RecordMultiMic_Desc">Records audio simultaneously from all device microphones for a more spatial and detailed voice capture</string>
     <string name="CP_RecordInStereo">Stereo recording</string>
+    <string name="CP_MuteSystemSounds">Mute system sounds</string>
+    <string name="CP_MuteSystemSounds_Desc">Muting notification sounds and call ringtones while recording</string>
     <string name="CP_RecordInStereo_Desc">Transmits your voice in stereo format. \n\n**Note:** if the listener is using a single earphone or speakerphone, they might hear you quietly or experience audio dropouts</string>
     <string name="CP_VoiceMessagesAutoPlay">Auto-play of voice messages</string>
     <string name="CP_PlayVideo">Play video with volume button press</string>
@@ -442,6 +461,7 @@
     <!--Camera Preferences-->
     <string name="CP_Category_Camera">Camera</string>
     <string name="CP_CameraType">Camera Type</string>
+    <string name="CP_NewEncoder">New camera engine</string>
     <string name="CP_CameraUW">Start from UW</string>
     <string name="CP_CameraUW_Desc">Recording of video messages will start from Ultra Wide camera (if your device\'s API supports it)</string>
     <string name="CP_CameraDualCamera">Dual camera</string>
@@ -453,6 +473,7 @@
     <string name="CP_ContinuousAutofocus">Continuous autofocus</string>
     <string name="CP_NoiseReduction">Noise reduction</string>
     <string name="CP_FaceDetection">Face detection</string>
+    <string name="CP_BokehEffect">Bokeh effect</string>
     <string name="CP_CameraQuality">Camera Quality</string>
     <string name="CP_CameraTypeSystem">System</string>
 
@@ -480,7 +501,7 @@
     <string name="EP_Category_Experimental">Experimental</string>
     <string name="EP_NavigationAnimation">Navigation animation</string>
     <string name="EP_NavigationAnimationSpring" translatable="false">Spring</string>
-    <string name="EP_NavigationAnimationBezier">Classic</string>
+    <string name="EP_NavigationAnimationPE" translatable="false">Google (PE)</string>
     <string name="EP_NavigationAnimationCrossfading">Crossfading effect</string>
     <string name="CG_PredictiveBackAnimation">Predictive-Back navigation</string>
     <string name="EP_CustomChat">Custom chat for Saved Messages</string>
@@ -506,6 +527,8 @@
     <string name="SP_LockedChats_Lock_Destination_Sure">will be locked</string>
     <string name="SP_HideArchive">Hide archive from chats list</string>
     <string name="SP_HideArchive_Desc">The archive will be masked as Calamus channel. \nYou will be able to open archive from drawer or by long tap on search button.</string>
+    <string name="CG_AccSwipeForArchive">Swipe down for channel</string>
+    <string name="CG_AccReleaseForArchive">Release for channel</string>
 
     <string name="SP_AskPin">Require password</string>
     <string name="SP_DoNotAskPin">Don\'t require password</string>
@@ -548,7 +571,7 @@
     <string name="DP_DonatesThanks">Thanks for your support! You made Cherry happy ❤️</string>
 
     <string name="DP_DonateBadge">Donate and unlock bonuses</string>
-    <string name="DP_Donate_Desc">When you donate $2 or more, you\'ll also get some bonus gifts:</string>
+    <string name="DP_Donate_Desc">When you donate $3 or more, you\'ll also get some bonus gifts:</string>
 
     <string name="DP_Donate_Badge_desc">1. **Cherrygram badge** next to your name.</string>
     <string name="DP_Donate_MsgMenuCompactView_Desc">2. Compact view of **message menu** items.</string>
@@ -680,6 +703,7 @@
     <string name="CalamusPluginAllowedAccounts">Allowed accounts</string>
     <string name="CalamusMoreMessageActions">More actions</string>
     <string name="CalamusSwitchCheckmarks">Checkmarks in switches</string>
+    <string name="CalamusComposerSparks">Typing animation</string>
     <string name="CalamusSwapStickerAttachButtons">Swap stickers and attachment buttons</string>
     <string name="CalamusSwapStickerAttachButtonsDesc">Swap the sticker and attachment buttons in either input panel style.</string>
     <string name="CalamusPluginSystem">Calamus plugin system</string>
@@ -698,4 +722,11 @@
     <string name="CalamusWeatherRequired">Enter a city and country.</string>
     <string name="CalamusWeatherNotFound">City not found in this country.</string>
     <string name="CalamusWeatherTitle">%1$s: %2$d°</string>
+    <string name="CGP_Links">Links</string>
+    <string name="CP_MessageMenuUnifiedScroll">Unified Scroll</string>
+    <string name="CP_MessageMenuUnifiedScroll_Desc">Menu and message content will be displayed on a single, continuous sheet, utilizing a unified scroll instead of two separate scrolling areas.</string>
+    <string name="CP_MessageMenuAutoscroll">Message Autoscroll</string>
+    <string name="CP_MessageMenuAutoscroll_Desc">Automatically scrolls the message menu content to the bottom on opening, similar to Telegram on iOS.</string>
+    <string name="CP_MessageMenuFixedHeight">Comfortable message menu height</string>
+    <string name="CP_MessageMenuFixedHeight_Desc">The message menu will occupy half of the screen area for easier interaction.</string>
 </resources>

@@ -52,6 +52,7 @@ object CherrygramChatsConfig: CoroutineScope by CoroutineScope(
     var customWallpapers by sharedPreferences.boolean("CP_CustomWallpapers", true)
     var drawSnowInChat by sharedPreferences.boolean("AP_DrawSnowInChat", false && SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_AVERAGE)
     var discussInsteadOfMute by sharedPreferences.boolean("CP_DiscussInsteadOfMute", true)
+    var composerSparks by sharedPreferences.boolean("CP_ComposerSparks", false)
     var swapStickerAttachButtons by sharedPreferences.boolean("CP_SwapStickerAttachButtons", false)
     var iOSMessageInputField by sharedPreferences.boolean("CP_iOSMessageInputField", true)
     var hideSendAsChannel by sharedPreferences.boolean("CP_HideSendAsChannel", false)
@@ -73,6 +74,7 @@ object CherrygramChatsConfig: CoroutineScope by CoroutineScope(
     /** Media start */
     var recordMultiMic by sharedPreferences.boolean("CP_RecordMultiMic", true)
     var recordInStereo by sharedPreferences.boolean("CP_RecordInStereo", false)
+    var muteSystemSounds by sharedPreferences.boolean("CP_MuteSystemSounds", false)
     var voiceMessagesAutoPlay by sharedPreferences.boolean("CP_VoiceMessagesAutoPlay", true)
     var playVideoOnVolume by sharedPreferences.boolean("CP_PlayVideo", false)
     var autoPauseVideo by sharedPreferences.boolean("CP_AutoPauseVideo", false)
@@ -125,9 +127,5 @@ object CherrygramChatsConfig: CoroutineScope by CoroutineScope(
     /** Misc finish */
 
     fun init() {
-        launch(Dispatchers.IO) {
-
-        }
     }
-    
 }

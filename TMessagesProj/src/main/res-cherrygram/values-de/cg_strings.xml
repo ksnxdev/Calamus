@@ -96,12 +96,10 @@
     <string name="CGP_About_Desc">Eine experimentelle Telegram-App-Modifikation. Tippen Sie hier, um die Liste der Funktionen der App zu lesen.</string>
     <string name="CGP_Header_About">Über Calamus</string>
     <string name="CGP_Header_About_Desc">Updates, Quellcode und mehr</string>
-    <string name="CGP_Links">Links</string>
     <string name="CGP_ToChannel">Offizieller Kanal</string>
     <string name="CGP_ToChat">Offizieller Chat</string>
     <string name="CGP_Source">Quellcode</string>
     <string name="CGP_Crowdin">Hilf beim Übersetzen</string>
-    <string name="CGP_Header_Categories">Kategorien</string>
     <!--Cherrygram Preferences-->
     <!--General Preferences-->
     <string name="AP_Header_General">Allgemein</string>
@@ -215,7 +213,6 @@
     <!--Experimental Preferences-->
     <string name="EP_Category_Experimental">Experimentell</string>
     <string name="EP_NavigationAnimation">Navigations-Animation</string>
-    <string name="EP_NavigationAnimationBezier">Klassisch</string>
     <string name="EP_NavigationAnimationCrossfading">Crossfading Effekt</string>
     <string name="EP_CustomChat">Benutzerdefinierter Chat für gespeicherte Nachrichten</string>
     <string name="EP_CustomChat_Desc">Setze eine ID aus einem anderen Chat/Gruppe/Kanal um Nachrichten weiterzuleiten (Schaltfläche in Aktionsleiste, Nachrichtenmenü oder Doppeltipp)</string>
@@ -252,4 +249,5 @@
     <!--Donations-->
     <!--Donations-->
     <!--Cherrygram screens-->
+    <string name="CGP_Links">Links</string>
 </resources>

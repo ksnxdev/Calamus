@@ -70,8 +70,7 @@ public class MessageMenuHelper extends BaseController {
     public void checkBlur(Activity activity, boolean enable, boolean hideStatusBar, float windowBlurRadius, float windowDimAlpha) {
         if (activity == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
 
-        WindowBlurHelper blurHelper = new WindowBlurHelper();
-        blurHelper.setWindowBlur(activity, enable, hideStatusBar, windowBlurRadius, windowDimAlpha);
+        WindowBlurHelper.setWindowBlur(activity, enable, hideStatusBar, windowBlurRadius, windowDimAlpha);
     }
 
     public void hideMessageView(
@@ -111,6 +110,20 @@ public class MessageMenuHelper extends BaseController {
 
     public static int getMessageMenuGapColor(Theme.ResourcesProvider resourcesProvider) {
         return Theme.getColor(Theme.key_windowBackgroundGrayShadow, resourcesProvider);
+    }
+
+    public View createGap(Context context, Theme.ResourcesProvider resourcesProvider) {
+        View gap = new View(context);
+        gap.setBackgroundColor(getMessageMenuGapColor(resourcesProvider));
+        return gap;
+    }
+
+    public boolean showGap() {
+        return showDivider();
+    }
+
+    public boolean openMenuByLongPress() {
+        return allowNewMessageMenu();
     }
 
     public boolean showDivider() {
