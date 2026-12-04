@@ -25,14 +25,18 @@ final class SignedConfig {
     final long revision, issued, expires;
     final int versionCode;
     final String versionName, tag, digest;
-    final boolean announce, ios;
+    final boolean announce;
 
     private SignedConfig(Map<String,Object> payload, byte[] raw) throws IOException {
-        if (payload.containsKey("compatKeyId")) {
-            fields(payload, "schema", "protocol", "keyId", "compatKeyId", "revision", "issuedAt", "expiresAt", "release", "update", "features");
-        } else {
-            fields(payload, "schema", "protocol", "keyId", "revision", "issuedAt", "expiresAt", "release", "update", "features");
+        Map<String,Object> fields = new HashMap<>(payload);
+        if (fields.containsKey("features")) {
+            Map<String,Object> legacyFeatures = child(fields, "features");
+            fields(legacyFeatures, "iosMessageMenu");
+            bool(legacyFeatures, "iosMessageMenu");
+            fields.remove("features");
         }
+        fields.remove("compatKeyId");
+        fields(fields, "schema", "protocol", "keyId", "revision", "issuedAt", "expiresAt", "release", "update");
         number(payload, "schema", 1, 1);
         number(payload, "protocol", 2, 2);
         issued = number(payload, "issuedAt", FLOOR - SKEW, END);
@@ -49,9 +53,6 @@ final class SignedConfig {
         versionName = string(release, "versionName");
         tag = string(release, "tag");
         announce = bool(release, "announce");
-        Map<String,Object> features = child(payload, "features");
-        fields(features, "iosMessageMenu");
-        ios = bool(features, "iosMessageMenu");
     }
 
     boolean fresh(long now) {

@@ -21,6 +21,7 @@ public final class RemoteConfigTest {
         SignedConfig two = SignedConfig.verify(Files.readAllBytes(dir.resolve("two")), first);
         two.checkFloor(one.revision, one.digest);
         one.checkFloor(one.revision, one.digest);
+        check(SignedConfig.verify(Files.readAllBytes(dir.resolve("mini")), first).announce);
         reject(() -> one.checkFloor(two.revision, two.digest));
         reject(() -> one.checkFloor(one.revision, two.digest));
         reject(() -> SignedConfig.verify(raw, second));

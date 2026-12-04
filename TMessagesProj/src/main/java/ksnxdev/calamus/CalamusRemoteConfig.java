@@ -65,11 +65,6 @@ public final class CalamusRemoteConfig {
         return snap != null && snap.usable(wall(), elapsed()) ? snap.config : null;
     }
 
-    public static boolean isIosMessageMenuEnabled() {
-        SignedConfig config = usable();
-        return config != null && config.ios;
-    }
-
     public static final class Config {
         final int versionCode;
         public final String versionName, releaseUrl;

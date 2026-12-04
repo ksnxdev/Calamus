@@ -66,14 +66,16 @@ def fixtures(d):
     (d / "one").write_bytes(head.read_bytes())
     release = dict(versionCode=38, versionName="1.9 Beta", tag="v1.9-beta", announce=True)
     args = (*args[:3], release, *args[4:])
-    disable = (*args[:4], False, *args[5:])
-    sign(disable)
+    sign(args)
     two = head.read_bytes()
     (d / "two").write_bytes(two)
     obj, _ = signer.verify(two, trust, signer.CHECKPOINT)
     def conf(**fields):
         return signed(json.dumps(obj | fields, separators=(",", ":")).encode(), first)
-    (d / "conflict").write_bytes(conf(features=dict(iosMessageMenu=True)))
+    (d / "conflict").write_bytes(conf(release=obj["release"] | dict(announce=False)))
+    mini = {key: value for key, value in obj.items() if key != "features"}
+    (d / "mini").write_bytes(signed(json.dumps(mini, separators=(",", ":")).encode(), first))
+    assert signer.verify((d / "mini").read_bytes(), trust, signer.CHECKPOINT)[0] == mini
     envelope = json.loads(two)
     raw = base64.b64decode(envelope["payload"])
     bad = dict(type_boolean=conf(revision=True), type_string=conf(features=dict(iosMessageMenu="false")),

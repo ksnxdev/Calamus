@@ -58,10 +58,10 @@ public class StateInstrumentation extends Instrumentation {
                     check(check.network == ConfigRefresh.Outcome.UNAVAILABLE && check.cache == ConfigRefresh.Outcome.CACHED);
                     ConfigStore.Snapshot offline = active[0];
                     check(ConfigRefresh.run(store, keys, () -> older, () -> now, () -> 21, v -> active[0] = v).network == ConfigRefresh.Outcome.ROLLBACK);
-                    check(active[0] != null && !active[0].config.ios);
+                    check(active[0] != null && active[0].config.announce);
                     check(ConfigRefresh.run(store, keys, offlineSource, () -> two.expires + 301, () -> 21, v -> active[0] = v).cache == ConfigRefresh.Outcome.EXPIRED);
                     check(active[0] == null);
-                    check(offline != null && !offline.config.ios && offline.config.revision == two.revision);
+                    check(offline != null && offline.config.announce && offline.config.revision == two.revision);
                     check(!offline.usable(now, 21 + SignedConfig.MAX_LIFE + 1000));
                     check(!offline.usable(now - 1000, 21));
                     rollback(() -> store.accept(one, older, now, 22));

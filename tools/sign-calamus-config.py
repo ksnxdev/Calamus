@@ -130,8 +130,13 @@ def verify(raw, trust, checkpoint):
         fd.seek(0)
         openssl("dgst", "-sha256", "-keyform", "DER", "-verify", str(public),
                 "-signature", f"/proc/self/fd/{fd.fileno()}", pass_fds=(fd.fileno(),), data=payload)
-    common = ("schema", "revision", "update", "release", "features")
+    common = ("schema", "revision", "update", "release")
+    if "features" in obj:
+        common += ("features",)
+        fields(obj["features"], "iosMessageMenu")
+        need(type(obj["features"]["iosMessageMenu"]) is bool)
     if migration:
+        need("features" in obj)
         fields(obj, *common)
         number(obj["revision"], FLOOR - 1, FLOOR - 1)
     else:
@@ -145,8 +150,6 @@ def verify(raw, trust, checkpoint):
     release(obj["update"])
     need(obj["update"] == LEGACY)
     release(obj["release"])
-    fields(obj["features"], "iosMessageMenu")
-    need(type(obj["features"]["iosMessageMenu"]) is bool)
     return obj, hashlib.sha256(payload).digest()
 
 
@@ -184,14 +187,14 @@ def key_id(key, trust):
     return kid
 
 
-def publish(key, output, state, update, ios, days, trust=TRUST, checkpoint=CHECKPOINT, compat_key=None):
+def publish(key, output, state, update, legacy_compatibility, days, trust=TRUST, checkpoint=CHECKPOINT, compat_key=None):
     key, output, state = (p.resolve() for p in (key, output, state))
     need(not key.is_relative_to(ROOT) and not state.is_relative_to(ROOT), "keep signing material outside checkout")
     need(key != output and not key.is_relative_to(state) and not output.is_relative_to(state))
     need(stat.S_ISREG(key.stat().st_mode) and not key.stat().st_mode & 0o077, "restrict private key permissions")
     release(update)
     number(days, 1, 30)
-    need(type(ios) is bool)
+    need(type(legacy_compatibility) is bool)
     kid = key_id(key, trust)
     compat_id = None
     if compat_key is not None:
@@ -218,7 +221,9 @@ def publish(key, output, state, update, ios, days, trust=TRUST, checkpoint=CHECK
         now = int(time.time())
         revision = max(now, previous["revision"] + 1)
         obj = dict(schema=1, protocol=2, keyId=kid, revision=revision, issuedAt=now, expiresAt=now + days * 86400,
-                   update=LEGACY, release=update, features=dict(iosMessageMenu=ios))
+                   update=LEGACY, release=update)
+        if legacy_compatibility:
+            obj["features"] = {"iosMessageMenu": True}
         number(revision, max(now, FLOOR), min(now + SKEW, END))
         number(obj["expiresAt"], now + 1, END)
         if compat_id:
@@ -264,11 +269,11 @@ def main():
     parser.add_argument("--tag", required=True)
     parser.add_argument("--days", type=int, default=14)
     parser.add_argument("--no-announce", action="store_true")
-    parser.add_argument("--disable-ios-message-menu", action="store_true")
+    parser.add_argument("--legacy-compatibility", action="store_true", help="Allow build 38 to read the update notice")
     args = parser.parse_args()
     item = dict(versionCode=args.version_code, versionName=args.version_name, tag=args.tag, announce=not args.no_announce)
     try:
-        print(publish(args.key, args.output, args.state, item, not args.disable_ios_message_menu, args.days, compat_key=args.compat_key))
+        print(publish(args.key, args.output, args.state, item, args.legacy_compatibility, args.days, compat_key=args.compat_key))
     except (OSError, ValueError, RecursionError, subprocess.SubprocessError) as error:
         sys.exit("Signing aborted: " + (str(error) if isinstance(error, ValueError) else type(error).__name__))
 
