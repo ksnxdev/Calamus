@@ -11254,4 +11254,19 @@
     <string name="CalamusExteraAttribution">exteraGram plugin SDK</string>
     <string name="CalamusExteraConsentRequired">Open exteraGram plugins and acknowledge the warning first.</string>
     <string name="CalamusExteraUnsupported">This file is not an exteraGram .plugin.</string>
+    <string name="CalamusExteraSdkMismatch">Plugin SDK requirement: %1$s. Installed SDK: %2$s.</string>
+    <string name="CalamusExteraClientMismatch">Plugin requires exteraGram %1$s. Calamus is based on %2$s.</string>
+    <string name="CalamusExteraScanHeading">Local source review</string>
+    <string name="CalamusExteraScanNone">No matching behaviors were found in the Python source.</string>
+    <string name="CalamusExteraScanCode">Dynamic code loading or execution</string>
+    <string name="CalamusExteraScanNetwork">Network access</string>
+    <string name="CalamusExteraScanFiles">File access</string>
+    <string name="CalamusExteraScanDevice">Access to device functions</string>
+    <string name="CalamusExteraScanMessages">Messaging operations</string>
+    <string name="CalamusExteraScanApp">Access to app internals</string>
+    <string name="CalamusExteraScanDependencies">Installation of dependencies</string>
+    <string name="CalamusExteraScanLine">(line %1$d)</string>
+    <string name="CalamusExteraScanLimits">Review covers visible indicators in the Python source. File origin, embedded DEX and downloaded modules are unverified.</string>
+    <string name="CalamusExteraInstallInactive">You can install it disabled. Enabling it requires a compatible version.</string>
+    <string name="CalamusExteraEnableAfterInstall">Enable after installation</string>
 </resources>

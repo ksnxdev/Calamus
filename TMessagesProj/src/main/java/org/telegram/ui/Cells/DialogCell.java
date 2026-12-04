@@ -157,6 +157,7 @@ import me.vkryl.android.animator.BoolAnimator;
 public class DialogCell extends BaseCell implements StoriesListPlaceProvider.AvatarOverlaysView, Theme.Colorable {
 
     public boolean collapsed;
+    private boolean transitionDrawingReady;
     public boolean drawArchive = true;
     public float rightFragmentOffset;
     boolean moving;
@@ -1027,7 +1028,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         return height;
     }
 
-    private int getCollapsedHeight() {
+    public int getCollapsedHeight() {
         int height = dp(useForceThreeLines || SharedConfig.useThreeLinesLayout ? heightThreeLines : heightDefault);
         if (useSeparator || true) {
             height += 1;
@@ -1246,8 +1247,20 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private static final float BADGE_DRAWABLE_SIZE = 16;
     private static final float BADGE_DRAWABLE_OFFSET = (BADGE_SIZE - BADGE_DRAWABLE_SIZE) / 2f;
 
+    public void prepareTransitionDrawing() {
+        if (!isTransitionSupport || transitionDrawingReady || getMeasuredWidth() == 0) return;
+        isTransitionSupport = false;
+        try {
+            buildLayout();
+            transitionDrawingReady = true;
+        } finally {
+            isTransitionSupport = true;
+        }
+    }
+
     public void buildLayout() {
         if (isTransitionSupport) {
+            transitionDrawingReady = false;
             return;
         }
         if (isDialogCell) {

@@ -29,6 +29,7 @@ import org.telegram.ui.Cells.TextSettingsCell;
 import org.telegram.ui.Cells.TopicSearchCell;
 import org.telegram.ui.Cells.UserCell;
 import org.telegram.ui.Components.RecyclerListView;
+import org.telegram.ui.RightSlidingDialogContainer;
 import org.telegram.ui.Components.AnimatedFloat;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -166,6 +167,12 @@ public final class MaterialCardDecoration extends RecyclerView.ItemDecoration {
         float x = fill ? child.getX() : child.getLeft();
         float y = fill ? child.getY() : child.getTop();
         bounds.set(x, y, x + child.getWidth(), y + child.getHeight());
+        boolean forumRail = child instanceof DialogCell cell && cell.collapsed;
+        if (forumRail) {
+            int inset = AndroidUtilities.dp(3);
+            bounds.left += inset;
+            bounds.right = Math.min(bounds.right, AndroidUtilities.dp(RightSlidingDialogContainer.getRightPaddingSize())) - inset;
+        }
         float top = AndroidUtilities.dp(16);
         float bottom = top;
         boolean segmented = list.hasMaterialSegmentedRows();
@@ -187,7 +194,7 @@ public final class MaterialCardDecoration extends RecyclerView.ItemDecoration {
             path.addRoundRect(bounds, radii, Path.Direction.CW);
         } else {
             path.addRoundRect(bounds, top, bottom, Path.Direction.CW);
-            canvas.clipPath(path);
+            if (!forumRail || !fill) canvas.clipPath(path);
         }
         if (fill) {
             paint.setColor(Theme.getColor(Theme.key_dialogBackground, segmented ? resourcesProvider : null));

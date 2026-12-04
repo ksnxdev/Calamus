@@ -6065,12 +6065,14 @@ public class ChatActivityEnterView extends FrameLayout implements
             return;
         }
 
+        ComposerSparks composerSparks = new ComposerSparks();
         messageEditText = new ChatActivityEditTextCaption(getContext(), resourcesProvider) {
 
             private boolean firstDraw = true;
             @Override
             protected void onDraw(Canvas canvas) {
                 super.onDraw(canvas);
+                composerSparks.draw(canvas, this, getThemedColor(Theme.key_chat_messagePanelCursor));
                 if (getLayout() != null && firstDraw) {
                     firstDraw = false;
                     checkSendButton(true);
@@ -6323,6 +6325,13 @@ public class ChatActivityEnterView extends FrameLayout implements
 
                 if (innerTextChange == 1) {
                     return;
+                }
+                if (innerTextChange == 0 && !ignoreTextChange && !isPaste && !recordingAudioVideo
+                        && before == 0 && count > 0 && count <= 2 && messageEditText.isFocused()) {
+                    int character = Character.codePointAt(charSequence, start);
+                    if (Character.charCount(character) == count && !Character.isWhitespace(character)) {
+                        composerSparks.insert(messageEditText, start + count);
+                    }
                 }
                 if (sendByEnter && !ctrlPressed && !shiftPressed && !ignoreTextChange && !isPaste && editingMessageObject == null && count > before && charSequence.length() > 0 && charSequence.length() == start + count && charSequence.charAt(charSequence.length() - 1) == '\n') {
                     nextChangeIsSend = true;

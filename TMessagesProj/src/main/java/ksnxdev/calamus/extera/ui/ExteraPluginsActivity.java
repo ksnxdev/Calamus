@@ -14,6 +14,8 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Cells.CheckBoxCell;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import java.util.ArrayList;
@@ -148,14 +150,57 @@ public final class ExteraPluginsActivity extends BaseCGPreferencesEntry {
             if (!error.isEmpty()) { listView.adapter.update(true); return; }
             AlertDialog.Builder dialog = new AlertDialog.Builder(getParentActivity(), getResourceProvider());
             dialog.setTitle(proposal.optString("name"));
-            dialog.setMessage(proposal.optString("description") + "\n\n" + proposal.optString("id") + " · " + proposal.optString("version") + "\n" + proposal.optString("author"));
+            String compatibility = ExteraPluginManager.compatibilityMessage(proposal.optJSONArray("compatibility"));
+            StringBuilder details = new StringBuilder(proposal.optString("description"));
+            details.append("\n\n").append(proposal.optString("id"))
+                    .append(" · ").append(proposal.optString("version")).append("\n").append(proposal.optString("author"));
+            if (!compatibility.isEmpty()) {
+                details.append("\n\n").append(compatibility)
+                        .append("\n").append(LocaleController.getString(R.string.CalamusExteraInstallInactive));
+            }
+            details.append("\n\n").append(LocaleController.getString(R.string.CalamusExteraScanHeading));
+            JSONArray findings = proposal.optJSONArray("findings");
+            if (findings == null || findings.length() == 0) {
+                details.append("\n").append(LocaleController.getString(R.string.CalamusExteraScanNone));
+            } else {
+                for (int i = 0; i < findings.length(); i++) {
+                    JSONObject finding = findings.optJSONObject(i);
+                    if (finding == null) continue;
+                    int label = switch (finding.optString("category")) {
+                        case "code" -> R.string.CalamusExteraScanCode;
+                        case "network" -> R.string.CalamusExteraScanNetwork;
+                        case "files" -> R.string.CalamusExteraScanFiles;
+                        case "device" -> R.string.CalamusExteraScanDevice;
+                        case "messages" -> R.string.CalamusExteraScanMessages;
+                        case "app" -> R.string.CalamusExteraScanApp;
+                        case "dependencies" -> R.string.CalamusExteraScanDependencies;
+                        default -> 0;
+                    };
+                    if (label == 0) continue;
+                    details.append("\n• ").append(LocaleController.getString(label));
+                    int line = finding.optInt("line");
+                    if (line > 0) details.append(" ").append(LocaleController.formatString(R.string.CalamusExteraScanLine, line));
+                }
+            }
+            details.append("\n\n").append(LocaleController.getString(R.string.CalamusExteraScanLimits));
+            dialog.setMessage(details);
+            CheckBoxCell enableAfterInstall = compatibility.isEmpty()
+                    ? new CheckBoxCell(getParentActivity(), 1, getResourceProvider())
+                    : null;
+            if (enableAfterInstall != null) {
+                enableAfterInstall.setText(LocaleController.getString(R.string.CalamusExteraEnableAfterInstall), "", false, false);
+                enableAfterInstall.setBackground(Theme.getSelectorDrawable(false));
+                enableAfterInstall.setOnClickListener(v -> enableAfterInstall.setChecked(!enableAfterInstall.isChecked(), true));
+                dialog.setView(enableAfterInstall);
+            }
             boolean[] confirmed = {false};
+            String token = proposal.optString("token");
             dialog.setPositiveButton(LocaleController.getString(proposal.optBoolean("update") ? R.string.CalamusPluginApproveUpdate : R.string.CalamusPluginApproveInstall), (d, w) -> {
                 confirmed[0] = true;
-                manager().install(proposal.optString("token"), this::received);
+                manager().install(token, enableAfterInstall != null && enableAfterInstall.isChecked(), this::received);
             });
             dialog.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
-            dialog.setOnDismissListener(d -> { if (!confirmed[0]) manager().cancelReview(proposal.optString("token")); });
+            dialog.setOnDismissListener(d -> { if (!confirmed[0]) manager().cancelReview(token); });
             showDialog(dialog.create());
         });
     }

@@ -49,23 +49,53 @@ def metadata(file_path):
                 raise ValueError("Plugin id conflicts with an existing Python module")
     with open(file_path, encoding="utf-8-sig") as source:
         tree = ast.parse(source.read(), filename=file_path)
-    from packaging.specifiers import SpecifierSet
-    from org.telegram.messenger import BuildVars
-    versions = [(info.get("app_version", info.get("min_version")), str(BuildVars.BUILD_VERSION_STRING)), (info.get("sdk_version"), "1.4.6.5")]
-    for requirement, actual in versions:
-        if requirement and str(requirement).strip():
-            requirement = str(requirement).strip()
-            if requirement[0].isdigit():
-                requirement = ">=" + requirement
-            if actual not in SpecifierSet(requirement):
-                raise ValueError("Incompatible version requirement: " + requirement)
     requirements = str(info.get("requirements", "")).split(",")
     for statement in tree.body:
         if isinstance(statement, ast.Assign) and any(isinstance(target, ast.Name) and target.id == "__requirements__" for target in statement.targets):
             value = ast.literal_eval(statement.value)
             if isinstance(value, (list, tuple)) and all(isinstance(item, str) for item in value):
                 requirements = list(value)
-    return json.dumps({"id": plugin_id, "name": str(info.get("name", plugin_id)), "description": str(info.get("description", "")), "author": str(info.get("author", "")), "version": str(info.get("version", "1.0")), "icon": str(info.get("icon", "")), "requirements": [x.strip() for x in requirements if x.strip()]})
+    from calamus_extera_analysis import analyze
+    requirements = [value.strip() for value in requirements if value.strip()]
+    return json.dumps({
+        "id": plugin_id,
+        "name": str(info.get("name", plugin_id))[:150],
+        "description": str(info.get("description", ""))[:1000],
+        "author": str(info.get("author", ""))[:250],
+        "version": str(info.get("version", "1.0"))[:80],
+        "icon": str(info.get("icon", "")),
+        "requirements": requirements,
+        "compatibility": _incompatibilities(info),
+        "findings": analyze(tree, requirements),
+    })
+
+
+def _incompatibilities(info):
+    from packaging.specifiers import InvalidSpecifier, SpecifierSet
+    from org.telegram.messenger import BuildVars
+    versions = [
+        ("client", info.get("app_version", info.get("min_version")), str(BuildVars.BUILD_VERSION_STRING)),
+        ("sdk", info.get("sdk_version"), "1.4.6.5"),
+    ]
+    failed = []
+    for kind, requirement, actual in versions:
+        requirement = str(requirement or "").strip()
+        if not requirement:
+            continue
+        if requirement[0].isdigit():
+            requirement = ">=" + requirement
+        try:
+            matches = actual in SpecifierSet(requirement)
+        except InvalidSpecifier:
+            matches = False
+        if not matches:
+            failed.append({"kind": kind, "requirement": requirement[:120], "actual": actual})
+    return failed
+
+
+def compatibility(file_path):
+    from extera_utils.metadata_parser import get_metadata
+    return json.dumps(_incompatibilities(get_metadata(file_path)))
 
 
 def dependencies(requirements):

@@ -273,4 +273,19 @@
     <string name="CalamusExteraAttribution">SDK плагинов exteraGram</string>
     <string name="CalamusExteraConsentRequired">Сначала откройте раздел плагинов exteraGram и прочитайте предупреждение.</string>
     <string name="CalamusExteraUnsupported">Это не файл плагина exteraGram с расширением .plugin.</string>
+    <string name="CalamusExteraSdkMismatch">Требование к SDK плагинов — %1$s. Установленная версия SDK — %2$s.</string>
+    <string name="CalamusExteraClientMismatch">Плагин требует exteraGram %1$s. Версия основы Calamus — %2$s.</string>
+    <string name="CalamusExteraScanHeading">Локальная проверка исходника</string>
+    <string name="CalamusExteraScanNone">В исходнике не найдено действий из списка проверок.</string>
+    <string name="CalamusExteraScanCode">Загрузка или выполнение динамического кода</string>
+    <string name="CalamusExteraScanNetwork">Доступ к сети</string>
+    <string name="CalamusExteraScanFiles">Работа с файлами</string>
+    <string name="CalamusExteraScanDevice">Доступ к функциям устройства</string>
+    <string name="CalamusExteraScanMessages">Работа с сообщениями</string>
+    <string name="CalamusExteraScanApp">Доступ к внутренним функциям приложения</string>
+    <string name="CalamusExteraScanDependencies">Установка зависимостей</string>
+    <string name="CalamusExteraScanLine">(строка %1$d)</string>
+    <string name="CalamusExteraScanLimits">Проверка ищет видимые признаки в Python-коде. Источник файла, встроенный DEX и загружаемые модули остаются непроверенными.</string>
+    <string name="CalamusExteraInstallInactive">Плагин можно установить в выключенном состоянии. Для запуска нужна совместимая версия.</string>
+    <string name="CalamusExteraEnableAfterInstall">Включить после установки</string>
 </resources>

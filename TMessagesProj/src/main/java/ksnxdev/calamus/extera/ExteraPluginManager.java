@@ -121,10 +121,15 @@ public final class ExteraPluginManager {
         JSONObject item=registry.get(id);if(item==null)throw new IllegalArgumentException("Unknown plugin");
         PluginsController controller=PluginsController.getInstance();Plugin plugin=controller.plugins.get(id);if(plugin==null){registerMetadata(item);plugin=controller.plugins.get(id);}
         if(controller.isPluginActive(id))return;
+        File source = new File(pluginsDir(), id + ".py");
+        JSONArray incompatibilities = new JSONArray(engine.callAttr("compatibility", source.getAbsolutePath()).toString());
+        item.put("compatibility", incompatibilities);
+        String compatibilityError = compatibilityMessage(incompatibilities);
+        if (!compatibilityError.isEmpty()) throw new IllegalStateException(compatibilityError);
         preferences().edit().putString("loading_plugin",id).commit();
         try {
             plugin.setError(null);plugin.setEnabled(true);
-            engine.callAttr("load",id,new File(pluginsDir(),id+".py").getAbsolutePath(),item.toString());
+            engine.callAttr("load",id,source.getAbsolutePath(),item.toString());
             item.put("enabled",true).put("error","");
             engine.callAttr("on_event",id,"app_start");
         } catch(Throwable failure){
@@ -173,7 +178,7 @@ public final class ExteraPluginManager {
             if(filename!=null&&!filename.toLowerCase(java.util.Locale.ROOT).endsWith(".plugin"))throw new IllegalArgumentException(LocaleController.getString(R.string.CalamusExteraUnsupported));
             staged=new File(new File(root(),"imports"),UUID.randomUUID()+".plugin");
             try(InputStream input=ApplicationLoader.applicationContext.getContentResolver().openInputStream(uri);FileOutputStream out=new FileOutputStream(staged)){
-                if(input==null)throw new java.io.IOException("Could not read plugin");byte[] bytes=readBounded(input,64*1024*1024);out.write(bytes);out.getFD().sync();
+                if(input==null)throw new java.io.IOException("Could not read plugin");byte[] bytes=readBounded(input,8*1024*1024);out.write(bytes);out.getFD().sync();
             }
             response=new JSONObject(engine.callAttr("metadata",staged.getAbsolutePath()).toString());String id=response.optString("id");if(!validId(id))throw new IllegalArgumentException("Invalid plugin id");
             String token=UUID.randomUUID().toString();Review review=new Review(staged,response,digest(staged));reviews.put(token,review);response=new JSONObject(response.toString()).put("token",token).put("update",registry.containsKey(id));staged=null;
@@ -182,7 +187,7 @@ public final class ExteraPluginManager {
         respond(callback,response);
     });}
     public void cancelReview(String token){Review value=reviews.remove(token);if(value!=null)value.file.delete();}
-    public void install(String token,Utilities.Callback<JSONObject> callback){operation(()->{
+    public void install(String token, boolean enableAfterInstall, Utilities.Callback<JSONObject> callback){operation(()->{
         requireSystemEnabled();
         Review review=reviews.remove(token);if(review==null)throw new IllegalStateException("Installation preview has expired");
         try{
@@ -190,9 +195,25 @@ public final class ExteraPluginManager {
             String id=review.info.getString("id");disable(id);AtomicFile destination=new AtomicFile(new File(pluginsDir(),id+".py"));FileOutputStream output=destination.startWrite();
             try(InputStream input=new FileInputStream(review.file)){byte[] block=new byte[65536];int n;while((n=input.read(block))!=-1)output.write(block,0,n);destination.finishWrite(output);}catch(Throwable failure){destination.failWrite(output);throw failure;}
             JSONObject item=new JSONObject(review.info.toString()).put("enabled",false).put("error","");registry.put(id,item);registerMetadata(item);save();
-            try{enable(id);}catch(Throwable failure){failed(id,failure);throw failure;}
+            if (enableAfterInstall) {
+                try{enable(id);}catch(Throwable failure){failed(id,failure);throw failure;}
+            }
         }finally{review.file.delete();}
     },callback);}
+    public static String compatibilityMessage(JSONArray requirements) {
+        if (requirements == null) return "";
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < requirements.length(); i++) {
+            JSONObject requirement = requirements.optJSONObject(i);
+            if (requirement == null) continue;
+            if (text.length() > 0) text.append('\n');
+            int format = "sdk".equals(requirement.optString("kind"))
+                    ? R.string.CalamusExteraSdkMismatch : R.string.CalamusExteraClientMismatch;
+            text.append(LocaleController.formatString(format, requirement.optString("requirement"), requirement.optString("actual")));
+        }
+        return text.toString();
+    }
+
     public PyObject invoke(String id,String method,Object[] args){if(!ready||!isSystemEnabled())return null;return engine.callAttr("invoke",id,method,args);}
     public List<PyObject> settings(String id){if(!ready||!PluginsController.getInstance().isPluginActive(id))return new ArrayList<>();try{PyObject result=engine.callAttr("settings",id);return result==null?new ArrayList<>():new ArrayList<>(result.asList());}catch(Throwable failure){FileLog.e(failure);return new ArrayList<>();}}
     public void invalidateSettings(String id){notifyChanged();}

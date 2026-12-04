@@ -14,7 +14,8 @@ import os
 import tokenize
 import traceback
 
-MAX_SOURCE_BYTES = 64 * 1024 * 1024
+MAX_SOURCE_BYTES = 8 * 1024 * 1024
+MAX_SOURCE_TOKENS = 120_000
 MAX_STATEMENT_CHARS = 64 * 1024
 
 ALLOWED_KEYS = {
@@ -32,7 +33,9 @@ def _metadata_statements(source):
     indent = 0
     start = None
     line_start = True
-    for token in tokenize.generate_tokens(io.StringIO(source).readline):
+    for count, token in enumerate(tokenize.generate_tokens(io.StringIO(source).readline), start=1):
+        if count > MAX_SOURCE_TOKENS:
+            raise ValueError("plugin source contains too many tokens")
         if token.type == tokenize.INDENT:
             indent += 1
             continue

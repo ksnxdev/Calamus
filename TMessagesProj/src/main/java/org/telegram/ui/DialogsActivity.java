@@ -1761,6 +1761,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         Paint paint = new Paint();
         RectF rectF = new RectF();
+        private final Paint forumCardPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private RecyclerListView animationSupportListView;
         LongSparseArray<View> animationSupportViewsByDialogId;
         private Paint selectorPaint;
@@ -1931,10 +1932,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 if (animationSupportListView != null) {
                     int restoreCount = canvas.save();
 
-                    canvas.translate(view.getX(), view.getY());
                     if (dialogCell != null) {
                         dialogCell.rightFragmentOffset = -scrollOffset;
+                        drawTransitionCard(canvas, dialogCell, view.getY() + dialogCell.collapseOffset);
+                        float avatarOffset = -view.getLeft() * rightFragmentOpenedProgress;
+                        canvas.translate(view.getX() + avatarOffset, view.getY());
                     } else {
+                        canvas.translate(view.getX(), view.getY());
                         canvas.saveLayerAlpha(0, 0, view.getMeasuredWidth(), view.getMeasuredHeight(), (int) (255 * (1f - rightFragmentOpenedProgress)), Canvas.ALL_SAVE_FLAG);
                     }
                     view.draw(canvas);
@@ -2003,17 +2007,19 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     if (view instanceof DialogCell) {
                         int position = animationSupportListView.getChildLayoutPosition(view);
                         DialogCell dialogCell = (DialogCell) view;
-                        dialogCell.isTransitionSupport = false;
-                        dialogCell.buildLayout();
-                        dialogCell.isTransitionSupport = true;
+                        dialogCell.prepareTransitionDrawing();
                         dialogCell.setRightFragmentOpenedProgress(rightFragmentOpenedProgress);
 
                         int restoreCount = canvas.save();
-                        if (position > maxSupportedViewsPosition) {
-                            canvas.translate(view.getX(), maxBottom + view.getBottom() - maxUndrawBottom);
-                        } else {
-                            canvas.translate(view.getX(), maxBottom + view.getTop() - maxUndrawTop);
+                        if (maxSupportedViewsPosition == Integer.MIN_VALUE) {
+                            canvas.restoreToCount(restoreCount);
+                            continue;
                         }
+                        float y = position > maxSupportedViewsPosition
+                                ? maxBottom + view.getBottom() - maxUndrawBottom
+                                : maxTop + view.getTop() - maxUndrawTop;
+                        drawTransitionCard(canvas, dialogCell, y);
+                        canvas.translate(view.getX() - view.getLeft() * rightFragmentOpenedProgress, y);
                         view.draw(canvas);
 
                         canvas.restoreToCount(restoreCount);
@@ -2023,10 +2029,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
 
             updateDialogsOnNextDraw = false;
-            if (animationSupportListView != null) {
-                invalidate();
-            }
-
             if (animationSupportListView == null) {
                 super.dispatchDraw(canvas);
             }
@@ -2067,6 +2069,19 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
 
             return super.dispatchTouchEvent(ev);
+        }
+
+        private void drawTransitionCard(Canvas canvas, DialogCell cell, float y) {
+            if (!uz.ksnxdev.calamus.CalamusMaterial.isEnabled()) return;
+            final float progress = rightFragmentOpenedProgress;
+            final float inset = dp(3);
+            final float railRight = dp(RightSlidingDialogContainer.getRightPaddingSize()) - inset;
+            final float left = lerp(cell.getX(), inset, progress);
+            final float right = lerp(cell.getX() + cell.getWidth(), railRight, progress);
+            final float height = lerp(cell.getHeight(), cell.getCollapsedHeight(), progress);
+            forumCardPaint.setColor(getThemedColor(Theme.key_dialogBackground));
+            forumCardPaint.setAlpha(Math.round(255 * cell.getAlpha()));
+            canvas.drawRoundRect(left, y, right, y + height, dp(16), dp(16), forumCardPaint);
         }
 
         private boolean drawMovingViewsOverlayed() {
@@ -5733,7 +5748,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 checkUi_topPanelVisible();
                 checkUi_filterTabsVisible();
                 checkUi_searchFieldVisibility();
-                if (viewPages[0] != null && viewPages[0].listView != null) {
+                if (!rightFragmentTransitionInProgress && viewPages[0] != null && viewPages[0].listView != null) {
                     viewPages[0].listView.requestLayout();
                 }
                 if (fragmentView != null) {
@@ -14354,7 +14369,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             filterTabsView.setScaleY(s);
             filterTabsView.setVisibility(factor > 0 ? View.VISIBLE : View.GONE);
 
-            if (alphaChanged && viewPages[0] != null) {
+            if (alphaChanged && !rightFragmentTransitionInProgress && viewPages[0] != null) {
                 viewPages[0].listView.requestLayout();
             }
         }
