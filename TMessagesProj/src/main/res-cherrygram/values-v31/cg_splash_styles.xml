@@ -6,20 +6,20 @@
 
     <style name="Theme.CG.Splash.Base.Light" parent="Theme.TMessages.Start">
         <item name="android:windowSplashScreenBackground">@color/cg_splash_background_light</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/cg_splash_animated</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/icon_launcher_cherry</item>
     </style>
 
     <style name="Theme.CG.Splash.Base.Night" parent="Theme.TMessages.Start">
         <item name="android:windowSplashScreenBackground">@color/cg_splash_background_night</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/cg_splash_animated</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/icon_launcher_cherry</item>
     </style>
 
     <style name="Theme.CG.Splash.Cherry.Light" parent="Theme.CG.Splash.Base.Light">
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/cg_splash_animated_cherry</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/icon_launcher_cherry</item>
     </style>
 
     <style name="Theme.CG.Splash.Cherry.Night" parent="Theme.CG.Splash.Base.Night">
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/cg_splash_animated_cherry</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/icon_launcher_cherry</item>
     </style>
 
     <style name="Theme.CG.Splash.Dark.Light" parent="Theme.CG.Splash.Base.Light">

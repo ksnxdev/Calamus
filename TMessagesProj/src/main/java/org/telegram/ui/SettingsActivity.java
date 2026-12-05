@@ -436,6 +436,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         avatarContainer.setPivotX(0);
         avatarContainer.setPivotY(0);
         avatarGooey.addView(avatarContainer, LayoutHelper.createFrame(90, 90, Gravity.TOP | Gravity.LEFT));
+        avatarGooey.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> updateAvatarHide());
         contentView.addView(avatarGooey, contentView.indexOfChild(listView) + 1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         avatarDrawable = new AvatarDrawable();
@@ -605,7 +606,15 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
     private int lastNavigationBarColor;
 
+    @Override
+    public void onThemeColorsChanged() {
+        if (fragmentView != null) {
+            updateColors();
+        }
+    }
+
     public void updateColors() {
+        contentView.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundGray));
         titleView.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
         subtitleView.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteGrayText));
         searchItem.updateColor();
@@ -674,6 +683,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     @Override
     public void onResume() {
         super.onResume();
+        updateColors();
         if (listView.adapter != null) {
             listView.adapter.update(false);
         }
