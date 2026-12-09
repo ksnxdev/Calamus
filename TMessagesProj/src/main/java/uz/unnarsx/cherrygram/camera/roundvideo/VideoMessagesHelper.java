@@ -56,7 +56,7 @@ public class VideoMessagesHelper {
     }
 
     public void checkFlash(InstantCameraViewBase instantCameraView) {
-
+        instantCameraView.applyFlashState();
     }
 
     public boolean toggleTorch(InstantCameraView instantCameraView) {
