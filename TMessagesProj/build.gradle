@@ -15,7 +15,7 @@ def calamusApiHash = calamusLocal.getProperty('TELEGRAM_API_HASH', System.getenv
 if (!(calamusApiId ==~ /[0-9]{1,9}/)) throw new GradleException('TELEGRAM_API_ID must be a positive integer')
 def calamusApiConfigured = calamusApiId.toInteger() > 0 && calamusApiHash ==~ /[a-fA-F0-9]{32}/
 def configUrl = (System.getenv('CALAMUS_REMOTE_CONFIG_URL') ?: calamusLocal.getProperty('CALAMUS_REMOTE_CONFIG_URL', '')).trim()
-if (configUrl && !(configUrl ==~ /https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+\/[A-Za-z0-9._\/-]+/)) throw new GradleException('Invalid remote config HTTPS source')
+if (configUrl && !(configUrl ==~ /https:\/\/gitlab\.com\/api\/v4\/projects\/[1-9][0-9]{0,18}\/repository\/files\/calamus-config\.json\/raw\?ref=main/)) throw new GradleException('Invalid GitLab configuration source')
 def calamusBlocklistUrl = (gradle.startParameter.projectProperties.containsKey('CALAMUS_BLOCKLIST_URL') ? gradle.startParameter.projectProperties.get('CALAMUS_BLOCKLIST_URL') : (calamusLocal.getProperty('CALAMUS_BLOCKLIST_URL', '').trim() ?: project.findProperty('CALAMUS_BLOCKLIST_URL') ?: '')).trim()
 if (calamusBlocklistUrl) {
     def address = new URI(calamusBlocklistUrl)
