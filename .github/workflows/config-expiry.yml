@@ -13,4 +13,9 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 tools/sign-calamus-config.py --check calamus-config.json --minimum-days 7
+      - env:
+          CALAMUS_CONFIG_URL: ${{ secrets.CALAMUS_CONFIG_URL }}
+        run: |
+          config="$RUNNER_TEMP/calamus-config.json"
+          curl --silent --show-error --fail --proto '=https' --max-time 15 --max-filesize 16384 --output "$config" "$CALAMUS_CONFIG_URL"
+          python3 tools/sign-calamus-config.py --check "$config" --minimum-days 7
