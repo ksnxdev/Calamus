@@ -4898,7 +4898,7 @@ public class ChatActivity extends BaseFragment implements
         actionBar.setupGlass(
             glassBackgroundDrawableFactory,
             BlurredBackgroundProviderImpl.topPanelChatActivity(themeDelegate),
-            ChatObject.isForum(currentChat));
+            ChatObject.isForum(currentChat), Theme.key_chat_topPanelBackground);
         setupHeaderMenuOverlay(parentView);
 
         if (isTitleCentered()) {
@@ -4924,17 +4924,15 @@ public class ChatActivity extends BaseFragment implements
         chatInputViewsContainer.setClipChildren(false);
         chatInputViewsContainer.setWindowInsetsProvider(windowInsetsStateHolder);
         chatInputViewsContainer.setInputIslandBubbleDrawable(
-            glassBackgroundDrawableFactory.create(chatInputViewsContainer, blurredBackgroundColorProvider));
+                BlurredBackgroundDrawable.opaquePanel(themeDelegate, Theme.key_chat_messagePanelBackground));
         chatInputViewsContainer.setUnderKeyboardBackgroundDrawable(
             glassBackgroundDrawableFactoryFrosted.create(chatInputViewsContainer, blurredBackgroundColorProvider));
 
         if (CherrygramChatsConfig.INSTANCE.getIOSMessageInputField()) {
             chatInputViewsContainer.setLeftBubbleDrawable(
-                    glassBackgroundDrawableFactory.create(chatInputViewsContainer, blurredBackgroundColorProvider)
-            );
+                    BlurredBackgroundDrawable.opaquePanel(themeDelegate, Theme.key_chat_messagePanelBackground));
             chatInputViewsContainer.setRightBubbleDrawable(
-                    glassBackgroundDrawableFactory.create(chatInputViewsContainer, blurredBackgroundColorProvider)
-            );
+                    BlurredBackgroundDrawable.opaquePanel(themeDelegate, Theme.key_chat_messagePanelBackground));
         }
 
         chatInputBubbleContainer = chatInputViewsContainer.getInputIslandBubbleContainer();

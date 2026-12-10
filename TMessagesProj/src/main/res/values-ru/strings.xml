@@ -285,7 +285,14 @@
     <string name="CalamusExteraScanApp">Доступ к внутренним функциям приложения</string>
     <string name="CalamusExteraScanDependencies">Установка зависимостей</string>
     <string name="CalamusExteraScanLine">(строка %1$d)</string>
-    <string name="CalamusExteraScanLimits">Проверка ищет видимые признаки в Python-коде. Источник файла, встроенный DEX и загружаемые модули остаются непроверенными.</string>
+    <string name="CalamusExteraTrustedSource">Надёжный источник</string>
+    <string name="CalamusExteraUnknownSource">Неизвестный источник</string>
+    <string name="CalamusExteraScanEmbeddedCode">Встроенный DEX-код</string>
+    <string name="CalamusExteraScanHighRisk">Найдены возможности повышенного риска</string>
+    <string name="CalamusExteraScanWarnings">Есть предупреждения</string>
+    <string name="CalamusExteraScanShowDetails">Показать подробности</string>
+    <string name="CalamusExteraScanHideDetails">Скрыть подробности</string>
+    <string name="CalamusExteraScanLimits">Проверка ищет видимые признаки в Python-коде. Встроенный код и загружаемые модули могут содержать действия, которых проверка не видит.</string>
     <string name="CalamusExteraInstallInactive">Плагин можно установить в выключенном состоянии. Для запуска нужна совместимая версия.</string>
     <string name="CalamusExteraEnableAfterInstall">Включить после установки</string>
 </resources>

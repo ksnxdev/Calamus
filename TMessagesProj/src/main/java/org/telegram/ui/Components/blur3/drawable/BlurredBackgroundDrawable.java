@@ -812,6 +812,16 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     private boolean translucentPanel;
     private uz.ksnxdev.calamus.FrostedPanelRenderer frostedPanelRenderer;
 
+    public static BlurredBackgroundDrawable opaquePanel(Theme.ResourcesProvider resources, int colorKey) {
+        return opaquePanel(BlurredBackgroundColorProviderThemed.opaque(resources, colorKey));
+    }
+
+    public static BlurredBackgroundDrawable opaquePanel(BlurredBackgroundColorProvider colorProvider) {
+        GlassSourceColor source = new GlassSourceColor();
+        source.setColor(Color.TRANSPARENT);
+        return new BlurredBackgroundDrawable(source).setColorProvider(colorProvider);
+    }
+
     public BlurredBackgroundDrawable setTranslucentPanel(boolean enabled) {
         translucentPanel = enabled;
         invalidateSelf();

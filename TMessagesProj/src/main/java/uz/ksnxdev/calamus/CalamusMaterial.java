@@ -2,18 +2,17 @@ package uz.ksnxdev.calamus;
 
 import android.os.Build;
 import android.util.SparseIntArray;
-import android.util.SparseBooleanArray;
 import androidx.core.graphics.ColorUtils;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.ui.ActionBar.Theme;
 
 public final class CalamusMaterial {
-    private static final SparseBooleanArray paletteKeys = new SparseBooleanArray();
+    private static volatile SparseIntArray palette = new SparseIntArray();
 
     private CalamusMaterial() {}
 
     public static boolean ownsColor(int key) {
-        return paletteKeys.get(key);
+        return palette.indexOfKey(key) >= 0;
     }
 
     public static boolean isEnabled() {
@@ -27,10 +26,10 @@ public final class CalamusMaterial {
         return CalamusConfig.INSTANCE.getUseSystemColor() ? 0xff677e6d : CalamusConfig.INSTANCE.getAppColor();
     }
 
-    public static void apply(SparseIntArray colors, boolean dark) {
-        if (!CalamusConfig.INSTANCE.getMaterial3()) return;
+    public static void apply(SparseIntArray target, boolean dark) {
+        if (!isEnabled()) return;
+        SparseIntArray colors = new SparseIntArray();
         int seed = seedColor();
-        paletteKeys.clear();
         int primary = tonal(seed, 28, dark ? 80 : 40);
         int background = tonal(seed, 5, dark ? 6 : 98);
         int surface = tonal(seed, 5, dark ? 10 : 100);
@@ -53,7 +52,8 @@ public final class CalamusMaterial {
         put(colors, background,
                 Theme.key_windowBackgroundGray, Theme.key_windowBackgroundGrayShadow);
         put(colors, container,
-                Theme.key_dialogBackground, Theme.key_actionBarDefaultSubmenuBackground, Theme.key_chat_messagePanelBackground, Theme.key_chat_messagePanelShadow, Theme.key_chat_inBubbleSelected);
+                Theme.key_dialogBackground, Theme.key_actionBarDefaultSubmenuBackground, Theme.key_chat_topPanelBackground,
+                Theme.key_chat_messagePanelBackground, Theme.key_chat_messagePanelShadow, Theme.key_chat_inBubbleSelected);
         put(colors, primaryContainer,
                 Theme.key_chats_actionBackground, Theme.key_chat_outBubble, Theme.key_chat_outBubbleGradient1, Theme.key_chat_outBubbleGradient2, Theme.key_chat_outBubbleGradient3, Theme.key_chat_outBubbleShadow);
         put(colors, containerPressed,
@@ -142,7 +142,12 @@ public final class CalamusMaterial {
                 Theme.key_chat_outSentCheck, Theme.key_chat_outSentCheckSelected, Theme.key_chat_outSentCheckRead, Theme.key_chat_outSentCheckReadSelected);
         put(colors, fileSecondary, Theme.key_chat_inTimeText, Theme.key_chat_outTimeText, Theme.key_chat_inTimeSelectedText, Theme.key_chat_outTimeSelectedText);
         put(colors, primary, Theme.key_chat_messageLinkIn, Theme.key_chat_messageLinkOut);
+        put(colors, ColorUtils.blendARGB(container, onSurface, 0.08f), Theme.key_actionBarDefaultSubmenuSeparator);
         colors.put(Theme.key_listSelector, ColorUtils.setAlphaComponent(primary, dark ? 22 : 18));
+        for (int i = 0; i < colors.size(); i++) {
+            target.put(colors.keyAt(i), colors.valueAt(i));
+        }
+        palette = colors;
     }
 
     public static int botMenuBackground() {
@@ -215,7 +220,6 @@ public final class CalamusMaterial {
     private static void put(SparseIntArray colors, int value, int... keys) {
         for (int key : keys) {
             colors.put(key, value);
-            paletteKeys.put(key, true);
         }
     }
 }

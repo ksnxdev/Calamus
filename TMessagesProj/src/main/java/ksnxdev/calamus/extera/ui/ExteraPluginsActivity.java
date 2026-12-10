@@ -1,14 +1,17 @@
 package ksnxdev.calamus.extera.ui;
 
+import static org.telegram.messenger.AndroidUtilities.dp;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.MotionEvent;
 import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import androidx.core.graphics.ColorUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.browser.Browser;
@@ -34,9 +37,14 @@ public final class ExteraPluginsActivity extends BaseCGPreferencesEntry {
     private boolean loading = true;
     private ExteraWarningDialog warning;
     private Uri pendingImport;
+    private boolean pendingTrustedSource;
     private boolean fullyVisible;
     public ExteraPluginsActivity() {}
-    public ExteraPluginsActivity(Uri uri) { pendingImport = uri; }
+    public ExteraPluginsActivity(Uri uri) { this(uri, false); }
+    public ExteraPluginsActivity(Uri uri, boolean trustedSource) {
+        pendingImport = uri;
+        pendingTrustedSource = trustedSource;
+    }
     private ExteraPluginManager manager() { return ExteraPluginManager.getInstance(); }
     @Override protected CharSequence getTitle() { return LocaleController.getString(R.string.CalamusExteraPlugins); }
     @Override public View createView(Context context) {
@@ -90,7 +98,7 @@ public final class ExteraPluginsActivity extends BaseCGPreferencesEntry {
             if (fullyVisible && pendingImport != null && error.isEmpty() && ExteraPluginManager.isSystemEnabled()) {
                 Uri uri = pendingImport;
                 pendingImport = null;
-                review(uri);
+                review(uri, pendingTrustedSource);
             }
         });
     }
@@ -141,33 +149,55 @@ public final class ExteraPluginsActivity extends BaseCGPreferencesEntry {
     }
     @Override public void onActivityResultFragment(int request, int result, Intent data) {
         super.onActivityResultFragment(request, result, data);
-        if (request == PICK && result == Activity.RESULT_OK && data != null && data.getData() != null) review(data.getData());
+        if (request == PICK && result == Activity.RESULT_OK && data != null && data.getData() != null) review(data.getData(), false);
     }
-    private void review(Uri uri) {
+    private void review(Uri uri, boolean trustedSource) {
         manager().review(uri, proposal -> {
-            if (isFinished) { manager().cancelReview(proposal.optString("token")); return; }
+            if (isFinished || getParentActivity() == null) {
+                manager().cancelReview(proposal.optString("token"));
+                return;
+            }
             error = proposal.optString("error");
             if (!error.isEmpty()) { listView.adapter.update(true); return; }
             AlertDialog.Builder dialog = new AlertDialog.Builder(getParentActivity(), getResourceProvider());
             dialog.setTitle(proposal.optString("name"));
             String compatibility = ExteraPluginManager.compatibilityMessage(proposal.optJSONArray("compatibility"));
-            StringBuilder details = new StringBuilder(proposal.optString("description"));
-            details.append("\n\n").append(proposal.optString("id"))
-                    .append(" · ").append(proposal.optString("version")).append("\n").append(proposal.optString("author"));
-            if (!compatibility.isEmpty()) {
-                details.append("\n\n").append(compatibility)
-                        .append("\n").append(LocaleController.getString(R.string.CalamusExteraInstallInactive));
-            }
-            details.append("\n\n").append(LocaleController.getString(R.string.CalamusExteraScanHeading));
+            LinearLayout preview = new LinearLayout(getParentActivity());
+            preview.setOrientation(LinearLayout.VERTICAL);
+            preview.setPadding(dp(24), dp(6), dp(24), dp(8));
+            int textColor = getThemedColor(Theme.key_dialogTextBlack);
+            int secondary = getThemedColor(Theme.key_dialogTextGray2);
+            int background = getThemedColor(Theme.key_dialogBackground);
+            int trustedColor = getThemedColor(Theme.key_windowBackgroundWhiteBlueText);
+            int warning = getThemedColor(Theme.key_text_RedRegular);
+
+            TextView metadata = reviewText(proposal.optString("id") + " · " + proposal.optString("version")
+                    + "\n" + proposal.optString("author"), secondary, 14);
+            preview.addView(metadata);
+            String description = proposal.optString("description");
+            if (!description.isEmpty()) preview.addView(reviewText(description, textColor, 15));
+
+            int sourceColor = trustedSource ? trustedColor : warning;
+            TextView sourceLabel = reviewText(LocaleController.getString(trustedSource
+                    ? R.string.CalamusExteraTrustedSource : R.string.CalamusExteraUnknownSource), sourceColor, 14);
+            sourceLabel.setPadding(dp(12), dp(8), dp(12), dp(8));
+            sourceLabel.setBackground(Theme.createRoundRectDrawable(dp(16), ColorUtils.blendARGB(background, sourceColor, .13f)));
+            LinearLayout.LayoutParams sourceLayout = new LinearLayout.LayoutParams(-2, -2);
+            sourceLayout.topMargin = dp(8);
+            sourceLayout.bottomMargin = dp(10);
+            preview.addView(sourceLabel, sourceLayout);
+
             JSONArray findings = proposal.optJSONArray("findings");
-            if (findings == null || findings.length() == 0) {
-                details.append("\n").append(LocaleController.getString(R.string.CalamusExteraScanNone));
-            } else {
+            StringBuilder categories = new StringBuilder();
+            StringBuilder lines = new StringBuilder();
+            boolean highRisk = false;
+            if (findings != null) {
                 for (int i = 0; i < findings.length(); i++) {
                     JSONObject finding = findings.optJSONObject(i);
                     if (finding == null) continue;
                     int label = switch (finding.optString("category")) {
                         case "code" -> R.string.CalamusExteraScanCode;
+                        case "embedded" -> R.string.CalamusExteraScanEmbeddedCode;
                         case "network" -> R.string.CalamusExteraScanNetwork;
                         case "files" -> R.string.CalamusExteraScanFiles;
                         case "device" -> R.string.CalamusExteraScanDevice;
@@ -177,13 +207,49 @@ public final class ExteraPluginsActivity extends BaseCGPreferencesEntry {
                         default -> 0;
                     };
                     if (label == 0) continue;
-                    details.append("\n• ").append(LocaleController.getString(label));
+                    if (categories.length() > 0) {
+                        categories.append(" · ");
+                        lines.append('\n');
+                    }
+                    String category = LocaleController.getString(label);
+                    categories.append(category);
+                    lines.append("• ").append(category);
                     int line = finding.optInt("line");
-                    if (line > 0) details.append(" ").append(LocaleController.formatString(R.string.CalamusExteraScanLine, line));
+                    if (line > 0) lines.append(" ").append(LocaleController.formatString(R.string.CalamusExteraScanLine, line));
+                    highRisk |= finding.optBoolean("highRisk");
                 }
             }
-            details.append("\n\n").append(LocaleController.getString(R.string.CalamusExteraScanLimits));
-            dialog.setMessage(details);
+
+            LinearLayout scan = new LinearLayout(getParentActivity());
+            scan.setOrientation(LinearLayout.VERTICAL);
+            scan.setPadding(dp(12), dp(5), dp(12), dp(7));
+            scan.setBackground(Theme.createRoundRectDrawable(dp(16), ColorUtils.blendARGB(background, textColor, .07f)));
+            preview.addView(scan);
+            int summary = highRisk ? R.string.CalamusExteraScanHighRisk : categories.length() > 0
+                    ? R.string.CalamusExteraScanWarnings : R.string.CalamusExteraScanNone;
+            scan.addView(reviewText(LocaleController.getString(summary), highRisk ? warning : textColor, 16));
+            if (categories.length() > 0) {
+                scan.addView(reviewText(categories, secondary, 14));
+                TextView details = reviewText(lines, secondary, 14);
+                details.setVisibility(View.GONE);
+                TextView toggle = reviewText(LocaleController.getString(R.string.CalamusExteraScanShowDetails), trustedColor, 14);
+                toggle.setMinimumHeight(dp(48));
+                toggle.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                toggle.setBackground(Theme.getSelectorDrawable(false));
+                toggle.setOnClickListener(v -> {
+                    boolean show = details.getVisibility() == View.GONE;
+                    details.setVisibility(show ? View.VISIBLE : View.GONE);
+                    toggle.setText(LocaleController.getString(show
+                            ? R.string.CalamusExteraScanHideDetails : R.string.CalamusExteraScanShowDetails));
+                });
+                scan.addView(toggle);
+                scan.addView(details);
+            }
+            preview.addView(reviewText(LocaleController.getString(R.string.CalamusExteraScanLimits), secondary, 13));
+            if (!compatibility.isEmpty()) {
+                preview.addView(reviewText(compatibility + "\n"
+                        + LocaleController.getString(R.string.CalamusExteraInstallInactive), warning, 14));
+            }
             CheckBoxCell enableAfterInstall = compatibility.isEmpty()
                     ? new CheckBoxCell(getParentActivity(), 1, getResourceProvider())
                     : null;
@@ -191,8 +257,9 @@ public final class ExteraPluginsActivity extends BaseCGPreferencesEntry {
                 enableAfterInstall.setText(LocaleController.getString(R.string.CalamusExteraEnableAfterInstall), "", false, false);
                 enableAfterInstall.setBackground(Theme.getSelectorDrawable(false));
                 enableAfterInstall.setOnClickListener(v -> enableAfterInstall.setChecked(!enableAfterInstall.isChecked(), true));
-                dialog.setView(enableAfterInstall);
+                preview.addView(enableAfterInstall, new LinearLayout.LayoutParams(-1, dp(52)));
             }
+            dialog.setView(preview);
             boolean[] confirmed = {false};
             String token = proposal.optString("token");
             dialog.setPositiveButton(LocaleController.getString(proposal.optBoolean("update") ? R.string.CalamusPluginApproveUpdate : R.string.CalamusPluginApproveInstall), (d, w) -> {
@@ -204,6 +271,15 @@ public final class ExteraPluginsActivity extends BaseCGPreferencesEntry {
             showDialog(dialog.create());
         });
     }
+    private TextView reviewText(CharSequence text, int color, int size) {
+        TextView view = new TextView(getParentActivity());
+        view.setText(text);
+        view.setTextColor(color);
+        view.setTextSize(size);
+        view.setPadding(0, dp(5), 0, dp(5));
+        return view;
+    }
+
     private void showPlugin(JSONObject plugin) {
         String id = plugin.optString("id");
         AlertDialog.Builder dialog = new AlertDialog.Builder(getParentActivity(), getResourceProvider());

@@ -6280,6 +6280,7 @@ public class Theme {
         }
         applyCalculatedTableColors(currentColorsNoAccent, colors, currentTheme.isDark());
         applyCalculatedArticleCodeColors(currentColorsNoAccent, colors, currentTheme.isDark());
+        uz.ksnxdev.calamus.CalamusMaterial.apply(colors, currentTheme.isDark());
         shouldDrawGradientIcons = gradientIcons;
         currentColors = colors;
         if (!messages) {
@@ -7932,7 +7933,6 @@ public class Theme {
     }
 
     public static void applyCommonTheme() {
-        if (currentTheme != null) uz.ksnxdev.calamus.CalamusMaterial.apply(currentColors, currentTheme.isDark());
         if (dividerPaint == null) {
             return;
         }

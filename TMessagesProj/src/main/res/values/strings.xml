@@ -11710,7 +11710,14 @@
     <string name="CalamusExteraScanApp">Access to app internals</string>
     <string name="CalamusExteraScanDependencies">Installation of dependencies</string>
     <string name="CalamusExteraScanLine">(line %1$d)</string>
-    <string name="CalamusExteraScanLimits">Review covers visible indicators in the Python source. File origin, embedded DEX and downloaded modules are unverified.</string>
+    <string name="CalamusExteraTrustedSource">Trusted source</string>
+    <string name="CalamusExteraUnknownSource">Unknown source</string>
+    <string name="CalamusExteraScanEmbeddedCode">Embedded DEX code</string>
+    <string name="CalamusExteraScanHighRisk">High-risk capabilities detected</string>
+    <string name="CalamusExteraScanWarnings">Capabilities to review</string>
+    <string name="CalamusExteraScanShowDetails">Show details</string>
+    <string name="CalamusExteraScanHideDetails">Hide details</string>
+    <string name="CalamusExteraScanLimits">This static check looks for indicators in Python source. Embedded code and downloaded modules can contain behavior the check cannot see.</string>
     <string name="CalamusExteraInstallInactive">You can install it disabled. Enabling it requires a compatible version.</string>
     <string name="CalamusExteraEnableAfterInstall">Enable after installation</string>
 </resources>
