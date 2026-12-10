@@ -20,15 +20,16 @@ CALL_RULES = {
 def analyze(tree, requirements):
     findings = {}
     if requirements:
-        findings["dependencies"] = 0
+        findings["dependencies"] = {"category": "dependencies", "line": 0, "highRisk": False}
 
-    def detect(category, line):
-        findings.setdefault(category, line)
+    def detect(category, line, high_risk=False):
+        if category not in findings or high_risk and not findings[category]["highRisk"]:
+            findings[category] = {"category": category, "line": line, "highRisk": high_risk}
 
     def detect_symbol(name, line):
         for category, names in CALL_RULES.items():
             if name in names:
-                detect(category, line)
+                detect(category, line, high_risk=category == "code")
 
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
@@ -47,8 +48,8 @@ def analyze(tree, requirements):
                 continue
             detect_symbol(name, node.lineno)
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-            if node.value.startswith("ZGV4Cj") and len(node.value) > 1024:
-                detect("code", node.lineno)
+            if len(node.value) > 1024 and node.value.lstrip().startswith(("ZGV4Cj", "Y2RleDA")):
+                detect("embedded", node.lineno, high_risk=True)
 
-    order = ("code", "network", "messages", "files", "device", "app", "dependencies")
-    return [{"category": category, "line": findings[category]} for category in order if category in findings]
+    order = ("code", "embedded", "network", "messages", "files", "device", "app", "dependencies")
+    return [findings[category] for category in order if category in findings]

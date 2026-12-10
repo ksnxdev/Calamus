@@ -251,3 +251,13 @@
 -keep class com.android.dx.** { *; }
 -keep class org.mvel2.** { *; }
 -keep class org.telegram.** { *; }
+-keep class kotlin.** { *; }
+-keep class androidx.collection.LongSparseArray { *; }
+-keep class androidx.core.content.ContextCompat { *; }
+-keep class androidx.core.content.FileProvider { *; }
+-keep class androidx.core.view.inputmethod.InputContentInfoCompat { *; }
+-keep class androidx.recyclerview.widget.RecyclerView { *; }
+-keep class androidx.recyclerview.widget.RecyclerView$* { *; }
+-keep class androidx.recyclerview.widget.GridLayoutManager { *; }
+-keep class androidx.recyclerview.widget.GridLayoutManager$* { *; }
+-keep class androidx.recyclerview.widget.GridLayoutManagerFixed { *; }

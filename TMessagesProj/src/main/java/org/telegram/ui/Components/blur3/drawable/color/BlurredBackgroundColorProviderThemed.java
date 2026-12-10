@@ -28,6 +28,15 @@ public class BlurredBackgroundColorProviderThemed implements BlurredBackgroundCo
         updateColors();
     }
 
+    public static BlurredBackgroundColorProviderThemed opaque(Theme.ResourcesProvider resources, int colorKey) {
+        return new BlurredBackgroundColorProviderThemed(resources, colorKey, 1f) {
+            @Override
+            public int getBackgroundColor() {
+                return Theme.getColor(colorKey, resources) | 0xff000000;
+            }
+        };
+    }
+
     public void setAlpha(float alpha) {
         this.alpha = alpha;
         updateColors();

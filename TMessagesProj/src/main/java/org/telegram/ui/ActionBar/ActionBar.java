@@ -238,6 +238,11 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
     public void setupGlass(BlurredBackgroundDrawableViewFactory factory,
                            BlurredBackgroundColorProvider colorProvider,
                            boolean isForum) {
+        setupGlass(factory, colorProvider, isForum, 0);
+    }
+
+    public void setupGlass(BlurredBackgroundDrawableViewFactory factory,
+                           BlurredBackgroundColorProvider colorProvider, boolean isForum, int opaqueTitleColorKey) {
         setBackground(null);
         setClipChildren(false);
         glassMode = true;
@@ -245,8 +250,9 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         glassFactory = factory;
         glassColorProvider = colorProvider;
 
-        glassDrawable = factory.create(this)
-                .setColorProvider(colorProvider)
+        glassDrawable = (opaqueTitleColorKey == 0
+                ? factory.create(this).setColorProvider(colorProvider)
+                : BlurredBackgroundDrawable.opaquePanel(resourcesProvider, opaqueTitleColorKey))
                 .setPadding(dp(6));
         if (isForum && !isTitleCentered()) {
             glassDrawable.setRadius(dp(18.33f), dp(23), dp(23), dp(18.33f));

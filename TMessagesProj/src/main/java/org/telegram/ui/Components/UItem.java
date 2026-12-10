@@ -325,6 +325,14 @@ public class UItem extends AdapterWithDiffUtils.Item {
         return i;
     }
 
+    public static UItem asCheck(int id, CharSequence text, CharSequence description, boolean checked) {
+        UItem item = new UItem(UniversalAdapter.VIEW_TYPE_TEXT_CHECK, false);
+        item.id = id;
+        item.text = text;
+        item.subtext = description;
+        return item.setChecked(checked);
+    }
+
     public static UItem asRadio(int id, CharSequence text) {
         UItem i = new UItem(UniversalAdapter.VIEW_TYPE_RADIO, false);
         i.id = id;
@@ -354,6 +362,10 @@ public class UItem extends AdapterWithDiffUtils.Item {
         i.text = text;
         i.subtext = subtext;
         return i;
+    }
+
+    public static UItem asShadow() {
+        return asShadow(null);
     }
 
     public static UItem asShadow(CharSequence text) {
@@ -567,6 +579,11 @@ public class UItem extends AdapterWithDiffUtils.Item {
         item.text = text;
         item.animatedText = subText;
         return item;
+    }
+
+    public static UItem asExteraExpandableSwitch(int id, CharSequence text, CharSequence description,
+                                                  View.OnClickListener onExpand) {
+        return asExpandableSwitch(id, text, description).setClickCallback(onExpand);
     }
 
     public static UItem asGraySection(CharSequence text) {
@@ -946,6 +963,15 @@ public class UItem extends AdapterWithDiffUtils.Item {
     public UItem hideCheckbox(boolean checkboxHidden) {
         this.checkboxHidden = checkboxHidden;
         return this;
+    }
+
+    public UItem setTransparent(boolean transparent) {
+        this.transparent = transparent;
+        return this;
+    }
+
+    public UItem setLinkAlias(String alias, com.exteragram.messenger.preferences.BasePreferencesActivity fragment) {
+        return slug(alias);
     }
 
     public UItem slug(String slug) {

@@ -223,7 +223,11 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
 
     private void refreshColors() {
         Theme.refreshThemeColors();
-        if (getParentLayout() != null) getParentLayout().rebuildAllFragmentViews(true, true);
+        if (getParentActivity() instanceof org.telegram.ui.LaunchActivity launchActivity) {
+            launchActivity.rebuildAllFragments(true);
+        } else if (getParentLayout() != null) {
+            getParentLayout().rebuildAllFragmentViews(true, true);
+        }
         updateRows(false);
     }
 
