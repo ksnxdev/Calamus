@@ -14,6 +14,9 @@ import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.utils.settings.SharedSettings;
+
+import uz.unnarsx.cherrygram.camera.roundvideo.VideoMessagesHelper;
+import uz.unnarsx.cherrygram.core.configs.CherrygramCameraConfig;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -139,13 +142,13 @@ public class RoundVideoSettingsActivity extends BaseFragment {
             showChoice(
                     R.string.RoundVideoFrameRate,
                     new CharSequence[]{"30 FPS", "60 FPS"},
-                    index -> SharedSettings.roundVideoFrameRate.set(index == 0
-                            ? RoundVideoSession.FrameRate.FPS_30
-                            : RoundVideoSession.FrameRate.FPS_60)
+                    index -> CherrygramCameraConfig.INSTANCE.setCameraXFpsRange(index == 0
+                            ? CherrygramCameraConfig.CameraXFpsRange30
+                            : CherrygramCameraConfig.CameraXFpsRange60)
             );
         } else if (position == ROW_BITRATE) {
-            CharSequence[] labels = new CharSequence[BITRATES.length];
-            for (int i = 0; i < (BITRATES.length - (BuildConfig.DEBUG_PRIVATE_VERSION ? 0 : 1)); i++) {
+            CharSequence[] labels = new CharSequence[BITRATES.length - (BuildConfig.DEBUG_PRIVATE_VERSION ? 0 : 1)];
+            for (int i = 0; i < labels.length; i++) {
                 labels[i] = formatBitrate(BITRATES[i]);
             }
             showChoice(
@@ -284,7 +287,7 @@ public class RoundVideoSettingsActivity extends BaseFragment {
                 } else if (position == ROW_FRAME_RATE) {
                     cell.setTextAndValue(
                             LocaleController.getString(R.string.RoundVideoFrameRate),
-                            SharedSettings.roundVideoFrameRate.get().getValue() + " FPS",
+                            VideoMessagesHelper.isCamera60Fps() ? "60 FPS" : "30 FPS",
                             true
                     );
                 } else {

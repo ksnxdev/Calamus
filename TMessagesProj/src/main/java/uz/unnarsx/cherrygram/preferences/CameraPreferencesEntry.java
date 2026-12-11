@@ -27,6 +27,7 @@ import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.RoundVideoSettingsActivity;
 import org.telegram.ui.SettingsActivity;
 import org.telegram.utils.settings.SharedSettings;
+import org.telegram.utils.recorder.round.RoundVideoSession.OutputResolution;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -74,6 +75,7 @@ public class CameraPreferencesEntry extends BaseCGPreferencesEntry {
     private final int cameraControlButtonsRow = 16;
 
     private final int newEncoderRow = 17;
+    private final int newEncoderResolutionRow = 18;
     private final int newEncoderBitrateRow = 19;
     private final int newEncoderSettingsRow = 20;
 
@@ -131,34 +133,42 @@ public class CameraPreferencesEntry extends BaseCGPreferencesEntry {
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.CP_Header_Videomessages)));
-        if (CameraXUtils.isCurrentCameraCameraX() || CameraXUtils.isCurrentCameraCamera2()) {
-            items.add(
-                    SettingsHelper.asSwitchCG(
-                            newEncoderRow,
-                            applySpan(
-                                    getString(R.string.CP_NewEncoder),
-                                    "BETA",
-                                    Theme.key_cgGradient2,
-                                    resourcesProvider
-                            )
-                    )
-                    .setChecked(CherrygramCameraConfig.INSTANCE.getUseNewEncoder())
-                    .slug("newCameraEncoder")
-            );
-
-            if (CherrygramCameraConfig.INSTANCE.getUseNewEncoder() && CameraXUtils.isCurrentCameraCamera2()) {
-                items.add(
-                        SettingsActivity.SettingCell.Factory.of(
-                                newEncoderSettingsRow,
-                                0xFFF45255, 0xFFDF3955,
-                                R.drawable.settings_camera_filled_solar,
-                                getString(R.string.RoundVideoSettings),
-                                getString(R.string.Settings),
-                                true
+        items.add(
+                SettingsHelper.asSwitchCG(
+                        newEncoderRow,
+                        applySpan(
+                                getString(R.string.CP_NewEncoder),
+                                "BETA",
+                                Theme.key_cgGradient2,
+                                resourcesProvider
                         )
-                );
-                items.add(UItem.asShadow(null));
-            }
+                )
+                .setChecked(CherrygramCameraConfig.INSTANCE.getUseNewEncoder())
+                .slug("newCameraEncoder")
+        );
+
+        if (CherrygramCameraConfig.INSTANCE.getUseNewEncoder()) {
+            items.add(UItem.asButton(cameraXFpsRangeRow, getString(R.string.RoundVideoFrameRate), getCameraXFpsRange())
+                    .slug("fps"));
+            items.add(UItem.asButton(newEncoderBitrateRow, getString(R.string.RoundVideoBitrate),
+                    formatBitrate(SharedSettings.roundVideoVideoBitrate.get())).slug("roundVideoBitrate"));
+        } else {
+            items.add(UItem.asShadow(getString(R.string.CalamusRoundVideoEncoderRequired)));
+        }
+        if (CherrygramCameraConfig.INSTANCE.getUseNewEncoder() && !CameraXUtils.isCurrentCameraCameraX()) {
+            items.add(UItem.asButton(newEncoderResolutionRow, getString(R.string.RoundVideoOutputResolution),
+                    formatOutputResolution()).slug("roundVideoResolution"));
+            items.add(
+                    SettingsActivity.SettingCell.Factory.of(
+                            newEncoderSettingsRow,
+                            0xFFF45255, 0xFFDF3955,
+                            R.drawable.settings_camera_filled_solar,
+                            getString(R.string.RoundVideoSettings),
+                            getString(R.string.Settings),
+                            true
+                    )
+            );
+            items.add(UItem.asShadow(null));
         }
 
         if (CameraXUtils.isCurrentCameraCameraX() || CameraXUtils.isCurrentCameraCamera2()) {
@@ -185,9 +195,6 @@ public class CameraPreferencesEntry extends BaseCGPreferencesEntry {
             /*if (CameraXUtils.isCurrentCameraCameraX()) {
                 items.add(UItem.asButton(cameraXQualityRow, getString(R.string.CP_CameraQuality), CherrygramCameraConfig.INSTANCE.getCameraResolution() + "p"));
             }*/
-            items.add(UItem.asButton(cameraXFpsRangeRow, "FPS", getCameraXFpsRange())
-                    .slug("fps")
-            );
             items.add(
                     SettingsHelper.asExpandableSwitch(
                             cameraEnhancementsRow,
@@ -302,13 +309,14 @@ public class CameraPreferencesEntry extends BaseCGPreferencesEntry {
             ArrayList<String> configStringKeys = new ArrayList<>();
             ArrayList<Integer> configValues = new ArrayList<>();
 
-            configStringKeys.add("30");
+            configStringKeys.add("30 FPS");
             configValues.add(CherrygramCameraConfig.CameraXFpsRange30);
 
-            configStringKeys.add("60");
+            configStringKeys.add("60 FPS");
             configValues.add(CherrygramCameraConfig.CameraXFpsRange60);
 
-            PopupHelper.show(configStringKeys, "FPS", configValues.indexOf(CherrygramCameraConfig.INSTANCE.getCameraXFpsRange()), getContext(), i -> {
+            PopupHelper.show(configStringKeys, getString(R.string.RoundVideoFrameRate),
+                    configValues.indexOf(CherrygramCameraConfig.INSTANCE.getCameraXFpsRange()), getContext(), i -> {
                 CherrygramCameraConfig.INSTANCE.setCameraXFpsRange(configValues.get(i));
                 SettingsHelper.updateButtonValue(view, getCameraXFpsRange());
             });
@@ -363,6 +371,14 @@ public class CameraPreferencesEntry extends BaseCGPreferencesEntry {
             SettingsHelper.updateCheckState(view, CherrygramCameraConfig.INSTANCE.getUseNewEncoder());
 
             updateRows(true);
+        } else if (item.id == newEncoderResolutionRow) {
+            var resolutions = Arrays.asList(OutputResolution.P480, OutputResolution.P360);
+            var labels = new ArrayList<>(Arrays.asList("480p", "360p"));
+            PopupHelper.show(labels, getString(R.string.RoundVideoOutputResolution),
+                    resolutions.indexOf(SharedSettings.roundVideoOutputResolution.get()), getContext(), i -> {
+                SharedSettings.roundVideoOutputResolution.set(resolutions.get(i));
+                SettingsHelper.updateButtonValue(view, formatOutputResolution());
+            });
         } else if (item.id == newEncoderSettingsRow) {
             presentFragment(new RoundVideoSettingsActivity());
         } else if (item.id == newEncoderBitrateRow) {
@@ -462,8 +478,12 @@ public class CameraPreferencesEntry extends BaseCGPreferencesEntry {
         };
     }
 
+    private static String formatOutputResolution() {
+        return SharedSettings.roundVideoOutputResolution.get().getSize() + "p";
+    }
+
     private String getCameraXFpsRange() {
-        return VideoMessagesHelper.isCamera60Fps() ? "60" : "30";
+        return VideoMessagesHelper.isCamera60Fps() ? "60 FPS" : "30 FPS";
     }
 
     private String getExposureSliderPosition() {

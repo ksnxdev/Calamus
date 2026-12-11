@@ -528,6 +528,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             }
             presentFragment(new DebugSettingsActivity());
         });
+        versionView.setOnLongClickListener(v -> {
+            presentFragment(new DebugSettingsActivity());
+            return true;
+        });
 
         navigationBar = new View(context);
 //        fragmentView.addView(navigationBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL));

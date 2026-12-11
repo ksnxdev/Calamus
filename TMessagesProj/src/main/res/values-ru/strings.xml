@@ -295,4 +295,9 @@
     <string name="CalamusExteraScanLimits">Проверка ищет видимые признаки в Python-коде. Встроенный код и загружаемые модули могут содержать действия, которых проверка не видит.</string>
     <string name="CalamusExteraInstallInactive">Плагин можно установить в выключенном состоянии. Для запуска нужна совместимая версия.</string>
     <string name="CalamusExteraEnableAfterInstall">Включить после установки</string>
+    <string name="CalamusRoundVideoEncoderRequired">Включите новый движок камеры, чтобы настроить частоту кадров и качество видеокружков.</string>
+    <string name="RoundVideoSettings">Настройки видеокружков</string>
+    <string name="RoundVideoFrameRate">Частота кадров</string>
+    <string name="RoundVideoBitrate">Битрейт видео</string>
+    <string name="RoundVideoOutputResolution">Разрешение видео</string>
 </resources>

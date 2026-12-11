@@ -41,6 +41,8 @@ import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.Theme;
+
+import uz.ksnxdev.calamus.CalamusMaterial;
 import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
@@ -117,6 +119,8 @@ public class ProfileActionsView extends View {
     final float top;
     final float textPadding;
 
+    private final Paint materialPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF materialBounds = new RectF();
     private int color = 0;
     private boolean hasColorById;
     private RadialGradient radialGradient;
@@ -301,6 +305,10 @@ public class ProfileActionsView extends View {
             if (action.isDeleted) {
                 continue;
             }
+            if (CalamusMaterial.isEnabled()) {
+                drawMaterialAction(canvas, action, fraction, alphaFraction1);
+                continue;
+            }
             if (cgRound) {
                 cgDrawActionBackground(canvas, action, fraction, alphaFraction1);
                 continue;
@@ -338,6 +346,35 @@ public class ProfileActionsView extends View {
                 drawAction(canvas, actions.get(i), fraction, alphaFraction2);
             }
         }
+    }
+
+    private void drawMaterialAction(Canvas canvas, Action action, float fraction, float alpha) {
+        float pressed = action.bounce.isPressedProgress();
+        if (cgRound) {
+            cgCircleRect(action, fraction * action.getScale(), materialBounds);
+        } else {
+            materialBounds.set(action.rect);
+            float shrink = 1f - action.getScale();
+            materialBounds.inset(action.rect.width() * shrink / 2f, action.rect.height() * shrink / 2f);
+        }
+        int background = Theme.getColor(Theme.key_dialogBackground);
+        int foreground = getMaterialActionColor(action);
+        float fill = action.key == KEY_MESSAGE || action.key == KEY_JOIN ? .18f : .07f;
+        materialPaint.setColor(ColorUtils.blendARGB(background, foreground, fill + .12f * pressed));
+        materialPaint.setAlpha(Math.round(255 * action.getAlpha() * alpha));
+        float corner = cgRound ? materialBounds.height() / 2f : dp(18);
+        float radius = AndroidUtilities.lerp(corner, dp(12), pressed);
+        canvas.drawRoundRect(materialBounds, radius, radius, materialPaint);
+    }
+
+    private int getMaterialActionColor(Action action) {
+        if (action.key == KEY_LEAVE || action.key == KEY_REPORT) {
+            return Theme.getColor(Theme.key_text_RedRegular);
+        }
+        if (action.key == KEY_MESSAGE || action.key == KEY_JOIN) {
+            return Theme.getColor(Theme.key_windowBackgroundWhiteBlueText);
+        }
+        return Theme.getColor(Theme.key_dialogTextBlack);
     }
 
     public void stopLoading(int key) {
@@ -381,7 +418,8 @@ public class ProfileActionsView extends View {
         // over the photo the buttons are the dimmed photo on every Android (see ProfileButtonsGlass): white icons there
         final float useFilledWhiteIcon = !isButtonColorLight ? 1 : MathUtils.clamp((parentExpanded - 0.75f) / 0.25f, 0, 1);
 
-        final int textColor = ColorUtils.blendARGB(Color.BLACK, Color.WHITE, useFilledWhiteIcon);
+        final int textColor = CalamusMaterial.isEnabled() ? getMaterialActionColor(action)
+                : ColorUtils.blendARGB(Color.BLACK, Color.WHITE, useFilledWhiteIcon);
         if (lastColorFilter == null || lastColorFilterColor != textColor) {
             lastColorFilterColor = textColor;
             lastColorFilter = new PorterDuffColorFilter(textColor, PorterDuff.Mode.SRC_IN);
@@ -1368,7 +1406,8 @@ public class ProfileActionsView extends View {
 
     private RectF cgCircleRect(Action action, float scale, RectF out) {
         final float cx = action.rect.centerX();
-        final float size = Math.max(0, Math.min(action.rect.width() - dp(CG_SLOT_PADDING_DP), dp(CG_CIRCLE_SIZE_DP))) * scale;
+        final float maxSize = CalamusMaterial.isEnabled() ? 54 : CG_CIRCLE_SIZE_DP;
+        final float size = Math.max(0, Math.min(action.rect.width() - dp(CG_SLOT_PADDING_DP), dp(maxSize))) * scale;
         out.set(cx - size / 2f, top, cx + size / 2f, top + size);
         return out;
     }
@@ -1409,13 +1448,26 @@ public class ProfileActionsView extends View {
         final float scale = fraction * action.getScale();
         canvas.scale(scale, scale, cx, top);
 
+        boolean material = CalamusMaterial.isEnabled();
         Text[] label = cgLabels.get(action);
-        if (label == null || label[0] != action.text) {
-            label = new Text[]{action.text, new Text(action.text.getText(), 12, AndroidUtilities.bold())};
+        if (label == null || label[0] != action.text || label[1].isMultiline() != material) {
+            Text text = new Text(action.text.getText(), 12, AndroidUtilities.bold());
+            if (material) text.multiline(2).align(Layout.Alignment.ALIGN_CENTER);
+            label = new Text[]{action.text, text};
             cgLabels.put(action, label);
         }
-        label[1].ellipsize(action.rect.width() - dp(2));
-        label[1].draw(canvas, cx - label[1].getWidth() / 2f, circle.bottom + dp(CG_LABEL_GAP_DP) + label[1].getHeight() / 2f, textColor, alpha);
+        int labelWidth = Math.max(1, (int) (action.rect.width() - dp(2)));
+        float labelY = circle.bottom + dp(CG_LABEL_GAP_DP);
+        if (material) {
+            if (label[1].getLayout().getWidth() != labelWidth) label[1].setMaxWidth(labelWidth);
+        } else {
+            label[1].ellipsize(labelWidth);
+            labelY += label[1].getHeight() / 2f;
+        }
+        int labelColor = material
+                ? (parentExpanded > .7f ? Color.WHITE : Theme.getColor(Theme.key_actionBarDefaultTitle))
+                : textColor;
+        label[1].draw(canvas, cx - label[1].getWidth() / 2f, labelY, labelColor, alpha);
 
         final int iconHalf = dp(12);
         action.setBounds((int) (cx - iconHalf), (int) (cy - iconHalf), (int) (cx + iconHalf), (int) (cy + iconHalf));

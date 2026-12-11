@@ -11720,4 +11720,5 @@
     <string name="CalamusExteraScanLimits">This static check looks for indicators in Python source. Embedded code and downloaded modules can contain behavior the check cannot see.</string>
     <string name="CalamusExteraInstallInactive">You can install it disabled. Enabling it requires a compatible version.</string>
     <string name="CalamusExteraEnableAfterInstall">Enable after installation</string>
+    <string name="CalamusRoundVideoEncoderRequired">Turn on the new camera engine to set the frame rate and quality of video messages.</string>
 </resources>

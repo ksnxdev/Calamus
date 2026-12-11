@@ -37,6 +37,7 @@ import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.FloatingDebug.FloatingDebugController;
 import org.telegram.ui.Components.HintsController;
@@ -115,14 +116,34 @@ public class DebugSettingsActivity extends UniversalFragment {
     public View createView(Context context) {
         setHasOwnBackground(true);
         fragmentView = super.createView(context);
-        listView.setSections();
-        listView.setSectionsDrawBackground(true);
+        ThemeBind.backgroundColor(contentView, Theme.key_windowBackgroundGray, getResourceProvider());
+        if (uz.ksnxdev.calamus.CalamusMaterial.isEnabled()) {
+            listView.setMaterialCardRows(true);
+            listView.adapter.setApplyBackground(false);
+        } else {
+            listView.setSections();
+        }
+        listView.setClipToPadding(true);
+        ThemeBind.backgroundColor(simpleActionBar, Theme.key_actionBarDefault, getResourceProvider());
         return fragmentView;
     }
 
     @Override
     protected RecyclerListView getListViewForSimpleGlass() {
         return listView;
+    }
+
+    @Override
+    protected boolean useFadeDrawableForActionBar() {
+        return false;
+    }
+
+    @Override
+    protected void onViewCreated(View view) {
+        super.onViewCreated(view);
+        getBaseSimpleGlass().setCapture(null);
+        listView.setCaptureSectionsDecoratorAllowed(false);
+        listView.setClipToPadding(true);
     }
 
     @Override

@@ -59,6 +59,7 @@ public class Track {
     private SampleDescriptionBox sampleDescriptionBox;
     private LinkedList<Integer> syncSamples = null;
     private int timeScale;
+    private final long defaultSampleDuration;
     private Date creationTime = new Date();
     private int height;
     private int width;
@@ -91,6 +92,7 @@ public class Track {
             width = format.getInteger(MediaFormat.KEY_WIDTH);
             height = format.getInteger(MediaFormat.KEY_HEIGHT);
             timeScale = 90000;
+            defaultSampleDuration = timeScale / 30;
             syncSamples = new LinkedList<>();
             handler = "vide";
             headerBox = new VideoMediaHeaderBox();
@@ -286,8 +288,10 @@ public class Track {
                 mime = "audio/mp4-latm";
             }
 
+            boolean isMpegAudio = "audio/mpeg".equals(mime);
+            defaultSampleDuration = isMpegAudio ? 1152 : 1024;
             DecoderConfigDescriptor decoderConfigDescriptor = new DecoderConfigDescriptor();
-            if ("audio/mpeg".equals(mime)) {
+            if (isMpegAudio) {
                 decoderConfigDescriptor.setObjectTypeIndication(0x69);
             } else {
                 decoderConfigDescriptor.setObjectTypeIndication(0x40);
@@ -362,8 +366,8 @@ public class Track {
             }
         }
         if (sampleDurations.length > 0) {
-            sampleDurations[0] = minDelta;
-            duration += minDelta;
+            sampleDurations[0] = minDelta == Long.MAX_VALUE ? defaultSampleDuration : minDelta;
+            duration += sampleDurations[0];
         }
         for (int a = 1; a < original.size(); a++) {
             original.get(a).dt = sampleDurations[a] + original.get(a - 1).dt;

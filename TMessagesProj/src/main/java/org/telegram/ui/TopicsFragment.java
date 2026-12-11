@@ -136,6 +136,9 @@ import org.telegram.ui.Components.blur3.capture.IBlur3Capture;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
 import org.telegram.utils.glass.source.GlassSourceColor;
+
+import uz.ksnxdev.calamus.CalamusMaterial;
+import uz.ksnxdev.calamus.MaterialCardDecoration;
 import org.telegram.utils.glass.source.GlassSourceRenderNode;
 import org.telegram.ui.Components.chat.ViewPositionWatcher;
 import org.telegram.ui.Components.voip.VoIPHelper;
@@ -1257,6 +1260,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
         });
         scrollHelper = new RecyclerAnimationScrollHelper(recyclerListView, layoutManager);
         recyclerListView.setAdapter(adapter);
+        lastItemsCount = adapter.getItemCount();
         recyclerListView.setClipToPadding(false);
         recyclerListView.addOnScrollListener(new RecyclerView.OnScrollListener() {
 
@@ -1553,6 +1557,8 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
         bottomOverlayProgress.setProgressColor(getThemedColor(Theme.key_chat_fieldOverlayText));
         floatingButton.updateColors();
         bottomOverlayContainer.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundWhite));
+        recyclerListView.setBackgroundColor(getThemedColor(CalamusMaterial.isEnabled()
+                ? Theme.key_windowBackgroundGray : Theme.key_windowBackgroundWhite));
         actionBar.setActionModeColor(getThemedColor(Theme.key_windowBackgroundWhite));
         if (!inPreviewMode) {
             actionBar.setBackgroundColor(getThemedColor(Theme.key_actionBarDefault));
@@ -1699,10 +1705,14 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
         @Override
         protected void dispatchDraw(Canvas canvas) {
             if (generalTopicViewMoving != null) {
-                canvas.save();
-                canvas.translate(generalTopicViewMoving.getLeft(), generalTopicViewMoving.getY());
-                generalTopicViewMoving.draw(canvas);
-                canvas.restore();
+                if (CalamusMaterial.isEnabled()) {
+                    super.drawChild(canvas, generalTopicViewMoving, getDrawingTime());
+                } else {
+                    canvas.save();
+                    canvas.translate(generalTopicViewMoving.getLeft(), generalTopicViewMoving.getY());
+                    generalTopicViewMoving.draw(canvas);
+                    canvas.restore();
+                }
             }
             super.dispatchDraw(canvas);
             if (drawMovingViewsOverlayed()) {
@@ -1711,6 +1721,10 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
                     View view = getChildAt(i);
 
                     if ((view instanceof DialogCell && ((DialogCell) view).isMoving()) || (view instanceof DialogsAdapter.LastEmptyView && ((DialogsAdapter.LastEmptyView) view).moving)) {
+                        if (CalamusMaterial.isEnabled() && view instanceof TopicDialogCell) {
+                            super.drawChild(canvas, view, getDrawingTime());
+                            continue;
+                        }
                         if (view.getAlpha() != 1f) {
                             rectF.set(view.getX(), view.getY(), view.getX() + view.getMeasuredWidth(), view.getY() + view.getMeasuredHeight());
                             canvas.saveLayerAlpha(rectF, (int) (255 * view.getAlpha()), Canvas.ALL_SAVE_FLAG);
@@ -2805,6 +2819,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
 
             if (adapter != null) {
                 adapter.setItems(oldItems, forumTopics);
+                lastItemsCount = adapter.getItemCount();
             }
 
             if ((scrollToTop || oldCount == 0) && layoutManager != null) {
@@ -2933,14 +2948,20 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
         this.dialogsActivity = dialogsActivity;
     }
 
-    private class Adapter extends AdapterWithDiffUtils {
+    private class Adapter extends AdapterWithDiffUtils implements MaterialCardDecoration.SegmentedRows {
+
+        @Override
+        public boolean isMaterialCardPosition(int position) {
+            int type = getItemViewType(position);
+            return type == VIEW_TYPE_TOPIC || type == VIEW_TYPE_TOPIC_CREATE;
+        }
 
         @Override
         public int getItemViewType(int position) {
             if (position == getItemCount() - 1) {
                 return VIEW_TYPE_EMPTY;
             }
-            return forumTopics.get(position).viewType;
+            return getArray().get(position).viewType;
         }
 
         public ArrayList<TopicsFragment.Item> getArray() {
@@ -3037,7 +3058,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
 
                         dialogCell.setDialog(DialogObject.getPeerDialogId(topic.from_id), messageObject, tlMessage.date, false, false);
                         dialogCell.isSavedDialogCell = true;
-                        dialogCell.useSeparator = position + 1 < getItemCount();
+                        dialogCell.useSeparator = !CalamusMaterial.isEnabled() && position + 1 < getItemCount();
                     } else {
                         dialogCell.setForumTopic(topic, -chatId, messageObject, isInPreviewMode(), animated);
                         dialogCell.drawDivider = position != forumTopics.size() - 1 || recyclerListView.emptyViewIsVisible();
@@ -3123,12 +3144,12 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
             xOffset = inPreviewMode && checkBox != null ? checkBox.getProgress() * AndroidUtilities.dp(30) : 0;
             canvas.save();
             canvas.translate(xOffset, translateY = -AndroidUtilities.dp(4));
-            canvas.drawColor(getThemedColor(Theme.key_windowBackgroundWhite));
+            if (!CalamusMaterial.isEnabled()) canvas.drawColor(getThemedColor(Theme.key_windowBackgroundWhite));
             super.onDraw(canvas);
             canvas.restore();
             canvas.save();
             canvas.translate(super.translationX, 0);
-            if (drawDivider) {
+            if (drawDivider && !CalamusMaterial.isEnabled()) {
                 int left = fullSeparator ? 0 : AndroidUtilities.dp(messagePaddingStart);
                 if (LocaleController.isRTL) {
                     canvas.drawLine(0 - super.translationX, getMeasuredHeight() - 1, getMeasuredWidth() - left, getMeasuredHeight() - 1, Theme.dividerPaint);
@@ -3817,7 +3838,12 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
             searchAdapter.notifyDataSetChanged();
         }
 
-        private class SearchAdapter extends RecyclerListView.SelectionAdapter {
+        private class SearchAdapter extends RecyclerListView.SelectionAdapter implements MaterialCardDecoration.SegmentedRows {
+
+            @Override
+            public boolean isMaterialCardPosition(int position) {
+                return getItemViewType(position) != VIEW_TYPE_HEADER;
+            }
 
             private final static int VIEW_TYPE_HEADER = 1;
             private final static int VIEW_TYPE_TOPIC = 2;
@@ -3862,7 +3888,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
                     TLRPC.TL_forumTopic topic = searchResultTopics.get(position - topicsStartRow);
                     TopicSearchCell topicSearchCell = (TopicSearchCell) holder.itemView;
                     topicSearchCell.setTopic(topic);
-                    topicSearchCell.drawDivider = position != topicsEndRow - 1;
+                    topicSearchCell.drawDivider = !CalamusMaterial.isEnabled() && position != topicsEndRow - 1;
                 }
                 if (getItemViewType(position) == VIEW_TYPE_MESSAGE) {
                     MessageObject message = searchResultMessages.get(position - messagesStartRow);

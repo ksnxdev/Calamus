@@ -103,17 +103,20 @@ public class BotCommandsMenuView extends View implements Theme.Colorable {
     public void updateColors() {
         paint.setColor(uz.ksnxdev.calamus.CalamusMaterial.botMenuBackground());
         int textColor = uz.ksnxdev.calamus.CalamusMaterial.botMenuForeground();
+        textPaint.setColor(textColor);
         backDrawable.setBackColor(textColor);
         backDrawable.setIconColor(textColor);
         if (webViewAnimation != null) {
             webViewAnimation.setColorFilter(new PorterDuffColorFilter(textColor, PorterDuff.Mode.SRC_IN));
         }
+        invalidate();
     }
 
     @Override
     public void addColorKeys(java.util.HashSet<Integer> colors) {
-        colors.add(Theme.key_chat_messagePanelVoiceBackground);
-        colors.add(Theme.key_chat_messagePanelVoiceDuration);
+        colors.add(Theme.key_chat_messagePanelBackground);
+        colors.add(Theme.key_chat_messagePanelText);
+        colors.add(Theme.key_windowBackgroundWhiteBlueHeader);
         colors.add(Theme.key_featuredStickers_addButtonPressed);
     }
 
@@ -167,9 +170,7 @@ public class BotCommandsMenuView extends View implements Theme.Colorable {
             }
 
             float expandProgress = CubicBezierInterpolator.DEFAULT.getInterpolation(this.expandProgress);
-            if (update && expandProgress > 0) {
-                textPaint.setAlpha((int) (255 * expandProgress));
-            }
+            textPaint.setAlpha((int) (255 * expandProgress));
 
             if (drawBackgroundDrawable) {
                 rectTmp.set(0, 0, AndroidUtilities.dp(40) + (menuTextWidth + AndroidUtilities.dp(4)) * expandProgress, getMeasuredHeight());
