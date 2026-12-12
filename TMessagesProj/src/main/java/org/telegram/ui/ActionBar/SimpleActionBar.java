@@ -43,7 +43,6 @@ import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.utils.glass.source.GlassSourceCrossfade;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProvider;
-import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProviderThemed;
 
 import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
@@ -208,7 +207,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
     @Nullable
     @Override
     public BlurredBackgroundColorProvider getMenuGlassColorProvider() {
-        return opaqueMenuColors != null ? opaqueMenuColors : glassColorProvider;
+        return glassColorProvider;
     }
 
     @Nullable
@@ -251,12 +250,6 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         }
     }
 
-    private BlurredBackgroundColorProvider opaqueMenuColors;
-
-    public void setOpaqueMenuBackground() {
-        opaqueMenuColors = BlurredBackgroundColorProviderThemed.opaque(resourcesProvider, Theme.key_actionBarDefaultSubmenuBackground);
-    }
-
     /** A new glass drawable of a menu owned by {@code owner}, like the ones of the buttons; null without glass. */
     @Nullable
     @Override
@@ -265,9 +258,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         if (factory == null) {
             return null;
         }
-        return (opaqueMenuColors != null
-                ? BlurredBackgroundDrawable.opaquePanel(opaqueMenuColors)
-                : factory.create(owner).setColorProvider(glassColorProvider)).setRadius(dp(23)).setPadding(dp(6));
+        return factory.create(owner).setColorProvider(glassColorProvider).setRadius(dp(23)).setPadding(dp(6));
     }
 
     /* Menu overlay */

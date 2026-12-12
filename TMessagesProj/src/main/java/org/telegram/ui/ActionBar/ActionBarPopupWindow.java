@@ -102,6 +102,45 @@ public class ActionBarPopupWindow extends PopupWindow {
     }
 
     public static class ActionBarPopupWindowLayout extends FrameLayout {
+        private uz.ksnxdev.calamus.FrostedMenuBackdrop moreMenuBackdrop;
+        private final Paint moreMenuPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path moreMenuPath = new Path();
+
+        public void setMoreMenuBackdrop(uz.ksnxdev.calamus.FrostedMenuBackdrop backdrop) {
+            moreMenuBackdrop = backdrop;
+            backdrop.addTarget(this);
+            invalidate();
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            super.onDetachedFromWindow();
+            moreMenuBackdrop = null;
+        }
+
+        private void drawMoreMenuBackground(Canvas canvas, Rect bounds, int alpha) {
+            float left = bounds.left + bgPaddings.left;
+            float top = bounds.top + bgPaddings.top;
+            float right = bounds.right - bgPaddings.right;
+            float bottom = bounds.bottom - bgPaddings.bottom;
+            if (left >= right || top >= bottom) return;
+            final float radius = dp(rounded_corners && cornerRadius != 0 ? cornerRadius : 12);
+            final int color = uz.ksnxdev.calamus.CalamusMaterial.panelColor(getThemedColor(Theme.key_actionBarDefaultSubmenuBackground));
+            if (uz.ksnxdev.calamus.CalamusMaterial.panelBlurEnabled()) {
+                final int saved = alpha == 255 ? canvas.save() : canvas.saveLayerAlpha(left, top, right, bottom, alpha);
+                moreMenuPath.rewind();
+                moreMenuPath.addRoundRect(left, top, right, bottom, radius, radius, Path.Direction.CW);
+                canvas.clipPath(moreMenuPath);
+                moreMenuBackdrop.draw(canvas, this);
+                moreMenuPaint.setColor(color);
+                canvas.drawRoundRect(left, top, right, bottom, radius, radius, moreMenuPaint);
+                canvas.restoreToCount(saved);
+            } else {
+                moreMenuPaint.setColor(Theme.multAlpha(color, alpha / 255f));
+                canvas.drawRoundRect(left, top, right, bottom, radius, radius, moreMenuPaint);
+            }
+        }
+
         public final static int FLAG_USE_SWIPEBACK = 1;
         public final static int FLAG_SHOWN_FROM_BOTTOM = 2;
         public final static int FLAG_DONT_USE_SCROLLVIEW = 4;
@@ -550,7 +589,10 @@ public class ActionBarPopupWindow extends PopupWindow {
                         rect.set(AndroidUtilities.rectTmp2.right, AndroidUtilities.rectTmp2.top, AndroidUtilities.rectTmp2.right, AndroidUtilities.rectTmp2.top);
                         AndroidUtilities.lerp(rect, AndroidUtilities.rectTmp2, reactionsEnterProgress, AndroidUtilities.rectTmp2);
                     }
-                    if (rounded_corners) {
+                    if (moreMenuBackdrop != null) {
+                        backgroundDrawable.setBounds(AndroidUtilities.rectTmp2);
+                        drawMoreMenuBackground(canvas, AndroidUtilities.rectTmp2, applyAlpha ? backAlpha : 255);
+                    } else if (rounded_corners) {
                         var pd = dp(cornerRadius != 0 ? cornerRadius : 12);
                         canvas.drawRoundRect(AndroidUtilities.rectTmp2.left + bgPaddings.left, AndroidUtilities.rectTmp2.top + bgPaddings.top, AndroidUtilities.rectTmp2.right - bgPaddings.right, AndroidUtilities.rectTmp2.bottom - bgPaddings.top, pd, pd, roundedBackgroundPaint);
                         backgroundDrawable.setBounds(AndroidUtilities.rectTmp2);

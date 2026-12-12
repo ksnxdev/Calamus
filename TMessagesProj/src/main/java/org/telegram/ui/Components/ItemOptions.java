@@ -60,6 +60,7 @@ import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
+import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
 import org.telegram.ui.ActionBar.ActionBarPopupWindow;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -157,6 +158,13 @@ public class ItemOptions {
     private float translateX, translateY;
     private int dimAlpha;
     private boolean drawScrim = true;
+
+    private boolean moreMenu;
+
+    public ItemOptions setMoreMenu() {
+        moreMenu = true;
+        return this;
+    }
 
     private boolean blur;
     private boolean blurForMenu;
@@ -1613,6 +1621,19 @@ public class ItemOptions {
 
             bg.setSourceOffset(X + this.translateX, Y + this.translateY);
             layout.setBackground(bg);
+        }
+
+        if (scrimView != null && (moreMenu || scrimView instanceof ActionBarMenuItem menuItem && menuItem.isMoreMenu())) {
+            uz.ksnxdev.calamus.FrostedMenuBackdrop backdrop = new uz.ksnxdev.calamus.FrostedMenuBackdrop(scrimView, layout);
+            if (layout == lastLayout) {
+                lastLayout.setMoreMenuBackdrop(backdrop);
+            } else {
+                for (int i = 0; i < layout.getChildCount(); i++) {
+                    if (layout.getChildAt(i) instanceof ActionBarPopupWindow.ActionBarPopupWindowLayout section) {
+                        section.setMoreMenuBackdrop(backdrop);
+                    }
+                }
+            }
         }
 
         actionBarPopupWindow.setScaleOut(scaleOut);

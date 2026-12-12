@@ -236,6 +236,15 @@ public class ActionBarMenuItem extends FrameLayout {
     private OnClickListener onClickListener;
 
     private boolean fixBackground;
+    private boolean moreMenu;
+
+    public void setMoreMenu() {
+        moreMenu = true;
+    }
+
+    public boolean isMoreMenu() {
+        return moreMenu || iconViewResId == R.drawable.ic_ab_other || iconViewResId == R.drawable.media_more;
+    }
 
     public ActionBarMenuItem(Context context, ActionBarMenu menu, int backgroundColor, int iconColor) {
         this(context, menu, backgroundColor, iconColor, false);
@@ -945,6 +954,9 @@ public class ActionBarMenuItem extends FrameLayout {
         }
         if (popupLayout.getParent() != null) {
             ((ViewGroup) popupLayout.getParent()).removeView(popupLayout);
+        }
+        if (isMoreMenu()) {
+            popupLayout.setMoreMenuBackdrop(new uz.ksnxdev.calamus.FrostedMenuBackdrop(this, popupLayout));
         }
         ViewGroup container = popupLayout;
         View setMinWidth = null;

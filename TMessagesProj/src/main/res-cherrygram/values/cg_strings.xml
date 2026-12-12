@@ -622,7 +622,7 @@
     <string name="CG_ManualUpdates">This build is updated by installing a new Calamus APK.</string>
     <string name="CG_PoweredByCherrygram" translatable="false">Powered by Cherrygram</string>
     <string name="CG_TranslucentElements">Translucent elements</string>
-    <string name="CG_TranslucentElementsDesc">Transparent, blurred backgrounds for the navigation and chat folder panels.</string>
+    <string name="CG_TranslucentElementsDesc">Blurred, translucent backgrounds for the bottom navigation bar, three-dot menus, and chat folders.</string>
     <string name="CalamusPlugins">Plugins</string>
     <string name="CalamusPluginsChannel">Plugin channel</string>
     <string name="CalamusPluginImport">Install from file</string>

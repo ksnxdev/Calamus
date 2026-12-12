@@ -611,7 +611,7 @@
     <string name="CG_ApiMissing">Для этой сборки не настроены ключи Telegram API. Вход пока недоступен.</string>
     <string name="CG_ManualUpdates">Эта сборка обновляется установкой нового APK Calamus.</string>
     <string name="CG_TranslucentElements">Полупрозрачность элементов</string>
-    <string name="CG_TranslucentElementsDesc">Прозрачный фон с размытием за нижней панелью и панелью папок с чатами.</string>
+    <string name="CG_TranslucentElementsDesc">Полупрозрачный фон с размытием для нижней панели, меню с тремя точками и панели папок чатов.</string>
     <string name="CalamusPlugins">Плагины</string>
     <string name="CalamusPluginsChannel">Канал с плагинами</string>
     <string name="CalamusPluginImport">Установить из файла</string>

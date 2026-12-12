@@ -238,6 +238,7 @@ object ChatsHelper2 {
     /** Direct share menu start */
     fun showForwardMenu(sa: ShareAlert, scrimView: View) {
         ItemOptions.makeOptions(sa.container, sa.resourcesProvider, scrimView)
+            .setMoreMenu()
             .addChecked(
                 CherrygramChatsConfig.forwardAuthorship,
                 getString(R.string.CG_FwdMenu_Authorship)

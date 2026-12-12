@@ -168,7 +168,7 @@ public final class CalamusMaterial {
     }
 
     public static boolean panelBlurEnabled() {
-        return isEnabled() && CalamusConfig.INSTANCE.getTranslucentElements();
+        return CalamusConfig.INSTANCE.getTranslucentElements();
     }
 
     public static android.graphics.drawable.Drawable createNavigationBackground(Theme.ResourcesProvider provider) {

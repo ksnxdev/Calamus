@@ -4596,6 +4596,7 @@ public class ChatActivity extends BaseFragment implements
             }
             createTopicsPanelItem(menu);
             headerItem = menu.addItem(chat_menu_options, otherIcon);
+            headerItem.setMoreMenu();
             updateTopicsPanelItem();
             headerItem.lazilyAddSubItem(975001, R.drawable.settings_customize_filled_solar, getString(R.string.CalamusPlugins));
             headerItem.setSubMenuDelegate(new ActionBarMenuItem.ActionBarSubMenuItemDelegate() {
@@ -4811,6 +4812,7 @@ public class ChatActivity extends BaseFragment implements
             }
         } else if (chatMode == MODE_EDIT_BUSINESS_LINK) {
             headerItem = menu.addItem(chat_menu_options, otherIcon);
+            headerItem.setMoreMenu();
             updateTopicsPanelItem();
             headerItem.lazilyAddSubItem(975001, R.drawable.settings_customize_filled_solar, getString(R.string.CalamusPlugins));
             otherIcon.addView(headerItem.getIconView());
@@ -10531,7 +10533,7 @@ public class ChatActivity extends BaseFragment implements
         headerItem.prepareSubMenu();
         final ActionBarPopupWindow.ActionBarPopupWindowLayout layout = headerItem.getPopupLayout();
         // in the screen's overlay: its dim is over the sidebar too (the panel's elevation would lift it over a dim inside)
-        final ItemOptions o = ItemOptions.makeOptions(this, button, true);
+        final ItemOptions o = ItemOptions.makeOptions(this, button, true).setMoreMenu();
         boolean lastWasGap = true;
         for (int i = 0; i < layout.getItemsCount(); i++) {
             final View child = layout.getItemAt(i);

@@ -85,8 +85,6 @@ import org.telegram.ui.Components.blur3.RenderNodeWithHash;
 import org.telegram.ui.Components.blur3.capture.IBlur3Hash;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
-import org.telegram.utils.glass.GlassEngine;
-import org.telegram.utils.glass.GlassSettings;
 import org.telegram.utils.glass.source.GlassSourceColor;
 import org.telegram.utils.glass.source.GlassSourceRenderNode;
 import org.telegram.ui.Components.chat.ViewPositionWatcher;
@@ -150,11 +148,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     public MainTabsActivity() {
         super();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            iBlur3SourceTabGlass = createTabSource(false);
-            iBlur3SourceTabFrosted = createTabSource(true);
+            tabsFrostedSource = createTabSource();
         } else {
-            iBlur3SourceTabGlass = null;
-            iBlur3SourceTabFrosted = null;
+            tabsFrostedSource = null;
         }
 
         iBlur3SourceColor = new GlassSourceColor();
@@ -170,15 +166,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         Bulletin.addDelegate(contentView, delegate);
     }
 
-    /** The pages under the tabs: an intermediate node over one or two of them, their glass or their frosted glass. */
     @RequiresApi(api = Build.VERSION_CODES.S)
-    private GlassSourceRenderNode createTabSource(boolean frosted) {
+    private GlassSourceRenderNode createTabSource() {
         final GlassSourceRenderNode source = new GlassSourceRenderNode(null);
         source.setupRenderer(new RenderNodeWithHash.Renderer() {
             @Override
             public void renderNodeCalculateHash(IBlur3Hash hash) {
                 hash.add(getThemedColor(Theme.key_windowBackgroundWhite));
-                hash.add(SharedConfig.chatBlurEnabled() || uz.ksnxdev.calamus.CalamusMaterial.panelBlurEnabled());
+                hash.add(uz.ksnxdev.calamus.CalamusMaterial.panelBlurEnabled());
 
                 for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
                     final FragmentState state = fragmentsArr.valueAt(a);
@@ -193,18 +188,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                         continue;
                     }
 
-                    if (fragment instanceof TabFragmentDelegate) {
-                        TabFragmentDelegate delegate = (TabFragmentDelegate) fragment;
-                        final GlassSourceRenderNode pageSource = frosted ? delegate.getFrostedGlassSource() : delegate.getGlassSource();
-                        if (pageSource != null) {
-                            hash.addF(fragmentPosition.left);
-                            hash.addF(fragmentPosition.top);
-                            hash.addF(getAlphaInContentView(fragment.fragmentView));
-                                hash.add(fragment.getClassGuid());
-                            }
-                        }
+                    if (fragment instanceof TabFragmentDelegate delegate && delegate.getFrostedGlassSource() != null) {
+                        hash.addF(fragmentPosition.left);
+                        hash.addF(fragmentPosition.top);
+                        hash.addF(getAlphaInContentView(fragment.fragmentView));
+                        hash.add(fragment.getClassGuid());
                     }
                 }
+            }
 
             @Override
             public void renderNodeUpdateDisplayList(Canvas canvas) {
@@ -213,39 +204,28 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
                 canvas.drawColor(getThemedColor(Theme.key_windowBackgroundWhite));
 
-                // draw the pages in the same z-order and with the same alpha as on screen:
-                    // during the Pixel tab switch both pages overlap, the new one is added last and fades in on top
-                    glassFragments.clear();
-                    for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
-                        final BaseFragment fragment = fragmentsArr.valueAt(a).fragment;
-                    if (fragment.fragmentView != null && fragment instanceof TabFragmentDelegate && ((TabFragmentDelegate) fragment).getGlassSource() != null) {
-                            glassFragments.add(fragment);
-                        }
+                glassFragments.clear();
+                for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
+                    final BaseFragment fragment = fragmentsArr.valueAt(a).fragment;
+                    if (fragment.fragmentView != null && fragment instanceof TabFragmentDelegate delegate
+                            && delegate.getFrostedGlassSource() != null) {
+                        glassFragments.add(fragment);
                     }
-                    Collections.sort(glassFragments, (f1, f2) -> Integer.compare(getPagerChildIndex(f1.fragmentView), getPagerChildIndex(f2.fragmentView)));
+                }
+                Collections.sort(glassFragments, (f1, f2) -> Integer.compare(getPagerChildIndex(f1.fragmentView), getPagerChildIndex(f2.fragmentView)));
 
-                    for (int a = 0, N = glassFragments.size(); a < N; a++) {
-                    final BaseFragment fragment = glassFragments.get(a);
-                        if (!ViewPositionWatcher.computeRectInParent(fragment.fragmentView, contentView, fragmentPosition)) {
-                            continue;
-                        }
-                        if (fragmentPosition.right <= 0 || fragmentPosition.left >= fragmentView.getMeasuredWidth()) {
-                            continue;
-                        }
-                        final float alpha = getAlphaInContentView(fragment.fragmentView);
-                        if (alpha <= 0f) {
-                            continue;
-                        }
-
-                    if (fragment instanceof TabFragmentDelegate) {
-                        TabFragmentDelegate delegate = (TabFragmentDelegate) fragment;
-                        final GlassSourceRenderNode pageSource = frosted ? delegate.getFrostedGlassSource() : delegate.getGlassSource();
-                        if (pageSource != null) {
-                            canvas.save();
-                            canvas.translate(fragmentPosition.left, fragmentPosition.top);
-                            pageSource.draw(canvas, 0, 0, width, height);
-                            canvas.restore();
-                        }
+                for (BaseFragment fragment : glassFragments) {
+                    if (!ViewPositionWatcher.computeRectInParent(fragment.fragmentView, contentView, fragmentPosition)
+                            || fragmentPosition.right <= 0 || fragmentPosition.left >= width
+                            || getAlphaInContentView(fragment.fragmentView) <= 0f) {
+                        continue;
+                    }
+                    final GlassSourceRenderNode pageSource = ((TabFragmentDelegate) fragment).getFrostedGlassSource();
+                    if (pageSource != null) {
+                        canvas.save();
+                        canvas.translate(fragmentPosition.left, fragmentPosition.top);
+                        pageSource.draw(canvas, 0, 0, width, height);
+                        canvas.restore();
                     }
                 }
             }
@@ -478,11 +458,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         final ViewPositionWatcher viewPositionWatcher = new ViewPositionWatcher(contentView);
 
         BlurredBackgroundDrawableViewFactory iBlur3FactoryGlass = new BlurredBackgroundDrawableViewFactory(
-            iBlur3SourceTabGlass != null ? iBlur3SourceTabGlass : iBlur3SourceColor,
-            iBlur3SourceTabFrosted != null ? iBlur3SourceTabFrosted : iBlur3SourceColor,
-            iBlur3SourceColor);
+            tabsFrostedSource != null ? tabsFrostedSource : iBlur3SourceColor);
         iBlur3FactoryGlass.setSourceRootView(viewPositionWatcher, contentView);
-        iBlur3FactoryGlass.setLiquidGlassEffectAllowed(true);
 
         tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
         tabsViewBackground.setTranslucentPanel(true);
@@ -1464,34 +1441,22 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     /* * */
 
     private final @NonNull GlassSourceColor iBlur3SourceColor;
-    private final @Nullable GlassSourceRenderNode iBlur3SourceTabGlass;
-    private final @Nullable GlassSourceRenderNode iBlur3SourceTabFrosted;
-
-    /** The one the tabs draw now; null with the blur off, they are on the color then. */
-    @Nullable
-    private GlassSourceRenderNode getActiveTabSource() {
-        final GlassSettings settings = GlassEngine.getCurrentGlassSettings();
-        if (!settings.isBlurEnabled) {
-            return null;
-        }
-        return settings.isLiquidGlassEnabled && Build.VERSION.SDK_INT >= 33 ? iBlur3SourceTabGlass : iBlur3SourceTabFrosted;
-    }
+    private final @Nullable GlassSourceRenderNode tabsFrostedSource;
 
     private final RectF fragmentPosition = new RectF();
     private final RectF tabsCapturePosition = new RectF();
     private final Runnable onFragmentGlassCaptured = this::blur3_onFragmentGlassCaptured;
 
     private void blur3_onFragmentGlassCaptured() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && iBlur3SourceTabGlass != null) {
-            iBlur3SourceTabGlass.invalidateRenderer();
-            iBlur3SourceTabFrosted.invalidateRenderer();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && tabsFrostedSource != null) {
+            tabsFrostedSource.invalidateRenderer();
             blur3_invalidateBlur();
         }
     }
 
     /** The tabs go to the capture of the page under them: the full width, the place of the shown tabs whatever they do. */
     private void blur3_updateFragmentsGlass() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || iBlur3SourceTabGlass == null || contentView == null) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || tabsFrostedSource == null || contentView == null) {
             return;
         }
 
@@ -1505,7 +1470,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             if (view == null || view.getWidth() <= 0 || !(fragment instanceof TabFragmentDelegate)) {
                 continue;
             }
-            if (top >= view.getHeight()) {
+            if (!uz.ksnxdev.calamus.CalamusMaterial.panelBlurEnabled() || top >= view.getHeight()) {
                 fragment.setParentGlass(null, null);
             } else {
                 tabsCapturePosition.set(0, top - dp(1), view.getWidth(), bottom + dp(1));
@@ -1515,7 +1480,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private void blur3_invalidateBlur() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || iBlur3SourceTabGlass == null || fragmentView == null) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || tabsFrostedSource == null || fragmentView == null) {
             return;
         }
 
@@ -1523,7 +1488,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         final int height = fragmentView.getMeasuredHeight();
 
         blur3_updateFragmentsGlass();
-        final GlassSourceRenderNode source = getActiveTabSource();
+        final GlassSourceRenderNode source = uz.ksnxdev.calamus.CalamusMaterial.panelBlurEnabled() ? tabsFrostedSource : null;
         if (source != null) {
             source.setSize(width, height);
             source.updateDisplayListIfNeeded();

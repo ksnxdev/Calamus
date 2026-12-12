@@ -44,6 +44,7 @@ import org.telegram.utils.glass.fade.GlassFadeBlurredDrawable;
 import org.telegram.utils.glass.source.GlassSource;
 import org.telegram.utils.glass.source.GlassSourceBitmap;
 import org.telegram.utils.glass.source.GlassSourceColor;
+import org.telegram.utils.glass.source.GlassSourceCrossfade;
 import org.telegram.utils.glass.source.GlassSourceRenderNode;
 import org.telegram.utils.glass.source.GlassSourceWrapped;
 
@@ -744,6 +745,9 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     }
 
     private GlassSource pickSource() {
+        if (translucentPanel) {
+            return usesFrostedPanel() ? frostedSource : staticSource;
+        }
         if (!getGlassSettings().isBlurEnabled) {
             return staticSource;
         }
@@ -810,7 +814,6 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
 
     private final Paint calamusPanelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private boolean translucentPanel;
-    private uz.ksnxdev.calamus.FrostedPanelRenderer frostedPanelRenderer;
 
     public static BlurredBackgroundDrawable opaquePanel(Theme.ResourcesProvider resources, int colorKey) {
         return opaquePanel(BlurredBackgroundColorProviderThemed.opaque(resources, colorKey));
@@ -823,35 +826,45 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     }
 
     public BlurredBackgroundDrawable setTranslucentPanel(boolean enabled) {
-        translucentPanel = enabled;
-        invalidateSelf();
+        if (translucentPanel != enabled) {
+            translucentPanel = enabled;
+            implInvalidated = true;
+            invalidateSelf();
+        }
         return this;
     }
 
     protected boolean usesFrostedPanel() {
-        return translucentPanel && uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getTranslucentElements();
+        return translucentPanel && uz.ksnxdev.calamus.CalamusMaterial.panelBlurEnabled();
+    }
+
+    public boolean hasFrostedCapture() {
+        final GlassSource capture = unwrap(frostedSource);
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                && (capture instanceof GlassSourceRenderNode || capture instanceof GlassSourceCrossfade);
     }
 
     protected boolean drawMaterialSurface(Canvas canvas) {
         if (!uz.ksnxdev.calamus.CalamusMaterial.isEnabled() && !translucentPanel) return false;
-        if (translucentPanel && uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getTranslucentElements()
-                && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && canvas.isHardwareAccelerated()
-                && getSource() != null && !boundProps.boundsWithPadding.isEmpty()) {
-            if (frostedPanelRenderer == null) {
-                frostedPanelRenderer = new uz.ksnxdev.calamus.FrostedPanelRenderer();
-            }
-            canvas.saveLayerAlpha(boundProps.boundsWithPadding.left, boundProps.boundsWithPadding.top,
-                    boundProps.boundsWithPadding.right, boundProps.boundsWithPadding.bottom, getAlpha());
+        final Rect bounds = boundProps.boundsWithPadding;
+        if (bounds.isEmpty() || getAlpha() == 0) return true;
+        final int fill = translucentPanel ? uz.ksnxdev.calamus.CalamusMaterial.panelColor(backgroundColor) : backgroundColor;
+        if (usesFrostedPanel() && hasFrostedCapture() && canvas.isHardwareAccelerated()) {
+            final int saved = getAlpha() == 255 ? canvas.save()
+                    : canvas.saveLayerAlpha(bounds.left, bounds.top, bounds.right, bounds.bottom, getAlpha());
             canvas.clipPath(boundProps.path);
-            frostedPanelRenderer.draw(canvas, getSource(), boundProps.boundsWithPadding, getSourceOffsetX(), getSourceOffsetY());
-            calamusPanelPaint.setColor(uz.ksnxdev.calamus.CalamusMaterial.panelColor(backgroundColor));
+            final float x = getSourceOffsetX();
+            final float y = getSourceOffsetY();
+            canvas.translate(-x, -y);
+            frostedSource.draw(canvas, bounds.left + x, bounds.top + y, bounds.right + x, bounds.bottom + y);
+            canvas.translate(x, y);
+            calamusPanelPaint.setColor(fill);
             boundProps.draw(canvas, calamusPanelPaint);
-            canvas.restore();
-            return true;
+            canvas.restoreToCount(saved);
+        } else {
+            calamusPanelPaint.setColor(Theme.multAlpha(fill, getAlpha() / 255f));
+            boundProps.draw(canvas, calamusPanelPaint);
         }
-        int fill = translucentPanel ? uz.ksnxdev.calamus.CalamusMaterial.panelColor(backgroundColor) : backgroundColor;
-        calamusPanelPaint.setColor(Theme.multAlpha(fill, getAlpha() / 255f));
-        boundProps.draw(canvas, calamusPanelPaint);
         return true;
     }
 

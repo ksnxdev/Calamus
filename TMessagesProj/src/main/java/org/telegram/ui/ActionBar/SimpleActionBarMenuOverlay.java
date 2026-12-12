@@ -68,7 +68,9 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
         @Override
         public int getBackgroundColor() {
             final BlurredBackgroundColorProvider base = base();
-            final int menuColor = base != null ? base.getBackgroundColor() : 0;
+            final int menuColor = isMoreMenu()
+                    ? Theme.getColor(Theme.key_actionBarDefaultSubmenuBackground, bar.getMenuResourcesProvider())
+                    : base != null ? base.getBackgroundColor() : 0;
             if (glassColorsFactor >= 1f || bar == null) {
                 return menuColor;
             }
@@ -142,6 +144,12 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
 
     private MenuOverlayHost bar;
     private ActionBarMenuItem item;
+    private uz.ksnxdev.calamus.FrostedMenuBackdrop fallbackBackdrop;
+
+    private boolean isMoreMenu() {
+        return item != null && item.isMoreMenu();
+    }
+
     private ActionBarPopupWindow.ActionBarPopupWindowLayout content;
     private BlurredBackgroundDrawable glass;
     private MenuOverlayHost glassBar;
@@ -238,6 +246,12 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
             }
             glassBar = bar;
         }
+        if (glass != null) {
+            glass.setTranslucentPanel(isMoreMenu());
+        }
+        fallbackBackdrop = isMoreMenu() && (glass == null || !glass.hasFrostedCapture()
+                || !org.telegram.utils.glass.GlassEngine.getCurrentGlassSettings().isBlurEnabled)
+                ? new uz.ksnxdev.calamus.FrostedMenuBackdrop(item, this) : null;
         final ViewParent parent = getParent();
         if (parent instanceof ViewGroup) {
             ((ViewGroup) parent).bringChildToFront(this);
@@ -294,6 +308,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
         final ActionBarMenuItem wasItem = item;
         final MenuOverlayHost wasBar = bar;
         item = null;
+        fallbackBackdrop = null;
         bar = null;
         if (wasBar != null) {
             wasBar.setMenuOverlay(null, null);
@@ -623,7 +638,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
         // an action mode button (or a bare icon) has no glass of its own: the menu's glass appears over its pill
         final float glassAlpha = startFromPill && bar.hasButtonGlass() ? 1f : Utilities.clamp01(m / 0.25f);
         final int cgPieceCount = cgComputePieces(m, pillBelow ? 1f : Math.max(0.3f, shapeRect.width() / Math.max(1f, endRect.width())), radius, topRadius);
-        if (glass != null) {
+        if (glass != null && fallbackBackdrop == null) {
             // from the color of the button's glass (a tinted header) to the menu's
             glassColorsFactor = startFromPill ? Utilities.clamp01(m) : 1f;
             // and from the button's glass to the frosted glass of the open menu
@@ -648,15 +663,25 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
                 glass.draw(canvas);
             }
         } else {
-            fallbackPaint.setColor(Theme.getColor(Theme.key_actionBarDefaultSubmenuBackground, bar.getMenuResourcesProvider()));
-            fallbackPaint.setAlpha((int) (fallbackPaint.getAlpha() * glassAlpha));
+            final int fill = Theme.getColor(Theme.key_actionBarDefaultSubmenuBackground, bar.getMenuResourcesProvider());
+            fallbackPaint.setColor(isMoreMenu() ? uz.ksnxdev.calamus.CalamusMaterial.panelColor(fill) : fill);
             clipPath.rewind();
             if (cgPieceCount > 1) {
                 cgAddPiecesToPath(clipPath, cgPieceCount);
             } else {
                 clipPath.addRoundRect(bulgedRect, shapeRadii, Path.Direction.CW);
             }
-            canvas.drawPath(clipPath, fallbackPaint);
+            if (fallbackBackdrop != null && uz.ksnxdev.calamus.CalamusMaterial.panelBlurEnabled()) {
+                final int saved = glassAlpha >= 1f ? canvas.save() : canvas.saveLayerAlpha(
+                        bulgedRect.left, bulgedRect.top, bulgedRect.right, bulgedRect.bottom, (int) (255 * glassAlpha));
+                canvas.clipPath(clipPath);
+                fallbackBackdrop.draw(canvas, this);
+                canvas.drawPath(clipPath, fallbackPaint);
+                canvas.restoreToCount(saved);
+            } else {
+                fallbackPaint.setAlpha((int) (fallbackPaint.getAlpha() * glassAlpha));
+                canvas.drawPath(clipPath, fallbackPaint);
+            }
         }
 
         canvas.save();
@@ -916,6 +941,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
                     lerp(strokeWidth(bar.getButtonsGlassColorProvider(), true), strokeWidth(glassColors, true), glassColorsFactor),
                     lerp(strokeWidth(bar.getButtonsGlassColorProvider(), false), strokeWidth(glassColors, false), glassColorsFactor));
             }
+            d.setTranslucentPanel(isMoreMenu());
             final RectF r = cgPieces.get(i);
             final float[] radii = cgPieceRadii.get(i);
             d.setRadius(radii[0], radii[2], radii[4], radii[6], false);

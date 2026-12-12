@@ -3327,7 +3327,7 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
                 sheet[0].getContainer(),
                 resourceProvider,
                 moreButton
-            );
+            ).setMoreMenu();
             if (!TextUtils.isEmpty(transaction[0].tx_hash)) {
                 options.add(
                     R.drawable.msg_search,

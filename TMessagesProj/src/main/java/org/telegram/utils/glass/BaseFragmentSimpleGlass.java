@@ -140,7 +140,8 @@ public class BaseFragmentSimpleGlass {
 
     @Nullable
     public GlassSourceRenderNode getFrostedGlassSource() {
-        return GlassEngine.getCurrentGlassSettings().isBlurEnabled ? frostedGlassSource : null;
+        return GlassEngine.getCurrentGlassSettings().isBlurEnabled || uz.ksnxdev.calamus.CalamusMaterial.panelBlurEnabled()
+                ? frostedGlassSource : null;
     }
 
     /** After the capture: what draws {@link #getGlassSource} from outside records it again, it holds the offsets of the capture. */
@@ -283,7 +284,8 @@ public class BaseFragmentSimpleGlass {
     }
 
     private void invalidate(int flags) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || glassCaptureSourceCanvas == null || !captureIgnoresBlurSetting && !GlassEngine.getCurrentGlassSettings().isBlurEnabled) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || glassCaptureSourceCanvas == null || !captureIgnoresBlurSetting && !GlassEngine.getCurrentGlassSettings().isBlurEnabled
+                && !uz.ksnxdev.calamus.CalamusMaterial.panelBlurEnabled()) {
             return;
         }
 
