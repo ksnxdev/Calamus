@@ -183,8 +183,14 @@ public final class MaterialCardDecoration extends RecyclerView.ItemDecoration {
                 float round = AndroidUtilities.dp(14);
                 float outer = AndroidUtilities.lerp(AndroidUtilities.dp(24), round, pressed);
                 float inner = AndroidUtilities.lerp(AndroidUtilities.dp(4), round, pressed);
-                top = areNeighbors(list, position, position - 1) ? inner : outer;
-                bottom = areNeighbors(list, position, position + 1) ? inner : outer;
+                boolean hasPrevious = areNeighbors(list, position, position - 1);
+                boolean hasNext = areNeighbors(list, position, position + 1);
+                if (!hasPrevious && !hasNext) {
+                    top = bottom = CalamusMaterial.singleCardRadius(bounds.height(), pressed);
+                } else {
+                    top = hasPrevious ? inner : outer;
+                    bottom = hasNext ? inner : outer;
+                }
             }
         }
         path.rewind();

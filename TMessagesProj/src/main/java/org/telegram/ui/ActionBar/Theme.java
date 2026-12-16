@@ -2466,7 +2466,7 @@ public class Theme {
     public static TextPaint chat_botButtonPaint;
     public static TextPaint chat_contactNamePaint;
     public static TextPaint chat_contactPhonePaint;
-    public static TextPaint chat_timePaint;
+    public static com.exteragram.messenger.utils.ui.TextPaint chat_timePaint;
     public static TextPaint chat_adminPaint;
     public static TextPaint chat_ephemeralPaint;
     public static TextPaint chat_namePaint;
@@ -2707,6 +2707,10 @@ public class Theme {
     public static final int key_windowBackgroundGrayShadow = colorsCount++;
     public static final int key_emptyListPlaceholder = colorsCount++;
     public static final int key_divider = colorsCount++;
+
+    public static int getDividerColor(ResourcesProvider resourcesProvider) {
+        return getColor(key_divider, resourcesProvider);
+    }
     public static final int key_graySection = colorsCount++;
     public static final int key_graySectionText = colorsCount++;
     public static final int key_radioBackground = colorsCount++;
@@ -8224,7 +8228,7 @@ public class Theme {
                 chat_topicTextPaint.setTypeface(AndroidUtilities.bold());
                 chat_forwardNamePaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
                 chat_adminPaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
-                chat_timePaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
+                chat_timePaint = new com.exteragram.messenger.utils.ui.TextPaint(TextPaint.ANTI_ALIAS_FLAG);
                 chat_msgTextCodePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
                 chat_msgTextCodePaint.setTypeface(Typeface.MONOSPACE);
                 chat_msgTextCode2Paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -8309,7 +8313,7 @@ public class Theme {
             chat_gamePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
             chat_gamePaint.setTypeface(AndroidUtilities.bold());
             chat_shipmentPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-            chat_timePaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
+            chat_timePaint = new com.exteragram.messenger.utils.ui.TextPaint(TextPaint.ANTI_ALIAS_FLAG);
             chat_adminPaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
             chat_ephemeralPaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
             chat_namePaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);

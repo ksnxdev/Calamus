@@ -3,6 +3,7 @@ package uz.ksnxdev.calamus;
 import android.os.Build;
 import android.util.SparseIntArray;
 import androidx.core.graphics.ColorUtils;
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.ui.ActionBar.Theme;
 
@@ -161,6 +162,10 @@ public final class CalamusMaterial {
 
     public static int filledActionColor(Theme.ResourcesProvider provider) {
         return Theme.getColor(isEnabled() ? Theme.key_chat_messagePanelVoiceBackground : Theme.key_chat_messagePanelSend, provider);
+    }
+
+    public static float singleCardRadius(float height, float pressed) {
+        return Math.min(height * 0.4f, AndroidUtilities.lerp(AndroidUtilities.dp(8), AndroidUtilities.dp(14), pressed));
     }
 
     public static int panelColor(int color) {

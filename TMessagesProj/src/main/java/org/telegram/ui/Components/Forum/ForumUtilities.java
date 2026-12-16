@@ -54,7 +54,6 @@ import java.util.ArrayList;
 
 public class ForumUtilities {
 
-    static Drawable dialogGeneralIcon;
     static SparseArray<Drawable> dialogForumDrawables = new SparseArray();
 
     public static String getMonoForumTitle(int currentAccount, long dialogId, boolean showChannelName) {
@@ -185,14 +184,7 @@ public class ForumUtilities {
         }
 
         public GeneralTopicDrawable(Context context, float scale, int color, boolean isDialog, boolean large) {
-            if (isDialog) {
-                if (dialogGeneralIcon == null) {
-                    dialogGeneralIcon = context.getResources().getDrawable(large ? R.drawable.msg_filled_general_large : R.drawable.msg_filled_general).mutate();
-                }
-                this.icon = dialogGeneralIcon;
-            } else {
-                this.icon = context.getResources().getDrawable(large ? R.drawable.msg_filled_general_large : R.drawable.msg_filled_general).mutate();
-            }
+            this.icon = context.getResources().getDrawable(large ? R.drawable.msg_filled_general_large : R.drawable.msg_filled_general).mutate();
             this.scale = scale;
             setColor(color);
         }
@@ -215,7 +207,7 @@ public class ForumUtilities {
 
         public void setColor(int color) {
             if (this.color != color) {
-                setColorFilter(new PorterDuffColorFilter(this.color = color, PorterDuff.Mode.MULTIPLY));
+                setColorFilter(new PorterDuffColorFilter(this.color = color, PorterDuff.Mode.SRC_IN));
             }
         }
 
