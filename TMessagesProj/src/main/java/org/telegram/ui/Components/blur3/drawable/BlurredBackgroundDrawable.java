@@ -324,6 +324,11 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         }
 
         backgroundColor = colorProvider.getBackgroundColor();
+        if (uz.ksnxdev.calamus.CalamusGlass.isSelected() && isLiquidGlassEffectEnabled()
+                && !(unwrap(glassSource) instanceof GlassSourceColor)) {
+            backgroundColor = androidx.core.graphics.ColorUtils.setAlphaComponent(backgroundColor,
+                    Math.min(Color.alpha(backgroundColor), 145));
+        }
         shadowColor = colorProvider.getShadowColor();
         strokeColorTop = colorProvider.getStrokeColorTop();
         strokeColorBottom = colorProvider.getStrokeColorBottom();
@@ -746,6 +751,9 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
 
     private GlassSource pickSource() {
         if (translucentPanel) {
+            if (uz.ksnxdev.calamus.CalamusGlass.isSelected() && usesFrostedPanel() && isLiquidGlassEffectEnabled()) {
+                return glassSource;
+            }
             return usesFrostedPanel() ? frostedSource : staticSource;
         }
         if (!getGlassSettings().isBlurEnabled) {
@@ -846,6 +854,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
 
     protected boolean drawMaterialSurface(Canvas canvas) {
         if (!uz.ksnxdev.calamus.CalamusMaterial.isEnabled() && !translucentPanel) return false;
+        if (uz.ksnxdev.calamus.CalamusGlass.isSelected() && isLiquidGlassEffectEnabled() && hasFrostedCapture()) return false;
         final Rect bounds = boundProps.boundsWithPadding;
         if (bounds.isEmpty() || getAlpha() == 0) return true;
         final int fill = translucentPanel ? uz.ksnxdev.calamus.CalamusMaterial.panelColor(backgroundColor) : backgroundColor;

@@ -54,6 +54,13 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
     private final int systemColorRow = 11;
     private final int appColorRow = 12;
     private final int navigationLabelsRow = 13;
+    private uz.ksnxdev.calamus.CalamusStyleChooser styleChooser;
+
+    @Override
+    public void clearViews() {
+        styleChooser = null;
+        super.clearViews();
+    }
 
     @Override
     protected CharSequence getTitle() {
@@ -68,6 +75,23 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        if (getContext() != null) {
+            if (styleChooser == null || styleChooser.getContext() != getContext()) {
+                styleChooser = new uz.ksnxdev.calamus.CalamusStyleChooser(getContext(), getResourceProvider(), material -> {
+                    CalamusConfig.INSTANCE.setMaterial3(material);
+                    org.telegram.utils.glass.GlassEngine.getCurrentGlassSettings();
+                    Theme.refreshThemeColors();
+                    if (getParentLayout() != null) {
+                        getParentLayout().rebuildAllFragmentViews(true, true);
+                    } else {
+                        updateRows(false);
+                    }
+                });
+            }
+            styleChooser.updateSelection();
+            items.add(UItem.asCustom(styleChooser).setTransparent(true));
+            items.add(UItem.asShadow(null));
+        }
         items.add(UItem.asHeader(getString(R.string.CalamusAppColor)));
         items.add(SettingsHelper.asSwitchCG(systemColorRow, getString(R.string.CalamusUseSystemColor))
                 .setChecked(CalamusConfig.INSTANCE.getUseSystemColor()).slug("useSystemColor"));
@@ -93,7 +117,7 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
         items.add(UItem.asHeader(getString(R.string.AP_Header_Appearance)));
         items.add(SettingsHelper.asSwitchCG(navigationLabelsRow, getString(R.string.CalamusNavigationLabels))
                 .setChecked(CherrygramAppearanceConfig.INSTANCE.getShowMainTabsTitle()).slug("navigationLabels"));
-        items.add(SettingsHelper.asSwitchCG(translucentElementsRow,
+        if (CalamusConfig.INSTANCE.getMaterial3()) items.add(SettingsHelper.asSwitchCG(translucentElementsRow,
                 getString(R.string.CG_TranslucentElements), getString(R.string.CG_TranslucentElementsDesc))
                 .setChecked(uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getTranslucentElements())
                 .slug("translucentElements"));

@@ -210,7 +210,12 @@ public class LiteMode {
             // always enabled for tablets
             return true;
         }
-        return (getValue() & preprocessFlag(flag)) > 0;
+        int enabled = getValue();
+        if (uz.ksnxdev.calamus.CalamusGlass.isSelected() && !lastPowerSaverApplied) {
+            if (Build.VERSION.SDK_INT >= 31) enabled |= FLAG_CHAT_BLUR;
+            if (Build.VERSION.SDK_INT >= 33) enabled |= FLAG_LIQUID_GLASS;
+        }
+        return (enabled & preprocessFlag(flag)) > 0;
     }
 
     public static boolean isEnabledSetting(int flag) {

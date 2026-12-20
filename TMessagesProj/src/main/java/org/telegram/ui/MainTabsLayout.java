@@ -268,11 +268,68 @@ public class MainTabsLayout extends AnimatedLinearLayout {
 
 
 
+    private org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable liquidSelector;
+    private View liquidTab;
+    private float liquidCenter;
+    private float liquidTarget;
+    private boolean liquidPageDrag;
+    private boolean liquidTouchCandidate;
+    private boolean liquidDirectDrag;
+    private float liquidTouchX;
+    private float liquidTouchY;
+    private final SpringAnimation liquidMotion = new SpringAnimation(this,
+            new FloatPropertyCompat<MainTabsLayout>("liquidCenter") {
+                @Override public float getValue(MainTabsLayout view) { return view.liquidCenter; }
+                @Override public void setValue(MainTabsLayout view, float value) {
+                    view.liquidCenter = value;
+                    view.invalidate();
+                }
+            }).setSpring(new SpringForce().setStiffness(300f).setDampingRatio(0.78f));
+
+    public void setLiquidSelector(org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable selector) {
+        liquidSelector = selector;
+        liquidSelector.setCallback(this);
+        for (int i = 0; i < getChildCount(); i++) {
+            if (getChildAt(i) instanceof GlassTabView tab) tab.setSkipDrawSelector(true);
+        }
+        liquidCenter = 0;
+        invalidate();
+    }
+
+    public void setLiquidGesturePosition(float position, boolean active) {
+        if (liquidSelector == null) return;
+        liquidPageDrag = active && !drawCustomSelector && getChildCount() > 0;
+        if (liquidPageDrag) {
+            float bounded = Math.max(0, Math.min(getChildCount() - 1, position));
+            View from = getChildAt((int) bounded);
+            View to = getChildAt((int) Math.ceil(bounded));
+            float start = from.getX() + from.getWidth() / 2f;
+            float end = to.getX() + to.getWidth() / 2f;
+            liquidMotion.cancel();
+            liquidTarget = liquidCenter = lerp(start, end, bounded - (int) bounded);
+        }
+        invalidate();
+    }
+
+    @Override
+    protected boolean verifyDrawable(android.graphics.drawable.Drawable drawable) {
+        return drawable == liquidSelector || super.verifyDrawable(drawable);
+    }
+
     public void setTabSelected(View tab, boolean animated) {
+        if (uz.ksnxdev.calamus.CalamusGlass.isSelected()) {
+            liquidTab = tab;
+            if (!animated) {
+                liquidMotion.cancel();
+                liquidCenter = 0;
+            }
+            invalidate();
+        }
         for (int a = 0, N = getChildCount(); a < N; a++) {
             final View child = getChildAt(a);
             if (child instanceof GlassTabView) {
                 ((GlassTabView) child).setSelected(child == tab, animated);
+                if (liquidSelector != null) ((GlassTabView) child).setSkipDrawSelector(true);
             }
         }
     }
@@ -308,7 +365,7 @@ public class MainTabsLayout extends AnimatedLinearLayout {
             }
 
             if (child instanceof GlassTabView) {
-                ((GlassTabView) child).setSkipDrawSelector(skipDrawSelector);
+                ((GlassTabView) child).setSkipDrawSelector(skipDrawSelector || liquidSelector != null);
             }
         }
         invalidate();
@@ -322,7 +379,9 @@ public class MainTabsLayout extends AnimatedLinearLayout {
 
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
-        if (drawCustomSelector) {
+        if (liquidSelector != null && uz.ksnxdev.calamus.CalamusGlass.isSelected()) {
+            drawLiquidSelector(canvas);
+        } else if (drawCustomSelector) {
             final float x = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
             final float sWidth = uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getMaterial3() ? Math.min(dp(64), getInterpolatedWidthByX(x, this)) : getInterpolatedWidthByX(x, this);
             final float sHeight = uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getMaterial3() ? dp(32) : getHeight() - getPaddingTop() - getPaddingBottom();
@@ -336,6 +395,40 @@ public class MainTabsLayout extends AnimatedLinearLayout {
         super.dispatchDraw(canvas);
     }
 
+
+    private void drawLiquidSelector(Canvas canvas) {
+        View selected = liquidTab != null ? liquidTab : findSelectedTab();
+        if (selected == null || selected.getWidth() <= 0) return;
+        float center = selected.getX() + selected.getWidth() / 2f;
+        if (liquidCenter == 0) {
+            liquidCenter = center;
+            liquidTarget = center;
+        } else if (!drawCustomSelector && !liquidPageDrag && !liquidDirectDrag && Math.abs(center - liquidTarget) > 0.5f) {
+            liquidTarget = center;
+            if (android.os.Build.VERSION.SDK_INT < 26 || android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                liquidMotion.animateToFinalPosition(center);
+            } else {
+                liquidMotion.cancel();
+                liquidCenter = center;
+            }
+        }
+        float x = drawCustomSelector ? animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX : liquidCenter;
+        if (drawCustomSelector) {
+            liquidMotion.cancel();
+            liquidCenter = x;
+            liquidTarget = x;
+        }
+        float height = getHeight() - getPaddingTop() - getPaddingBottom();
+        float width = Math.max(dp(20), getInterpolatedWidthByX(x, this));
+        float stretch = Math.min(dp(12), Math.abs(liquidTarget - x) * 0.12f)
+                + dp(5) * animatorIsScaled.getFloatValue() + (liquidDirectDrag ? dp(5) : 0);
+        float halfWidth = Math.min(getWidth() / 2f, width / 2f + stretch);
+        x = Math.max(halfWidth, Math.min(getWidth() - halfWidth, x));
+        liquidSelector.setRadius(height / 2f);
+        liquidSelector.setBounds(Math.round(x - halfWidth), getPaddingTop(),
+                Math.round(x + halfWidth), Math.round(getPaddingTop() + height));
+        liquidSelector.draw(canvas);
+    }
 
     final Paint selectorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     final SpringAnimation scaleX = new SpringAnimation(this, DynamicAnimation.SCALE_X, 1f);
@@ -618,8 +711,50 @@ public class MainTabsLayout extends AnimatedLinearLayout {
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (liquidSelector != null && uz.ksnxdev.calamus.CalamusGlass.isSelected() && handleLiquidDrag(ev)) return true;
         clickHelper.onTouchEvent(this, ev);
         return super.dispatchTouchEvent(ev);
+    }
+
+    private boolean handleLiquidDrag(MotionEvent event) {
+        int action = event.getActionMasked();
+        float x = event.getX();
+        float y = event.getY();
+        if (action == MotionEvent.ACTION_DOWN) {
+            liquidTouchCandidate = findChildUnder(this, x, y) != null;
+            liquidTouchX = x;
+            liquidTouchY = y;
+            liquidDirectDrag = false;
+        } else if (action == MotionEvent.ACTION_MOVE && liquidTouchCandidate && !isInLongPress) {
+            float dx = Math.abs(x - liquidTouchX);
+            float dy = Math.abs(y - liquidTouchY);
+            if (!liquidDirectDrag && dx > android.view.ViewConfiguration.get(getContext()).getScaledTouchSlop() && dx > dy) {
+                MotionEvent cancel = MotionEvent.obtain(event);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                clickHelper.onTouchEvent(this, cancel);
+                super.dispatchTouchEvent(cancel);
+                cancel.recycle();
+                liquidDirectDrag = true;
+                requestDisallowInterceptTouchEvent(true);
+                liquidMotion.cancel();
+            }
+            if (liquidDirectDrag) {
+                liquidCenter = liquidTarget = clampXToChildrenCenters(x, this);
+                invalidate();
+                return true;
+            }
+        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            liquidTouchCandidate = false;
+            if (liquidDirectDrag) {
+                liquidDirectDrag = false;
+                requestDisallowInterceptTouchEvent(false);
+                View target = findNearestVisibleChildByX(clampXToChildrenCenters(x, this), this);
+                if (action == MotionEvent.ACTION_UP && target != null && target != liquidTab) target.performClick();
+                invalidate();
+                return true;
+            }
+        }
+        return false;
     }
 
 

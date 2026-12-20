@@ -396,6 +396,8 @@ public class Switch extends View implements Theme.Colorable {
         invalidate();
     }
 
+    private uz.ksnxdev.calamus.CalamusGlass.ControlLens glassThumb;
+
     @Override
     protected void onDraw(Canvas canvas) {
         if (getVisibility() != VISIBLE) {
@@ -542,7 +544,16 @@ public class Switch extends View implements Theme.Colorable {
             alpha = (int) (a1 + (a2 - a1) * colorProgress);
             paint.setColor(((alpha & 0xff) << 24) | ((red & 0xff) << 16) | ((green & 0xff) << 8) | (blue & 0xff));
 
-            canvasToDraw.drawCircle(tx, ty, AndroidUtilities.dp(8), paint);
+            if (uz.ksnxdev.calamus.CalamusGlass.isSelected() && overrideColorProgress == 0) {
+                if (glassThumb == null) glassThumb = new uz.ksnxdev.calamus.CalamusGlass.ControlLens();
+                int trackColor = androidx.core.graphics.ColorUtils.blendARGB(
+                        processColor(Theme.getColor(trackColorKey, resourcesProvider)),
+                        processColor(Theme.getColor(trackCheckedColorKey, resourcesProvider)), progress);
+                glassThumb.draw(canvasToDraw, tx, ty, AndroidUtilities.dpf2(isPressed() ? 10 : 9), AndroidUtilities.dp(14),
+                        Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider), trackColor, trackColor, paint.getColor());
+            } else {
+                canvasToDraw.drawCircle(tx, ty, AndroidUtilities.dp(8), paint);
+            }
 
 
             if (a == 0) {

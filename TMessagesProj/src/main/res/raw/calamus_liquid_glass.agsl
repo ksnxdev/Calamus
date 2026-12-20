@@ -1,0 +1,55 @@
+uniform shader img;
+uniform float2 center;
+uniform float2 size;
+uniform float4 radius;
+uniform float thickness;
+uniform float refract_index;
+uniform float refract_intensity;
+uniform float4 foreground_color_premultiplied;
+uniform float rainbow;
+
+float sdfRect(float2 p, float4 r) {
+    r.xy = p.x > 0.0 ? r.xy : r.zw;
+    r.x = p.y > 0.0 ? r.x : r.y;
+    float2 q = abs(p) - size + r.x;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r.x;
+}
+
+float surfaceHeight(float t) {
+    float q = 1.0 - clamp(t, 0.0, 1.0);
+    return pow(max(0.0, 1.0 - q*q*q*q), 0.25);
+}
+
+half4 main(float2 fragCoord) {
+    float2 p = fragCoord - center;
+    float sd = sdfRect(p, radius);
+    float bezel = max(0.5, min(thickness, min(size.x, size.y)));
+    float d = max(-sd, 0.0);
+    float2 uv = fragCoord;
+    float2 inward = float2(0.0);
+    float separation = 0.0;
+    if (d < bezel) {
+        float t = clamp(d / bezel, 0.001, 0.999);
+        float depth = bezel * 1.15;
+        float slope = (surfaceHeight(t + 0.001) - surfaceHeight(t - 0.001)) * depth / (0.002 * bezel);
+        float angle = atan(slope);
+        float transmitted = asin(clamp(sin(angle) / max(1.0, refract_index), -1.0, 1.0));
+        float bend = (surfaceHeight(d / bezel) * depth + bezel * 0.45) * tan(angle - transmitted);
+        float2 gradient = float2(sdfRect(p + float2(0.5, 0.0), radius) - sdfRect(p - float2(0.5, 0.0), radius),
+                                 sdfRect(p + float2(0.0, 0.5), radius) - sdfRect(p - float2(0.0, 0.5), radius));
+        inward = -gradient / max(length(gradient), 0.0001);
+        uv += inward * min(bend * refract_intensity, bezel * 2.0);
+        separation = rainbow * (1.0 - smoothstep(0.0, bezel, d)) * clamp(refract_intensity, 0.0, 1.0);
+    }
+    float2 lo = center - size + 0.5;
+    float2 hi = max(lo, center + size - 0.5);
+    half4 pixel = img.eval(clamp(uv, lo, hi));
+    if (separation > 0.01) {
+        half4 red = img.eval(clamp(uv + inward * separation, lo, hi));
+        half4 blue = img.eval(clamp(uv - inward * separation, lo, hi));
+        pixel.r = min(red.r, pixel.a);
+        pixel.b = min(blue.b, pixel.a);
+    }
+    half4 tint = half4(foreground_color_premultiplied);
+    return tint + pixel * (1.0 - tint.a);
+}

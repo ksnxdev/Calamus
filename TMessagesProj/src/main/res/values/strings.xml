@@ -11721,4 +11721,6 @@
     <string name="CalamusExteraInstallInactive">You can install it disabled. Enabling it requires a compatible version.</string>
     <string name="CalamusExteraEnableAfterInstall">Enable after installation</string>
     <string name="CalamusRoundVideoEncoderRequired">Turn on the new camera engine to set the frame rate and quality of video messages.</string>
+    <string name="CalamusStyleMaterial">Material 3</string>
+    <string name="CalamusStyleLiquid">Liquid Glass</string>
 </resources>

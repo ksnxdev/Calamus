@@ -477,6 +477,18 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
         return pressed;
     }
 
+    private uz.ksnxdev.calamus.CalamusGlass.ControlLens glassThumb;
+
+    private void drawThumb(Canvas canvas, float x, float y, float radius) {
+        if (uz.ksnxdev.calamus.CalamusGlass.isSelected()) {
+            if (glassThumb == null) glassThumb = new uz.ksnxdev.calamus.CalamusGlass.ControlLens();
+            glassThumb.draw(canvas, x, y, radius, AndroidUtilities.dp(3),
+                    Theme.getColor(Theme.key_windowBackgroundWhite), outerPaint1.getColor(), innerPaint1.getColor(), outerPaint1.getColor());
+        } else {
+            canvas.drawCircle(x, y, radius, outerPaint1);
+        }
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         int thumbX = this.thumbX;
@@ -535,7 +547,7 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
             hoverDrawable.draw(canvas);
         }
         boolean needInvalidate = false;
-        int newRad = AndroidUtilities.dp(pressed ? 8 : 6);
+        int newRad = AndroidUtilities.dp(uz.ksnxdev.calamus.CalamusGlass.isSelected() ? (pressed ? 11 : 9) : (pressed ? 8 : 6));
         long newUpdateTime = SystemClock.elapsedRealtime();
         long dt = newUpdateTime - lastUpdateTime;
         if (dt > 18) {
@@ -568,11 +580,11 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
             final float oldCircleProgress = 1f - Easings.easeInQuad.getInterpolation(Math.min(1f, transitionProgress * 3f));
             final float newCircleProgress = Easings.easeOutQuad.getInterpolation(transitionProgress);
             if (oldCircleProgress > 0f) {
-                canvas.drawCircle(transitionThumbX + selectorWidth / 2, y + thumbSize / 2, currentRadius * oldCircleProgress, outerPaint1);
+                drawThumb(canvas, transitionThumbX + selectorWidth / 2, y + thumbSize / 2, currentRadius * oldCircleProgress);
             }
-            canvas.drawCircle(thumbX + selectorWidth / 2, y + thumbSize / 2, currentRadius * newCircleProgress, outerPaint1);
+            drawThumb(canvas, thumbX + selectorWidth / 2, y + thumbSize / 2, currentRadius * newCircleProgress);
         } else {
-            canvas.drawCircle(thumbX + selectorWidth / 2, y + thumbSize / 2, currentRadius, outerPaint1);
+            drawThumb(canvas, thumbX + selectorWidth / 2, y + thumbSize / 2, currentRadius);
         }
 
         drawTimestampLabel(canvas);

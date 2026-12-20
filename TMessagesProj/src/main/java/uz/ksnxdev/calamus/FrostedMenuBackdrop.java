@@ -22,6 +22,8 @@ public final class FrostedMenuBackdrop {
     private final int[] location = new int[2];
     private final ReferenceList<View> targets = new ReferenceList<>();
     private Bitmap bitmap;
+    private final CalamusGlass.BitmapLens lens = new CalamusGlass.BitmapLens();
+    private final RectF localImage = new RectF();
 
     public FrostedMenuBackdrop(View anchor, View menu) {
         addTarget(menu);
@@ -40,7 +42,9 @@ public final class FrostedMenuBackdrop {
         }
         decor.getLocationOnScreen(location);
         area.set(location[0], location[1], location[0] + width, location[1] + height);
-        final int scale = Math.max(AndroidUtilities.dp(6), Math.max(width, height) / 320);
+        final boolean glass = CalamusGlass.isSelected();
+        final int scale = glass ? Math.max(1, Math.max(width, height) / 900)
+                : Math.max(AndroidUtilities.dp(6), Math.max(width, height) / 320);
         final Bitmap capture = Bitmap.createBitmap(Math.max(1, width / scale), Math.max(1, height / scale), Bitmap.Config.ARGB_8888);
         try {
             PixelCopy.request(activity.getWindow(), capture, result -> {
@@ -49,7 +53,7 @@ public final class FrostedMenuBackdrop {
                     return;
                 }
                 Utilities.themeQueue.postRunnable(() -> {
-                    Utilities.stackBlurBitmap(capture, Math.max(1, AndroidUtilities.dp(18) / scale));
+                    Utilities.stackBlurBitmap(capture, Math.max(1, AndroidUtilities.dp(glass ? 8 : 18) / scale));
                     AndroidUtilities.runOnUIThread(() -> {
                         if (CalamusMaterial.panelBlurEnabled()) {
                             bitmap = capture;
@@ -72,13 +76,24 @@ public final class FrostedMenuBackdrop {
     }
 
     public void draw(Canvas canvas, View menu) {
+        draw(canvas, menu, 0, 0, menu.getWidth(), menu.getHeight(), AndroidUtilities.dp(12));
+    }
+
+    public boolean draw(Canvas canvas, View menu, float left, float top, float right, float bottom, float radius) {
         if (bitmap == null) {
-            return;
+            return false;
         }
         menu.getLocationOnScreen(location);
+        if (CalamusGlass.isSelected() && CalamusGlass.isRefractionAvailable()) {
+            localImage.set(area);
+            localImage.offset(-location[0], -location[1]);
+            if (lens.draw(canvas, bitmap, localImage, new RectF(left, top, right, bottom), radius,
+                    AndroidUtilities.dp(15), 1f, AndroidUtilities.dpf2(1f), 0)) return true;
+        }
         final int saved = canvas.save();
         canvas.translate(-location[0], -location[1]);
         canvas.drawBitmap(bitmap, null, area, paint);
         canvas.restoreToCount(saved);
+        return true;
     }
 }

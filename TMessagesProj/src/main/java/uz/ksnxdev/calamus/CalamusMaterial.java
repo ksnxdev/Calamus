@@ -28,7 +28,30 @@ public final class CalamusMaterial {
     }
 
     public static void apply(SparseIntArray target, boolean dark) {
-        if (!isEnabled()) return;
+        if (!isEnabled()) {
+            if (ApplicationLoader.applicationContext == null) {
+                palette = new SparseIntArray();
+                return;
+            }
+            SparseIntArray colors = new SparseIntArray();
+            int accent = tonal(seedColor(), 35, dark ? 77 : 40);
+            put(colors, accent, Theme.key_windowBackgroundWhiteBlueText, Theme.key_windowBackgroundWhiteBlueText2,
+                    Theme.key_windowBackgroundWhiteBlueText3, Theme.key_windowBackgroundWhiteBlueText4,
+                    Theme.key_windowBackgroundWhiteBlueHeader, Theme.key_windowBackgroundWhiteValueText,
+                    Theme.key_windowBackgroundWhiteLinkText, Theme.key_dialogTextBlue, Theme.key_dialogTextBlue2,
+                    Theme.key_dialogTextLink, Theme.key_actionBarTabActiveText, Theme.key_actionBarTabLine,
+                    Theme.key_glass_tabSelected, Theme.key_glass_tabSelectedText, Theme.key_chat_messagePanelSend,
+                    Theme.key_chat_messageLinkIn, Theme.key_chat_messageLinkOut, Theme.key_switchTrackChecked,
+                    Theme.key_switchTrackBlueChecked, Theme.key_chats_unreadCounter, Theme.key_player_progress,
+                    Theme.key_player_buttonActive);
+            int action = tonal(seedColor(), 26, dark ? 68 : 83);
+            put(colors, action, Theme.key_chats_actionBackground);
+            put(colors, ColorUtils.blendARGB(action, accent, 0.18f), Theme.key_chats_actionPressedBackground);
+            put(colors, tonal(seedColor(), 20, dark ? 15 : 20), Theme.key_chats_actionIcon);
+            for (int i = 0; i < colors.size(); i++) target.put(colors.keyAt(i), colors.valueAt(i));
+            palette = colors;
+            return;
+        }
         SparseIntArray colors = new SparseIntArray();
         int seed = seedColor();
         int primary = tonal(seed, 28, dark ? 80 : 40);
@@ -169,11 +192,11 @@ public final class CalamusMaterial {
     }
 
     public static int panelColor(int color) {
-        return ColorUtils.setAlphaComponent(color, CalamusConfig.INSTANCE.getTranslucentElements() ? 150 : 255);
+        return ColorUtils.setAlphaComponent(color, CalamusGlass.isSelected() ? (CalamusGlass.isFrostedAvailable() ? 115 : 255) : CalamusConfig.INSTANCE.getTranslucentElements() ? 150 : 255);
     }
 
     public static boolean panelBlurEnabled() {
-        return CalamusConfig.INSTANCE.getTranslucentElements();
+        return CalamusGlass.isSelected() ? CalamusGlass.isFrostedAvailable() : CalamusConfig.INSTANCE.getTranslucentElements();
     }
 
     public static android.graphics.drawable.Drawable createNavigationBackground(Theme.ResourcesProvider provider) {

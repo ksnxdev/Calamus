@@ -14,5 +14,7 @@ object CalamusConfig {
     var appColor by prefs.int("app_color", 0xff677e6d.toInt())
     var switchCheckmarks by prefs.boolean("switch_checkmarks", false)
     var material3 by prefs.boolean("material3", true)
+    val liquidGlass: Boolean
+        get() = !material3
     var translucentElements by prefs.boolean("translucent_elements", true)
 }

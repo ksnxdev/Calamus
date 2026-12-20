@@ -40,7 +40,6 @@ import uz.unnarsx.cherrygram.core.helpers.AppRestartHelper;
 import uz.unnarsx.cherrygram.core.helpers.DeeplinkHelper;
 import uz.unnarsx.cherrygram.misc.Constants;
 import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
-import uz.ksnxdev.calamus.CalamusConfig;
 
 public class PrivacyPreferencesEntry extends BaseCGPreferencesEntry {
 
@@ -61,7 +60,6 @@ public class PrivacyPreferencesEntry extends BaseCGPreferencesEntry {
 
     private final int hideArchivedStoriesRow = 1390;
 
-    private final int material3Row = 2007;
     private final int externalAdsRow = 2008;
 
     private boolean expandedBiometricSection = false;
@@ -86,8 +84,6 @@ public class PrivacyPreferencesEntry extends BaseCGPreferencesEntry {
         items.add(UItem.asHeader("Calamus"));
         items.add(SettingsHelper.asSwitchCG(externalAdsRow, getString(R.string.CalamusExternalAds), getString(R.string.CalamusExternalAdsDescription))
                 .setChecked(ksnxdev.calamus.CalamusPrivacy.externalAdsAllowed()).slug("externalAds"));
-        items.add(SettingsHelper.asSwitchCG(material3Row, getString(R.string.CG_Material3), getString(R.string.CG_Material3Desc))
-                .setChecked(CalamusConfig.INSTANCE.getMaterial3()));
         items.add(UItem.asShadow(null));
         items.add(UItem.asHeader(getString(R.string.FilterChats)));
         if ((CherrygramCoreConfig.isStandalonePremiumBuild() || CherrygramCoreConfig.isDevBuild()) && (getUserConfig().clientUserId == 6578415824L || getUserConfig().clientUserId == Constants.Cherrygram_Owner)) {
@@ -189,10 +185,6 @@ public class PrivacyPreferencesEntry extends BaseCGPreferencesEntry {
             } else {
                 ksnxdev.calamus.CalamusPrivacy.requestExternalAds(this, () -> updateRows(true));
             }
-        } else if (item.id == material3Row) {
-            CalamusConfig.INSTANCE.setMaterial3(!CalamusConfig.INSTANCE.getMaterial3());
-            SettingsHelper.updateCheckState(view, CalamusConfig.INSTANCE.getMaterial3());
-            showRestartBulletin();
         } else if (item.id == hideArchivedStoriesRow) {
             CherrygramPrivacyConfig.INSTANCE.setHideArchivedStories(!CherrygramPrivacyConfig.INSTANCE.getHideArchivedStories());
             SettingsHelper.updateCheckState(view, CherrygramPrivacyConfig.INSTANCE.getHideArchivedStories());

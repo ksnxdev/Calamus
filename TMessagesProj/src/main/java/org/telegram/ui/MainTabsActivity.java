@@ -166,6 +166,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         Bulletin.addDelegate(contentView, delegate);
     }
 
+    private GlassSourceRenderNode getTabsPageSource(TabFragmentDelegate page) {
+        if (uz.ksnxdev.calamus.CalamusGlass.isSelected() && uz.ksnxdev.calamus.CalamusGlass.isRefractionAvailable()
+                && page.getGlassSource() != null) return page.getGlassSource();
+        return page.getFrostedGlassSource();
+    }
+
     @RequiresApi(api = Build.VERSION_CODES.S)
     private GlassSourceRenderNode createTabSource() {
         final GlassSourceRenderNode source = new GlassSourceRenderNode(null);
@@ -188,7 +194,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                         continue;
                     }
 
-                    if (fragment instanceof TabFragmentDelegate delegate && delegate.getFrostedGlassSource() != null) {
+                    if (fragment instanceof TabFragmentDelegate delegate && getTabsPageSource(delegate) != null) {
                         hash.addF(fragmentPosition.left);
                         hash.addF(fragmentPosition.top);
                         hash.addF(getAlphaInContentView(fragment.fragmentView));
@@ -208,7 +214,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
                     final BaseFragment fragment = fragmentsArr.valueAt(a).fragment;
                     if (fragment.fragmentView != null && fragment instanceof TabFragmentDelegate delegate
-                            && delegate.getFrostedGlassSource() != null) {
+                            && getTabsPageSource(delegate) != null) {
                         glassFragments.add(fragment);
                     }
                 }
@@ -220,7 +226,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                             || getAlphaInContentView(fragment.fragmentView) <= 0f) {
                         continue;
                     }
-                    final GlassSourceRenderNode pageSource = ((TabFragmentDelegate) fragment).getFrostedGlassSource();
+                    final GlassSourceRenderNode pageSource = getTabsPageSource((TabFragmentDelegate) fragment);
                     if (pageSource != null) {
                         canvas.save();
                         canvas.translate(fragmentPosition.left, fragmentPosition.top);
@@ -460,6 +466,19 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         BlurredBackgroundDrawableViewFactory iBlur3FactoryGlass = new BlurredBackgroundDrawableViewFactory(
             tabsFrostedSource != null ? tabsFrostedSource : iBlur3SourceColor);
         iBlur3FactoryGlass.setSourceRootView(viewPositionWatcher, contentView);
+        if (uz.ksnxdev.calamus.CalamusGlass.isSelected()) {
+            iBlur3FactoryGlass.setLiquidGlassEffectAllowed(true);
+            BlurredBackgroundDrawable drop = iBlur3FactoryGlass.create(tabsView,
+                    new org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProviderBuilder(resourceProvider)
+                            .setBackgroundColor((r, dark) -> Theme.multAlpha(getThemedColor(Theme.key_glass_tabSelected), 0.21f))
+                            .setStrokeColorTop(0x88ffffff, 0x55ffffff)
+                            .setStrokeColorBottom(0x55000000, 0x33ffffff)
+                            .setStrokeWidth(dp(1), dp(1))
+                            .build());
+            drop.setThickness(dp(15));
+            drop.setIntensity(1.35f);
+            tabsView.setLiquidSelector(drop);
+        }
 
         tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
         tabsViewBackground.setTranslucentPanel(true);
@@ -1716,6 +1735,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 //    private int selectedTab = -1;
 
     public void selectTab(int position, boolean animated) {
+        if (uz.ksnxdev.calamus.CalamusGlass.isSelected() && tabsView != null && position >= 0 && position < tabs.length) {
+            tabsView.setTabSelected(tabs[position], animated);
+            return;
+        }
         /*if (selectedTab != position) {
             if (selectedTab >= 0 && selectedTab < tabs.length) {
                 tabs[selectedTab].setSelected(false, animated);
@@ -1736,6 +1759,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             final float visibility = Math.max(0, 1f - Math.abs(a - value));
             tabs[a].setGestureSelectedOverride(visibility, allow);
         }
+        tabsView.setLiquidGesturePosition(value, allow);
         tabsView.invalidate();
     }
 

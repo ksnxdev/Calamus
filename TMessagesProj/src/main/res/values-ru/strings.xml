@@ -300,4 +300,6 @@
     <string name="RoundVideoFrameRate">Частота кадров</string>
     <string name="RoundVideoBitrate">Битрейт видео</string>
     <string name="RoundVideoOutputResolution">Разрешение видео</string>
+    <string name="CalamusStyleMaterial">Material 3</string>
+    <string name="CalamusStyleLiquid">Liquid Glass</string>
 </resources>
