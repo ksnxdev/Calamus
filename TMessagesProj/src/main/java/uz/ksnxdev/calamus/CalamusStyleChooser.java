@@ -18,6 +18,7 @@ import android.widget.TextView;
 import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 
@@ -73,7 +74,7 @@ public final class CalamusStyleChooser extends LinearLayout {
             preview = new StylePreview(context, material);
             addView(preview, new LayoutParams(LayoutParams.MATCH_PARENT, dp(137)));
             label = new TextView(context);
-            label.setText(material ? R.string.CalamusStyleMaterial : R.string.CalamusStyleLiquid);
+            label.setText(LocaleController.getString(material ? R.string.CalamusStyleMaterial : R.string.CalamusStyleLiquid));
             label.setGravity(Gravity.CENTER);
             label.setTextSize(15);
             label.setTypeface(AndroidUtilities.bold());
