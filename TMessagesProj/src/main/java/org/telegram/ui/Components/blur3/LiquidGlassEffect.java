@@ -150,6 +150,7 @@ public class LiquidGlassEffect {
             shader.setFloatUniform("foreground_color_premultiplied", r, g, b, a);
             if (shader == plainShader) {
                 shader.setFloatUniform("rainbow", AndroidUtilities.dpf2(1.0f) * scale);
+                shader.setFloatUniform("magnification", 0f);
             }
             if (shader == arrowShader) {
                 shader.setFloatUniform("arrow", arrowHeight * scale, arrowTipRadius * scale, arrowFilletRadius * scale, arrowStripe * scale);

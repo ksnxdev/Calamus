@@ -477,7 +477,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                             .build());
             drop.setThickness(dp(15));
             drop.setIntensity(1.35f);
-            tabsView.setLiquidSelector(drop);
+            tabsView.setLiquidSelector(drop, tabsFrostedSource);
         }
 
         tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
@@ -544,18 +544,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 tabsContainer.addView(searchButton, LayoutHelper.createLinear(0, DialogsActivity.getMainTabsHeightWithMargins(), 1.0f));
             } else {
                 int searchSize = DialogsActivity.getMainTabsHeightWithMargins();
-                tabsContainer.addView(searchButton, LayoutHelper.createLinear(searchSize, searchSize, -dp(10), 0, 0, 0));
+                LinearLayout.LayoutParams searchParams = LayoutHelper.createLinear(searchSize, searchSize);
+                searchParams.setMarginStart(dp(6));
+                tabsContainer.addView(searchButton, searchParams);
             }
 
-            if (uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getMaterial3()) {
-                contentView.addView(tabsContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT,
-                        DialogsActivity.getMainTabsHeightWithMargins(), Gravity.BOTTOM, 12, 0, 12, 0));
-            } else {
-                contentView.addView(tabsContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.getMainTabsHeightWithMargins(), Gravity.BOTTOM));
-            }
+            contentView.addView(tabsContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT,
+                    DialogsActivity.getMainTabsHeightWithMargins(), Gravity.BOTTOM, 12, 0, 12, 0));
             tabsContainer.setPadding(dp(2), dp(2), dp(2), dp(2));
         } else {
-            contentView.addView(tabsView, LayoutHelper.createFrame(uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getMaterial3() ? LayoutHelper.MATCH_PARENT : 328 + DialogsActivity.MAIN_TABS_MARGIN * 2, DialogsActivity.getMainTabsHeightWithMargins(), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+            contentView.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.getMainTabsHeightWithMargins(), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
         }
 
         updateLayoutWrapper = new UpdateLayoutWrapper(context);

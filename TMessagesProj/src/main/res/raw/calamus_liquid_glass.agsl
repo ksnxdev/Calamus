@@ -7,6 +7,7 @@ uniform float refract_index;
 uniform float refract_intensity;
 uniform float4 foreground_color_premultiplied;
 uniform float rainbow;
+uniform float magnification;
 
 float sdfRect(float2 p, float4 r) {
     r.xy = p.x > 0.0 ? r.xy : r.zw;
@@ -25,7 +26,9 @@ half4 main(float2 fragCoord) {
     float sd = sdfRect(p, radius);
     float bezel = max(0.5, min(thickness, min(size.x, size.y)));
     float d = max(-sd, 0.0);
-    float2 uv = fragCoord;
+    float radial = length(p / max(size, 0.5));
+    float lensScale = 1.0 + magnification * (1.0 - smoothstep(0.0, 1.0, radial));
+    float2 uv = center + p / max(1.0, lensScale);
     float2 inward = float2(0.0);
     float separation = 0.0;
     if (d < bezel) {
@@ -38,7 +41,8 @@ half4 main(float2 fragCoord) {
         float2 gradient = float2(sdfRect(p + float2(0.5, 0.0), radius) - sdfRect(p - float2(0.5, 0.0), radius),
                                  sdfRect(p + float2(0.0, 0.5), radius) - sdfRect(p - float2(0.0, 0.5), radius));
         inward = -gradient / max(length(gradient), 0.0001);
-        uv += inward * min(bend * refract_intensity, bezel * 2.0);
+        float maxBend = bezel * (magnification > 0.0 ? 0.65 : 2.0);
+        uv += inward * min(bend * refract_intensity, maxBend);
         separation = rainbow * (1.0 - smoothstep(0.0, bezel, d)) * clamp(refract_intensity, 0.0, 1.0);
     }
     float2 lo = center - size + 0.5;

@@ -6,7 +6,10 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.RenderEffect;
+import android.graphics.RenderNode;
 import android.graphics.RuntimeShader;
 import android.graphics.Shader;
 import android.os.Build;
@@ -17,6 +20,8 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.R;
+
+import java.util.function.Consumer;
 
 public final class CalamusGlass {
     private CalamusGlass() {}
@@ -105,6 +110,82 @@ public final class CalamusGlass {
         }
     }
 
+    public static final class NavigationLens {
+        private Object renderer;
+        private boolean unavailable;
+
+        public boolean draw(Canvas canvas, int width, int height, RectF shape, float lift, int tint,
+                            Consumer<Canvas> backdrop, Consumer<Canvas> children) {
+            if (unavailable || !isRefractionAvailable() || !canvas.isHardwareAccelerated()
+                    || width <= 0 || height <= 0 || shape.isEmpty()) return false;
+            try {
+                if (renderer == null) renderer = new NavigationRenderer();
+                ((NavigationRenderer) renderer).draw(canvas, width, height, shape, lift, tint, backdrop, children);
+                return true;
+            } catch (RuntimeException error) {
+                unavailable = true;
+                renderer = null;
+                org.telegram.messenger.FileLog.e(error);
+                return false;
+            }
+        }
+    }
+
+    @RequiresApi(33)
+    private static final class NavigationRenderer {
+        private final RenderNode icons = new RenderNode("Calamus navigation icons");
+        private final RenderNode glass = new RenderNode("Calamus moving glass");
+        private final RuntimeShader shader = new RuntimeShader(AndroidUtilities.readRes(R.raw.calamus_liquid_glass));
+        private final Path clip = new Path();
+        private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        void draw(Canvas canvas, int width, int height, RectF shape, float lift, int tint,
+                  Consumer<Canvas> backdrop, Consumer<Canvas> children) {
+            icons.setPosition(0, 0, width, height);
+            Canvas iconCanvas = icons.beginRecording();
+            try {
+                children.accept(iconCanvas);
+            } finally {
+                icons.endRecording();
+            }
+            glass.setPosition(0, 0, width, height);
+            Canvas glassCanvas = glass.beginRecording();
+            try {
+                backdrop.accept(glassCanvas);
+                glassCanvas.drawRenderNode(icons);
+            } finally {
+                glass.endRecording();
+            }
+            float radius = Math.min(shape.width(), shape.height()) / 2f;
+            shader.setFloatUniform("center", shape.centerX(), shape.centerY());
+            shader.setFloatUniform("size", shape.width() / 2f, shape.height() / 2f);
+            shader.setFloatUniform("radius", radius, radius, radius, radius);
+            shader.setFloatUniform("thickness", Math.min(radius * 0.50f, AndroidUtilities.dpf2(11f + 3f * lift)));
+            shader.setFloatUniform("refract_index", 1.5f);
+            shader.setFloatUniform("refract_intensity", 0.85f + 0.35f * lift);
+            shader.setFloatUniform("rainbow", AndroidUtilities.dpf2(0.55f * lift));
+            shader.setFloatUniform("magnification", 0.20f * lift);
+            float alpha = Color.alpha(tint) / 255f;
+            shader.setFloatUniform("foreground_color_premultiplied", Color.red(tint) / 255f * alpha,
+                    Color.green(tint) / 255f * alpha, Color.blue(tint) / 255f * alpha, alpha);
+            glass.setRenderEffect(RenderEffect.createRuntimeShaderEffect(shader, "img"));
+            canvas.drawRenderNode(icons);
+            clip.rewind();
+            clip.addRoundRect(shape, radius, radius, Path.Direction.CW);
+            int saved = canvas.save();
+            canvas.clipPath(clip);
+            canvas.drawRenderNode(glass);
+            canvas.restoreToCount(saved);
+            rim.setStyle(Paint.Style.STROKE);
+            rim.setStrokeWidth(AndroidUtilities.dpf2(1.2f));
+            rim.setShader(new android.graphics.LinearGradient(shape.left, shape.top, shape.right, shape.bottom,
+                    new int[]{0xdbffffff, 0x55ffffff, 0x99000000, 0x99ffffff},
+                    new float[]{0f, .32f, .76f, 1f}, Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(shape, radius, radius, rim);
+            rim.setShader(null);
+        }
+    }
+
     @RequiresApi(33)
     private static final class Api33 {
         static RuntimeShader create() {
@@ -127,6 +208,7 @@ public final class CalamusGlass {
             shader.setFloatUniform("refract_index", 1.5f);
             shader.setFloatUniform("refract_intensity", intensity);
             shader.setFloatUniform("rainbow", rainbow);
+            shader.setFloatUniform("magnification", 0f);
             float alpha = Color.alpha(tint) / 255f;
             shader.setFloatUniform("foreground_color_premultiplied", Color.red(tint) / 255f * alpha,
                     Color.green(tint) / 255f * alpha, Color.blue(tint) / 255f * alpha, alpha);

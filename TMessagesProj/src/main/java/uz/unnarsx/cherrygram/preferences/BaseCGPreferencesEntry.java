@@ -82,7 +82,16 @@ public class BaseCGPreferencesEntry extends UniversalFragment {
         if (uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getMaterial3()) {
             listView.setSections(dp(16), dp(16), false);
         } else {
-            listView.setSections(0, 0, false);
+            listView.setSections(view -> {
+                if (view.getParent() != listView) return false;
+                int position = listView.getChildAdapterPosition(view);
+                UItem item = listView.adapter.getItem(position);
+                return item != null && !item.transparent && !UniversalAdapter.isShadow(item.viewType)
+                        && item.viewType != UniversalAdapter.VIEW_TYPE_HEADER
+                        && item.viewType != UniversalAdapter.VIEW_TYPE_BLACK_HEADER
+                        && item.viewType != UniversalAdapter.VIEW_TYPE_LARGE_HEADER
+                        && item.viewType != UniversalAdapter.VIEW_TYPE_ANIMATED_HEADER;
+            }, dp(16), dp(24), false);
         }
         listView.setClipToPadding(false);
         listView.addOnScrollListener(new RecyclerView.OnScrollListener() {
