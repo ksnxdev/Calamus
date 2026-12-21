@@ -9,19 +9,29 @@
 
 package uz.unnarsx.cherrygram.preferences;
 
+import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
+import android.content.Context;
+import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.ColorPicker;
 import uz.ksnxdev.calamus.CalamusConfig;
 import org.telegram.ui.Components.IconBackgroundColors;
+import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.SeekBarView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.LaunchActivity;
@@ -54,13 +64,15 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
     private final int systemColorRow = 11;
     private final int appColorRow = 12;
     private final int navigationLabelsRow = 13;
-    private final int navigationSizeRow = 14;
-    private final int glassBubbleSizeRow = 15;
+    private NavigationSizeSlider navigationSizeSlider;
+    private NavigationSizeSlider glassBubbleSizeSlider;
     private uz.ksnxdev.calamus.CalamusStyleChooser styleChooser;
 
     @Override
     public void clearViews() {
         styleChooser = null;
+        navigationSizeSlider = null;
+        glassBubbleSizeSlider = null;
         super.clearViews();
     }
 
@@ -119,11 +131,19 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
         items.add(UItem.asHeader(getString(R.string.AP_Header_Appearance)));
         items.add(SettingsHelper.asSwitchCG(navigationLabelsRow, getString(R.string.CalamusNavigationLabels))
                 .setChecked(CherrygramAppearanceConfig.INSTANCE.getShowMainTabsTitle()).slug("navigationLabels"));
-        items.add(UItem.asButton(navigationSizeRow, getString(R.string.CalamusNavigationSize),
-                CalamusConfig.INSTANCE.getNavigationScale() + "%").slug("navigationSize"));
-        if (CalamusConfig.INSTANCE.getLiquidGlass()) {
-            items.add(UItem.asButton(glassBubbleSizeRow, getString(R.string.CalamusGlassBubbleSize),
-                    CalamusConfig.INSTANCE.getGlassBubbleScale() + "%").slug("glassBubbleSize"));
+        if (getContext() != null) {
+            if (navigationSizeSlider == null) {
+                navigationSizeSlider = new NavigationSizeSlider(getContext(), false);
+            }
+            navigationSizeSlider.refreshValue();
+            items.add(UItem.asCustom(navigationSizeSlider, LayoutHelper.WRAP_CONTENT).slug("navigationSize"));
+            if (CalamusConfig.INSTANCE.getLiquidGlass()) {
+                if (glassBubbleSizeSlider == null) {
+                    glassBubbleSizeSlider = new NavigationSizeSlider(getContext(), true);
+                }
+                glassBubbleSizeSlider.refreshValue();
+                items.add(UItem.asCustom(glassBubbleSizeSlider, LayoutHelper.WRAP_CONTENT).slug("glassBubbleSize"));
+            }
         }
         if (CalamusConfig.INSTANCE.getMaterial3()) items.add(SettingsHelper.asSwitchCG(translucentElementsRow,
                 getString(R.string.CG_TranslucentElements), getString(R.string.CG_TranslucentElementsDesc))
@@ -181,22 +201,7 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
-        if (item.id == navigationSizeRow || item.id == glassBubbleSizeRow) {
-            boolean bubble = item.id == glassBubbleSizeRow;
-            int minimum = bubble ? 100 : 85;
-            int maximum = bubble ? 140 : 125;
-            int value = bubble ? CalamusConfig.INSTANCE.getGlassBubbleScale() : CalamusConfig.INSTANCE.getNavigationScale();
-            ArrayList<String> sizes = new ArrayList<>();
-            for (int size = minimum; size <= maximum; size += 5) sizes.add(size + "%");
-            PopupHelper.show(sizes, getString(bubble ? R.string.CalamusGlassBubbleSize : R.string.CalamusNavigationSize),
-                    (value - minimum) / 5, getContext(), index -> {
-                        int size = minimum + index * 5;
-                        if (bubble) CalamusConfig.INSTANCE.setGlassBubbleScale(size);
-                        else CalamusConfig.INSTANCE.setNavigationScale(size);
-                        if (getParentLayout() != null) getParentLayout().rebuildAllFragmentViews(true, true);
-                        updateRows(false);
-                    }, getResourceProvider());
-        } else if (item.id == navigationLabelsRow) {
+        if (item.id == navigationLabelsRow) {
             CherrygramAppearanceConfig.INSTANCE.setShowMainTabsTitle(!CherrygramAppearanceConfig.INSTANCE.getShowMainTabsTitle());
             SettingsHelper.updateCheckState(view, CherrygramAppearanceConfig.INSTANCE.getShowMainTabsTitle());
             getParentLayout().rebuildAllFragmentViews(true, true);
@@ -299,6 +304,116 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
         });
         builder.setNegativeButton(getString(R.string.Cancel), null);
         showDialog(builder.create());
+    }
+
+    private final class NavigationSizeSlider extends LinearLayout {
+        private final boolean bubble;
+        private final int minimum;
+        private final int maximum;
+        private final String title;
+        private final TextView valueText;
+        private final SeekBarView slider;
+        private int displayedValue = -1;
+
+        NavigationSizeSlider(Context context, boolean bubble) {
+            super(context);
+            this.bubble = bubble;
+            minimum = bubble ? 100 : 85;
+            maximum = bubble ? 140 : 125;
+            title = getString(bubble ? R.string.CalamusGlassBubbleSize : R.string.CalamusNavigationSize);
+            setOrientation(VERTICAL);
+            setPadding(dp(20), dp(12), dp(20), dp(4));
+
+            LinearLayout labelRow = new LinearLayout(context);
+            labelRow.setGravity(Gravity.CENTER_VERTICAL);
+            TextView titleView = new TextView(context);
+            titleView.setText(title);
+            titleView.setTextSize(16);
+            ThemeBind.textColor(titleView, Theme.key_windowBackgroundWhiteBlackText, getResourceProvider());
+            labelRow.addView(titleView, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+
+            valueText = new TextView(context);
+            valueText.setTextSize(15);
+            valueText.setGravity(Gravity.END);
+            ThemeBind.textColor(valueText, Theme.key_windowBackgroundWhiteValueText, getResourceProvider());
+            valueText.setPadding(dp(12), 0, 0, 0);
+            labelRow.addView(valueText, new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
+            addView(labelRow, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+            slider = new SeekBarView(context, true, getResourceProvider()) {
+                private float downX;
+                private float downY;
+
+                @Override
+                public boolean dispatchTouchEvent(MotionEvent event) {
+                    int action = event.getActionMasked();
+                    if (action == MotionEvent.ACTION_DOWN) {
+                        downX = event.getX();
+                        downY = event.getY();
+                        getParent().requestDisallowInterceptTouchEvent(true);
+                    } else if (action == MotionEvent.ACTION_MOVE && !isDragging()) {
+                        float dx = Math.abs(event.getX() - downX);
+                        float dy = Math.abs(event.getY() - downY);
+                        if (dy > dx && dy > ViewConfiguration.get(getContext()).getScaledTouchSlop()) {
+                            getParent().requestDisallowInterceptTouchEvent(false);
+                        }
+                    }
+                    boolean handled = super.dispatchTouchEvent(event);
+                    if ((action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) && getParent() != null) {
+                        getParent().requestDisallowInterceptTouchEvent(false);
+                    }
+                    return handled;
+                }
+            };
+            slider.setLineWidth(4);
+            slider.setReportChanges(true);
+            slider.setDelegate(new SeekBarView.SeekBarViewDelegate() {
+                @Override
+                public void onSeekBarDrag(boolean stop, float progress) {
+                    int value = Math.max(minimum, Math.min(maximum, Math.round(minimum + progress * (maximum - minimum))));
+                    showValue(value);
+                    if (stop && value != savedValue()) {
+                        if (bubble) CalamusConfig.INSTANCE.setGlassBubbleScale(value);
+                        else CalamusConfig.INSTANCE.setNavigationScale(value);
+                        if (getParentLayout() != null) getParentLayout().rebuildAllFragmentViews(false, false);
+                    }
+                }
+
+                @Override
+                public void onSeekBarPressed(boolean pressed) {
+                    if (!pressed) refreshValue();
+                }
+
+                @Override
+                public CharSequence getContentDescription() {
+                    return title + ", " + displayedValue + "%";
+                }
+
+                @Override
+                public int getStepsCount() {
+                    return maximum - minimum;
+                }
+            });
+            addView(slider, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 44));
+            refreshValue();
+        }
+
+        private int savedValue() {
+            return bubble ? CalamusConfig.INSTANCE.getGlassBubbleScale() : CalamusConfig.INSTANCE.getNavigationScale();
+        }
+
+        private void showValue(int value) {
+            if (displayedValue != value) {
+                displayedValue = value;
+                valueText.setText(value + "%");
+            }
+        }
+
+        private void refreshValue() {
+            int value = savedValue();
+            showValue(value);
+            slider.setProgress((value - minimum) / (float) (maximum - minimum));
+        }
     }
 
     private String getIconPackValueText()  {
