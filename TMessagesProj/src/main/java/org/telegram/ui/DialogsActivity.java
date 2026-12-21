@@ -316,8 +316,19 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     public static final int SEARCH_TABS_HEIGHT = 36 + 7 + 7;
     public static final int SEARCH_FIELD_HEIGHT = 48;
 
+    public static int getMainTabsHeight() {
+        return Math.round(MAIN_TABS_HEIGHT * uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getNavigationScale() / 100f);
+    }
+
     public static int getMainTabsHeightWithMargins() {
-        return uz.ksnxdev.calamus.CalamusMaterial.isEnabled() ? MAIN_TABS_HEIGHT : MAIN_TABS_HEIGHT_WITH_MARGINS;
+        return getMainTabsHeight() + (uz.ksnxdev.calamus.CalamusMaterial.isEnabled() ? 0 : MAIN_TABS_MARGIN * 2);
+    }
+
+    public static int getMainTabsGlassHeight() {
+        int height = getMainTabsHeight();
+        return uz.ksnxdev.calamus.CalamusGlass.isSelected()
+                ? (int) Math.ceil(height * uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getGlassBubbleScale() / 100f)
+                : height;
     }
 
     private static final int ANIMATOR_ID_SEARCH_VISIBLE = 1;
@@ -2987,12 +2998,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
         BirthdayController.getInstance(currentAccount).check();
-        additionNavigationBarHeight = hasMainTabs ? dp(getMainTabsHeightWithMargins()) : 0;
-        additionFloatingButtonOffset = hasMainTabs ? dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN) : 0;
-        if (hasMainTabs && uz.ksnxdev.calamus.CalamusMaterial.isEnabled()) {
-            additionNavigationBarHeight += dp(8);
-            additionFloatingButtonOffset = dp(getMainTabsHeightWithMargins() + 10);
-        }
 
         return true;
     }
@@ -3222,6 +3227,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public View createView(final Context context) {
+        additionNavigationBarHeight = hasMainTabs ? dp(getMainTabsHeightWithMargins()) : 0;
+        additionFloatingButtonOffset = hasMainTabs ? dp(DialogsActivity.getMainTabsHeight() + DialogsActivity.MAIN_TABS_MARGIN) : 0;
+        if (hasMainTabs && uz.ksnxdev.calamus.CalamusMaterial.isEnabled()) {
+            additionNavigationBarHeight += dp(8);
+            additionFloatingButtonOffset = dp(getMainTabsHeightWithMargins() + 10);
+        }
+
         searching = false;
         searchWas = false;
         wasDrawn = false;
@@ -14233,7 +14245,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (BitwiseUtils.hasFlag(flags, GlassEngine.FLAG_INVALIDATED_POSITIONS)) {
             final int additionalList = dp(48);
             final int mainTabBottom = fragmentView.getMeasuredHeight() - navigationBarHeight - dp(DialogsActivity.MAIN_TABS_MARGIN);
-            final int mainTabTop = mainTabBottom - dp(DialogsActivity.MAIN_TABS_HEIGHT);
+            final int mainTabTop = mainTabBottom - dp(DialogsActivity.getMainTabsGlassHeight());
 
             final int actionBarHeight = actionBar.getMeasuredHeight()
                 + getSearchFieldReservedHeight()

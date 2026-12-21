@@ -670,6 +670,8 @@
     <string name="CalamusUseSystemColor">Use system color</string>
     <string name="CalamusChannel">Calamus channel</string>
     <string name="CalamusNavigationLabels">Navigation labels</string>
+    <string name="CalamusNavigationSize">Bottom navigation size</string>
+    <string name="CalamusGlassBubbleSize">Held glass indicator size</string>
     <string name="CalamusPermissionArchive">Archive received messages and edits locally</string>
     <string name="CalamusPermissionMessageMenu">Add message menu actions</string>
     <string name="CalamusPermissionPresenceControl">Control online status of selected accounts</string>

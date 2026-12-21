@@ -158,7 +158,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         Bulletin.Delegate delegate = new Bulletin.Delegate() {
             @Override
             public int getBottomOffset(int tag) {
-                return navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN);
+                return navigationBarHeight + dp(DialogsActivity.getMainTabsHeight() + DialogsActivity.MAIN_TABS_MARGIN);
             }
         };
 
@@ -315,7 +315,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         Bulletin.Delegate delegate = new Bulletin.Delegate() {
             @Override
             public int getBottomOffset(int tag) {
-                int offset = navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN);
+                int offset = navigationBarHeight + dp(DialogsActivity.getMainTabsHeight() + DialogsActivity.MAIN_TABS_MARGIN);
 
                 if (CherrygramAppearanceConfig.INSTANCE.getFoldersAtBottom()) {
                     offset += dp(DialogsActivity.SEARCH_FIELD_HEIGHT);
@@ -402,7 +402,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView = new MainTabsLayout(context, resourceProvider);
         tabsView.setForMainTabsCG(true);
         tabsView.setClipChildren(false);
-        int verticalTabPadding = uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getMaterial3() ? 10 : DialogsActivity.MAIN_TABS_MARGIN + 4;
+        if (uz.ksnxdev.calamus.CalamusGlass.isSelected()) contentView.setClipChildren(false);
+        int verticalTabPadding = Math.max(4, 10 + (DialogsActivity.getMainTabsHeight() - DialogsActivity.MAIN_TABS_HEIGHT) / 2);
         tabsView.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(verticalTabPadding), dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(verticalTabPadding));
         tabsView.setMaxWidth(uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getMaterial3() ? 0 : dp(328 + DialogsActivity.MAIN_TABS_MARGIN * 2));
 
@@ -482,7 +483,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
         tabsViewBackground.setTranslucentPanel(true);
-        tabsViewBackground.setRadius(dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f));
+        tabsViewBackground.setRadius(dp(DialogsActivity.getMainTabsHeight() / 2f));
         tabsViewBackground.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
         if (uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getMaterial3()) {
             tabsView.setBackground(uz.ksnxdev.calamus.CalamusMaterial.createNavigationBackground(getResourceProvider(), tabsViewBackground));
@@ -503,12 +504,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         if (CherrygramAppearanceConfig.INSTANCE.getShowSearchInTabs()) {
             tabsContainer = new LinearLayout(context);
             tabsContainer.setOrientation(LinearLayout.HORIZONTAL);
+            if (uz.ksnxdev.calamus.CalamusGlass.isSelected()) {
+                tabsContainer.setClipChildren(false);
+                tabsContainer.setClipToPadding(false);
+            }
             tabsContainer.setGravity(Gravity.CENTER_VERTICAL | Gravity.CENTER_HORIZONTAL);
 
             LinearLayout.LayoutParams tabsParams = LayoutHelper.createLinear(0, DialogsActivity.getMainTabsHeightWithMargins(), 1.0f);
             if (uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getMaterial3()) {
                 tabsParams.weight = MainTabsManager.INSTANCE.getEnabledTabs().size();
-                tabsView.setPadding(0, dp(10), 0, dp(10));
+                tabsView.setPadding(0, dp(verticalTabPadding), 0, dp(verticalTabPadding));
             }
             tabsContainer.addView(tabsView, tabsParams);
 
@@ -526,7 +531,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             });
             searchButtonBackground = iBlur3FactoryGlass.create(searchButton, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
             searchButtonBackground.setTranslucentPanel(true);
-            searchButtonBackground.setRadius(dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f));
+            searchButtonBackground.setRadius(dp(DialogsActivity.getMainTabsHeight() / 2f));
             searchButtonBackground.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
             if (uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getMaterial3()) {
                 searchButton.setBackground(Theme.createRadSelectorDrawable(getThemedColor(Theme.key_listSelector), 24, 24));
@@ -540,7 +545,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
             if (uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getMaterial3()) {
                 tabsView.setBackgroundColor(Color.TRANSPARENT);
-                searchButton.setPadding(0, dp(10), 0, dp(10));
+                searchButton.setPadding(0, dp(verticalTabPadding), 0, dp(verticalTabPadding));
                 tabsContainer.addView(searchButton, LayoutHelper.createLinear(0, DialogsActivity.getMainTabsHeightWithMargins(), 1.0f));
             } else {
                 int searchSize = DialogsActivity.getMainTabsHeightWithMargins();
@@ -1479,7 +1484,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         final int updateLayoutHeight = updateLayoutWrapper != null && updateLayoutWrapper.isUpdateLayoutVisible() ? dp(UpdateLayoutWrapper.HEIGHT) : 0;
         final int bottom = contentView.getHeight() - navigationBarHeight - updateLayoutHeight - dp(DialogsActivity.MAIN_TABS_MARGIN);
-        final int top = bottom - dp(DialogsActivity.MAIN_TABS_HEIGHT);
+        final int top = bottom - dp(DialogsActivity.getMainTabsGlassHeight());
 
         for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
             final BaseFragment fragment = fragmentsArr.valueAt(a).fragment;

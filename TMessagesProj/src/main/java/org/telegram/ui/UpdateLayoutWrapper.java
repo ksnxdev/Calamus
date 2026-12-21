@@ -78,7 +78,10 @@ public class UpdateLayoutWrapper extends ViewGroup {
 
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
-        final int navigationHeight = getPaddingBottom();
+        if (!isUpdateLayoutVisible() || getMeasuredHeight() <= 0) {
+            return;
+        }
+        final int navigationHeight = Math.min(getPaddingBottom(), getMeasuredHeight());
         final float alpha = AndroidUtilities.getNavigationBarThirdButtonsFactor(0.1f, 0.75f, navigationHeight);
 
         final int backgroundColor = Theme.getColor(Theme.key_featuredStickers_addButton);

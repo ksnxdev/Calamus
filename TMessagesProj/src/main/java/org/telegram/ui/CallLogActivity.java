@@ -705,8 +705,6 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 			hasMainTabs = arguments.getBoolean("hasMainTabs", false);
 		}
 
-		additionNavigationBarHeight = hasMainTabs ? dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
-		additionFloatingButtonOffset = hasMainTabs ? dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN) : 0;
 
 		return true;
 	}
@@ -727,6 +725,9 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 
 	@Override
 	public View createView(Context context) {
+		additionNavigationBarHeight = hasMainTabs ? dp(DialogsActivity.getMainTabsHeight() + DialogsActivity.MAIN_TABS_MARGIN * 2) : 0;
+		additionFloatingButtonOffset = hasMainTabs ? dp(DialogsActivity.getMainTabsHeight() + DialogsActivity.MAIN_TABS_MARGIN) : 0;
+
 		setHasOwnBackground(true);
 		if (!hasMainTabs) {
 			BackDrawable backDrawable = new BackDrawable(false);

@@ -17,4 +17,19 @@ object CalamusConfig {
     val liquidGlass: Boolean
         get() = !material3
     var translucentElements by prefs.boolean("translucent_elements", true)
+
+    private var materialNavigationScale by prefs.int("material_navigation_scale", 100)
+    private var glassNavigationScale by prefs.int("glass_navigation_scale", 100)
+    private var storedGlassBubbleScale by prefs.int("glass_bubble_scale", 110)
+
+    var navigationScale: Int
+        get() = (if (material3) materialNavigationScale else glassNavigationScale).coerceIn(85, 125)
+        set(value) {
+            if (material3) materialNavigationScale = value.coerceIn(85, 125)
+            else glassNavigationScale = value.coerceIn(85, 125)
+        }
+
+    var glassBubbleScale: Int
+        get() = storedGlassBubbleScale.coerceIn(100, 140)
+        set(value) { storedGlassBubbleScale = value.coerceIn(100, 140) }
 }

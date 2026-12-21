@@ -659,6 +659,8 @@
     <string name="CalamusUseSystemColor">Использовать цвет системы</string>
     <string name="CalamusChannel">Канал Calamus</string>
     <string name="CalamusNavigationLabels">Подписи под значками</string>
+    <string name="CalamusNavigationSize">Размер нижней панели</string>
+    <string name="CalamusGlassBubbleSize">Размер пузыря при удержании</string>
     <string name="CalamusPermissionArchive">Локально сохранять полученные сообщения и правки</string>
     <string name="CalamusPermissionMessageMenu">Добавлять действия в меню сообщения</string>
     <string name="CalamusPermissionPresenceControl">Управлять онлайн-статусом выбранных аккаунтов</string>

@@ -435,7 +435,7 @@ public class MainTabsLayout extends AnimatedLinearLayout {
             float x = liquidSelector.getSourceOffsetX(), y = liquidSelector.getSourceOffsetY();
             int saved = canvas.save();
             canvas.translate(-x, -y);
-            liquidBackdropSource.draw(canvas, x, y, x + getWidth(), y + getHeight());
+            liquidBackdropSource.draw(canvas, x, y + Math.min(0f, liquidBounds.top), x + getWidth(), y + getHeight());
             canvas.restoreToCount(saved);
         }
         if (getBackground() != null) getBackground().draw(canvas);
@@ -464,12 +464,16 @@ public class MainTabsLayout extends AnimatedLinearLayout {
             liquidTarget = x;
         }
         float lift = Math.max(0f, Math.min(1.08f, liquidLift));
-        float height = getHeight() - getPaddingTop() - getPaddingBottom();
-        height = Math.min(getHeight() - dp(2), height * (1f + 0.24f * lift));
+        float bubbleScale = uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getGlassBubbleScale() / 100f;
+        float idleHeight = Math.max(dp(1), getHeight() - getPaddingTop() - getPaddingBottom());
+        float panelHeight = Math.max(idleHeight, getHeight() - 2 * dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
+        float heldHeight = panelHeight * bubbleScale;
+        float height = idleHeight + (heldHeight - idleHeight) * Math.min(1f, lift);
         float width = Math.max(dp(20), getInterpolatedWidthByX(x, this) - dp(4));
         float lag = liquidTarget - x;
         float stretch = Math.min(dp(22), Math.abs(lag) * 0.28f) * lift;
-        float halfWidth = width * (0.5f + 0.075f * lift);
+        float widthScale = 1f + (bubbleScale - 0.95f) * lift;
+        float halfWidth = Math.max(width * widthScale, height) / 2f;
         float leftWidth = halfWidth + stretch * (lag > 0 ? 1f : .2f);
         float rightWidth = halfWidth + stretch * (lag < 0 ? 1f : .2f);
         float available = Math.max(1f, getWidth() - dp(4));
@@ -477,7 +481,7 @@ public class MainTabsLayout extends AnimatedLinearLayout {
         leftWidth *= scale;
         rightWidth *= scale;
         x = Math.max(dp(2) + leftWidth, Math.min(getWidth() - dp(2) - rightWidth, x));
-        float y = getHeight() / 2f;
+        float y = Math.min(getHeight() / 2f, getHeight() - dp(2) - height / 2f);
         liquidBounds.set(x - leftWidth, y - height / 2f, x + rightWidth, y + height / 2f);
         return true;
     }
@@ -1001,11 +1005,8 @@ public class MainTabsLayout extends AnimatedLinearLayout {
             width = maxWidthPx;
         }
 
-        int screenWidth = getResources().getDisplayMetrics().widthPixels;
-        int searchOffset = dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS);
-        int absoluteMaxLimit = screenWidth - searchOffset - dp(DialogsActivity.MAIN_TABS_MARGIN * 2);
         final boolean liquid = uz.ksnxdev.calamus.CalamusGlass.isSelected();
-        final int maxTotalWidthForTabs = Math.max(0, (liquid ? width : Math.max(width, absoluteMaxLimit)) - getPaddingLeft() - getPaddingRight());
+        final int maxTotalWidthForTabs = Math.max(0, width - getPaddingLeft() - getPaddingRight());
         final int minTotalWidthForTabs = liquid ? maxTotalWidthForTabs : Math.min(dp(320) / 2, maxTotalWidthForTabs);
 
         int chosenPass = PASS_TEXT_SIZES_DP.length - 1;
@@ -1097,7 +1098,7 @@ public class MainTabsLayout extends AnimatedLinearLayout {
                 continue;
             }
 
-            tabsWidth[a] = liquid ? Math.min(Math.round(tabsTextWidthWithMargin[a]), Math.max(0, maxTotalWidthForTabs - l)) : Math.round(tabsTextWidthWithMargin[a]);
+            tabsWidth[a] = Math.min(Math.round(tabsTextWidthWithMargin[a]), Math.max(0, maxTotalWidthForTabs - l));
             tabsLeftPos[a] = l;
             l += tabsWidth[a];
         }

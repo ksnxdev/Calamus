@@ -54,6 +54,8 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
     private final int systemColorRow = 11;
     private final int appColorRow = 12;
     private final int navigationLabelsRow = 13;
+    private final int navigationSizeRow = 14;
+    private final int glassBubbleSizeRow = 15;
     private uz.ksnxdev.calamus.CalamusStyleChooser styleChooser;
 
     @Override
@@ -117,6 +119,12 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
         items.add(UItem.asHeader(getString(R.string.AP_Header_Appearance)));
         items.add(SettingsHelper.asSwitchCG(navigationLabelsRow, getString(R.string.CalamusNavigationLabels))
                 .setChecked(CherrygramAppearanceConfig.INSTANCE.getShowMainTabsTitle()).slug("navigationLabels"));
+        items.add(UItem.asButton(navigationSizeRow, getString(R.string.CalamusNavigationSize),
+                CalamusConfig.INSTANCE.getNavigationScale() + "%").slug("navigationSize"));
+        if (CalamusConfig.INSTANCE.getLiquidGlass()) {
+            items.add(UItem.asButton(glassBubbleSizeRow, getString(R.string.CalamusGlassBubbleSize),
+                    CalamusConfig.INSTANCE.getGlassBubbleScale() + "%").slug("glassBubbleSize"));
+        }
         if (CalamusConfig.INSTANCE.getMaterial3()) items.add(SettingsHelper.asSwitchCG(translucentElementsRow,
                 getString(R.string.CG_TranslucentElements), getString(R.string.CG_TranslucentElementsDesc))
                 .setChecked(uz.ksnxdev.calamus.CalamusConfig.INSTANCE.getTranslucentElements())
@@ -173,7 +181,22 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
-        if (item.id == navigationLabelsRow) {
+        if (item.id == navigationSizeRow || item.id == glassBubbleSizeRow) {
+            boolean bubble = item.id == glassBubbleSizeRow;
+            int minimum = bubble ? 100 : 85;
+            int maximum = bubble ? 140 : 125;
+            int value = bubble ? CalamusConfig.INSTANCE.getGlassBubbleScale() : CalamusConfig.INSTANCE.getNavigationScale();
+            ArrayList<String> sizes = new ArrayList<>();
+            for (int size = minimum; size <= maximum; size += 5) sizes.add(size + "%");
+            PopupHelper.show(sizes, getString(bubble ? R.string.CalamusGlassBubbleSize : R.string.CalamusNavigationSize),
+                    (value - minimum) / 5, getContext(), index -> {
+                        int size = minimum + index * 5;
+                        if (bubble) CalamusConfig.INSTANCE.setGlassBubbleScale(size);
+                        else CalamusConfig.INSTANCE.setNavigationScale(size);
+                        if (getParentLayout() != null) getParentLayout().rebuildAllFragmentViews(true, true);
+                        updateRows(false);
+                    }, getResourceProvider());
+        } else if (item.id == navigationLabelsRow) {
             CherrygramAppearanceConfig.INSTANCE.setShowMainTabsTitle(!CherrygramAppearanceConfig.INSTANCE.getShowMainTabsTitle());
             SettingsHelper.updateCheckState(view, CherrygramAppearanceConfig.INSTANCE.getShowMainTabsTitle());
             getParentLayout().rebuildAllFragmentViews(true, true);

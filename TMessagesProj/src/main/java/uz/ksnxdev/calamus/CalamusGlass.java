@@ -148,16 +148,18 @@ public final class CalamusGlass {
             } finally {
                 icons.endRecording();
             }
-            glass.setPosition(0, 0, width, height);
+            int top = Math.min(0, (int) Math.floor(shape.top));
+            glass.setPosition(0, top, width, height);
             Canvas glassCanvas = glass.beginRecording();
             try {
+                glassCanvas.translate(0, -top);
                 backdrop.accept(glassCanvas);
                 glassCanvas.drawRenderNode(icons);
             } finally {
                 glass.endRecording();
             }
             float radius = Math.min(shape.width(), shape.height()) / 2f;
-            shader.setFloatUniform("center", shape.centerX(), shape.centerY());
+            shader.setFloatUniform("center", shape.centerX(), shape.centerY() - top);
             shader.setFloatUniform("size", shape.width() / 2f, shape.height() / 2f);
             shader.setFloatUniform("radius", radius, radius, radius, radius);
             shader.setFloatUniform("thickness", Math.min(radius * 0.50f, AndroidUtilities.dpf2(11f + 3f * lift)));

@@ -236,8 +236,6 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         telegramSettingsHelper = new TelegramSettingsHelper(SettingsActivity.this);
         telegramSettingsHelper.checkChannelSubscription();
 
-        additionNavigationBarHeight = hasMainTabs ? dp(DialogsActivity.getMainTabsHeightWithMargins()) : 0;
-        if (hasMainTabs && uz.ksnxdev.calamus.CalamusMaterial.isEnabled()) additionNavigationBarHeight += dp(8);
         return super.onFragmentCreate();
     }
 
@@ -255,6 +253,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
     @Override
     public View createView(Context context) {
+        additionNavigationBarHeight = hasMainTabs ? dp(DialogsActivity.getMainTabsHeightWithMargins()) : 0;
+        if (hasMainTabs && uz.ksnxdev.calamus.CalamusMaterial.isEnabled()) additionNavigationBarHeight += dp(8);
+
         setHasOwnBackground(true);
         contentView = new SizeNotifierFrameLayout(context) {
             @Override
