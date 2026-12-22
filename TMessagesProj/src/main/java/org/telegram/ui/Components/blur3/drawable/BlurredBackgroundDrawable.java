@@ -44,6 +44,7 @@ import org.telegram.utils.glass.fade.GlassFadeBlurredDrawable;
 import org.telegram.utils.glass.source.GlassSource;
 import org.telegram.utils.glass.source.GlassSourceBitmap;
 import org.telegram.utils.glass.source.GlassSourceColor;
+import org.telegram.utils.glass.source.GlassSourceEmpty;
 import org.telegram.utils.glass.source.GlassSourceCrossfade;
 import org.telegram.utils.glass.source.GlassSourceRenderNode;
 import org.telegram.utils.glass.source.GlassSourceWrapped;
@@ -324,11 +325,6 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         }
 
         backgroundColor = colorProvider.getBackgroundColor();
-        if (uz.ksnxdev.calamus.CalamusGlass.isSelected() && isLiquidGlassEffectEnabled()
-                && !(unwrap(glassSource) instanceof GlassSourceColor)) {
-            backgroundColor = androidx.core.graphics.ColorUtils.setAlphaComponent(backgroundColor,
-                    Math.min(Color.alpha(backgroundColor), 145));
-        }
         shadowColor = colorProvider.getShadowColor();
         strokeColorTop = colorProvider.getStrokeColorTop();
         strokeColorBottom = colorProvider.getStrokeColorBottom();
@@ -735,6 +731,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     /* Liquid glass and the glass settings */
 
     private boolean liquidGlassEffectAllowed;
+    private boolean liquidGlassEffectDisabled;
     private int glassSettingsGeneration = GlassEngine.getGlassSettingsGenerationId();
 
     /** The screen wants the liquid glass here: it is drawn while the glass settings have it on (Android 13+). */
@@ -745,8 +742,31 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         }
     }
 
+    public void disableLiquidGlassEffect() {
+        liquidGlassEffectDisabled = true;
+        implInvalidated = true;
+        invalidateSelf();
+    }
+
     private boolean isLiquidGlassEffectEnabled() {
-        return liquidGlassEffectAllowed && getGlassSettings().isLiquidGlassEnabled && Build.VERSION.SDK_INT >= 33;
+        return !liquidGlassEffectDisabled && (liquidGlassEffectAllowed || uz.ksnxdev.calamus.CalamusGlass.isSelected())
+                && getGlassSettings().isLiquidGlassEnabled && uz.ksnxdev.calamus.CalamusGlass.isRefractionAvailable();
+    }
+
+    private boolean hasRefractionSource(GlassSource source) {
+        final GlassSource unwrapped = unwrap(source);
+        if (unwrapped == null || unwrapped instanceof GlassSourceColor || unwrapped instanceof GlassSourceEmpty) return false;
+        if (unwrapped instanceof GlassSourceBitmap) {
+            final Bitmap bitmap = ((GlassSourceBitmap) unwrapped).getBitmap();
+            return bitmap != null && !bitmap.isRecycled();
+        }
+        return true;
+    }
+
+    private int getLensTint() {
+        return uz.ksnxdev.calamus.CalamusGlass.isSelected()
+                ? ColorUtils.setAlphaComponent(backgroundColor, Math.min(Color.alpha(backgroundColor), 110))
+                : backgroundColor;
     }
 
     private GlassSource pickSource() {
@@ -772,10 +792,11 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
 
     /** Drawables drawn by hand are not reached by the engine: they see a change of the settings when drawn. */
     private void checkGlassSettings() {
+        final GlassSettings settings = GlassEngine.getCurrentGlassSettings();
         final int generation = GlassEngine.getGlassSettingsGenerationId();
         if (glassSettingsGeneration != generation) {
             glassSettingsGeneration = generation;
-            setGlassSettings(GlassEngine.getCurrentGlassSettings());
+            setGlassSettings(settings);
         }
     }
 
@@ -854,7 +875,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
 
     protected boolean drawMaterialSurface(Canvas canvas) {
         if (!uz.ksnxdev.calamus.CalamusMaterial.isEnabled() && !translucentPanel) return false;
-        if (uz.ksnxdev.calamus.CalamusGlass.isSelected() && isLiquidGlassEffectEnabled() && hasFrostedCapture()) return false;
+        if (uz.ksnxdev.calamus.CalamusGlass.isSelected() && isLiquidGlassEffectEnabled() && hasRefractionSource(pickSource())) return false;
         final Rect bounds = boundProps.boundsWithPadding;
         if (bounds.isEmpty() || getAlpha() == 0) return true;
         final int fill = translucentPanel ? uz.ksnxdev.calamus.CalamusMaterial.panelColor(backgroundColor) : backgroundColor;
@@ -912,6 +933,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     private boolean implInvalidated = true;
     private GlassSource resolvedFor;
     private boolean resolvedOpaque;
+    private boolean resolvedLiquid;
 
     private final ImplColor colorImpl = new ImplColor();
     private ImplBitmap bitmapImpl;
@@ -933,14 +955,16 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         }
         final GlassSource unwrapped = getUnwrappedSource();
         final boolean opaque = Color.alpha(backgroundColor) == 255;
-        if (impl == null || implInvalidated || resolvedFor != unwrapped || resolvedOpaque != opaque) {
+        final boolean liquid = isLiquidGlassEffectEnabled() && hasRefractionSource(source);
+        if (impl == null || implInvalidated || resolvedFor != unwrapped || resolvedOpaque != opaque || resolvedLiquid != liquid) {
             implInvalidated = false;
             resolvedFor = unwrapped;
             resolvedOpaque = opaque;
+            resolvedLiquid = liquid;
 
             final Impl newImpl;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && source instanceof BlurredBackgroundDrawableViewFactory.DrawableOwner
-                    && !(unwrapped instanceof GlassSourceColor) && !(unwrapped instanceof GlassSourceBitmap)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && (liquid || (source instanceof BlurredBackgroundDrawableViewFactory.DrawableOwner
+                    && !(unwrapped instanceof GlassSourceColor) && !(unwrapped instanceof GlassSourceBitmap)))) {
                 // the source records into its drawables and tells them when to record again
                 if (renderNodeImpl == null) {
                     renderNodeImpl = createRenderNodeImpl();
@@ -950,7 +974,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
                 newImpl = directImpl(unwrapped);
             }
             if (renderNodeImpl != null) {
-                renderNodeImpl.setLiquidGlassEnabled(newImpl == renderNodeImpl && isLiquidGlassEffectEnabled());
+                renderNodeImpl.setLiquidGlassEnabled(newImpl == renderNodeImpl && liquid);
             }
             if (impl != newImpl && impl != null) {
                 impl.discard();
@@ -1220,6 +1244,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         private final RenderNode renderNodeFill = new RenderNode("BlurredFill");
         private final Paint paintShadow = new Paint(Paint.ANTI_ALIAS_FLAG);
         private LiquidGlassEffect liquidGlassEffect;
+        private boolean lensUnavailable;
         private boolean invalidated = true;
         private boolean clipToOutline = true;
         private final RectF sourceBounds = new RectF();
@@ -1266,11 +1291,17 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
 
         @Override
         void setLiquidGlassEnabled(boolean enabled) {
-            if (enabled == (liquidGlassEffect != null) || Build.VERSION.SDK_INT < 33) {
+            if (enabled == (liquidGlassEffect != null) || Build.VERSION.SDK_INT < 33 || lensUnavailable) {
                 return;
             }
             if (enabled) {
-                liquidGlassEffect = new LiquidGlassEffect(renderNodeFill);
+                try {
+                    liquidGlassEffect = new LiquidGlassEffect(renderNodeFill);
+                } catch (RuntimeException error) {
+                    lensUnavailable = true;
+                    renderNodeFill.setRenderEffect(null);
+                    org.telegram.messenger.FileLog.e(error);
+                }
             } else {
                 liquidGlassEffect = null;
                 renderNodeFill.setRenderEffect(null);
@@ -1334,7 +1365,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
                 final RectF body = boundProps.body;
                 final int thickness = Math.max(Math.min(
                     boundProps.liquidThickness <= 0 ? dp(11) : boundProps.liquidThickness,
-                    (int) (Math.min(body.width(), body.height()) / 5)), 1);
+                    (int) (Math.min(body.width(), body.height()) / (uz.ksnxdev.calamus.CalamusGlass.isSelected() ? 3 : 5))), 1);
 
                 if (boundProps.hasArrow()) {
                     // the stripe the arrow changes, with the lens' band past its fillets, but clear of the corners
@@ -1353,9 +1384,9 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
                     body.left - b.left, body.top - b.top,
                     boundProps.shaderRadii[0], boundProps.shaderRadii[2], boundProps.shaderRadii[4], boundProps.shaderRadii[6],
                     thickness,
-                    boundProps.liquidIntensity,
+                    boundProps.liquidIntensity * (uz.ksnxdev.calamus.CalamusGlass.isSelected() ? 1.4f : 1f),
                     boundProps.liquidIndex,
-                    backgroundColor,
+                    getLensTint(),
                     originX - sL, originY - sT,
                     downsample
                 );
@@ -1374,7 +1405,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
             renderNodeFill.endRecording();
 
             c = renderNode.beginRecording();
-            if (Color.alpha(backgroundColor) == 255) {
+            if (liquidGlassEffect == null && Color.alpha(backgroundColor) == 255) {
                 // nothing shows through an opaque tint (the glass without blur)
                 c.drawColor(backgroundColor);
             } else {
@@ -1388,7 +1419,8 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
 
         @Override
         void draw(Canvas canvas, GlassSource source) {
-            if (!renderNode.hasDisplayList() || invalidated) {
+            if (!renderNode.hasDisplayList() || invalidated || (liquidGlassEffect != null
+                    && !(source instanceof BlurredBackgroundDrawableViewFactory.DrawableOwner))) {
                 record();
             }
 

@@ -148,6 +148,9 @@ public class GiftMessageBottomSheet extends BottomSheet {
                 }
 
                 final GlassSource source = wallpaperBitmapProvider.updateSourceFromBackgroundViewDrawable(drawable);
+                if (source instanceof GlassSourceBitmap && getMeasuredWidth() > 0 && getMeasuredHeight() > 0) {
+                    ((GlassSourceBitmap) source).setParentSize(getMeasuredWidth(), getMeasuredHeight(), 0);
+                }
                 navbarContentSourceWallpaper.setSource(source);
             }
         };

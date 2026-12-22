@@ -250,7 +250,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         glassFactory = factory;
         glassColorProvider = colorProvider;
 
-        glassDrawable = (opaqueTitleColorKey == 0
+        glassDrawable = (opaqueTitleColorKey == 0 || (uz.ksnxdev.calamus.CalamusGlass.isSelected() && uz.ksnxdev.calamus.CalamusGlass.isRefractionAvailable())
                 ? factory.create(this).setColorProvider(colorProvider)
                 : BlurredBackgroundDrawable.opaquePanel(resourcesProvider, opaqueTitleColorKey))
                 .setPadding(dp(6));

@@ -426,19 +426,21 @@ public class DownscaleScrollableNoiseSuppressor {
 
         private SourcePart() {
             if (isLiquidGlassEnabled) {
+                final boolean liquid = uz.ksnxdev.calamus.CalamusGlass.isSelected();
+                final RenderEffect saturation = liquid ? RenderNodeEffects.createSaturationXRenderEffect(1.15f) : RenderNodeEffects.getSaturationX3RenderEffect();
                 if (simpleMode) {
                     renderNodesForGlass = new DownscaledRenderNode("glass", 0, true);
                     renderNodesForGlass.setScale(4, 4);
-                    renderNodesForGlass.setPrimaryEffectBlur(dpf2(6f), RenderNodeEffects.getSaturationX3RenderEffect());
+                    renderNodesForGlass.setPrimaryEffectBlur(dpf2(liquid ? 3f : 6f), saturation);
                 } else {
                     renderNodesForGlass = new DownscaledRenderNode("glass", 1, true);
                     renderNodesForGlass.setScale(4, 4);
-                    renderNodesForGlass.setPrimaryEffectBlur(dpf2(6f));
-                    renderNodesForGlass.setSecondaryEffect(0, RenderNodeEffects.getSaturationX3RenderEffect());
+                    renderNodesForGlass.setPrimaryEffectBlur(dpf2(liquid ? 3f : 6f));
+                    renderNodesForGlass.setSecondaryEffect(0, saturation);
                 }
                 renderNodesForBlur = new DownscaledRenderNode("blur", 0);
-                renderNodesForBlur.setScale(8, 8);
-                renderNodesForBlur.setPrimaryEffectBlur(dpf2(40 - 1.66f));
+                renderNodesForBlur.setScale(liquid ? 4 : 8, liquid ? 4 : 8);
+                renderNodesForBlur.setPrimaryEffectBlur(dpf2(liquid ? 5f : 40 - 1.66f));
             } else if (simpleMode) {
                 renderNodesForBlur = new DownscaledRenderNode("blur", 0);
                 renderNodesForBlur.setScale(allowNoiseSuppress ? 16 : 8, allowNoiseSuppress ? 16 : 8);

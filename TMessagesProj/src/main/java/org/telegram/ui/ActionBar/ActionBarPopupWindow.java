@@ -133,7 +133,7 @@ public class ActionBarPopupWindow extends PopupWindow {
                 canvas.clipPath(moreMenuPath);
                 boolean captured = moreMenuBackdrop.draw(canvas, this, left, top, right, bottom, radius);
                 boolean glass = uz.ksnxdev.calamus.CalamusGlass.isSelected();
-                moreMenuPaint.setColor(glass ? androidx.core.graphics.ColorUtils.setAlphaComponent(color, captured ? 155 : 255) : color);
+                moreMenuPaint.setColor(glass ? androidx.core.graphics.ColorUtils.setAlphaComponent(color, captured ? (uz.ksnxdev.calamus.CalamusGlass.isRefractionAvailable() ? 110 : 155) : 255) : color);
                 canvas.drawRoundRect(left, top, right, bottom, radius, radius, moreMenuPaint);
                 if (glass) {
                     moreMenuPaint.setStyle(Paint.Style.STROKE);

@@ -3,6 +3,8 @@ package org.telegram.ui.Components.chat;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
@@ -44,7 +46,7 @@ public class WallpaperBitmapProvider {
         }
 
         if (drawable instanceof BitmapDrawable) {
-            final Bitmap bitmap = blurredFromBitmap.get(((BitmapDrawable) drawable).getBitmap());
+            final Bitmap bitmap = getWallpaperCapture(((BitmapDrawable) drawable).getBitmap());
             sourceBitmap.setBitmap(bitmap);
             return sourceBitmap;
         }
@@ -55,13 +57,16 @@ public class WallpaperBitmapProvider {
         }
 
         if (drawable != null) {
-            Canvas canvas = sourceBitmap.beginRecording(120, 160);
+            final boolean liquid = uz.ksnxdev.calamus.CalamusGlass.isSelected() && uz.ksnxdev.calamus.CalamusGlass.isRefractionAvailable();
+            final int width = liquid ? 480 : 120;
+            final int height = liquid ? 800 : 160;
+            Canvas canvas = sourceBitmap.beginRecording(width, height);
             tmpRect.set(drawable.getBounds());
-            drawable.setBounds(0, 0, 120, 160);
+            drawable.setBounds(0, 0, width, height);
             drawable.draw(canvas);
             drawable.setBounds(tmpRect);
             sourceBitmap.endRecording();
-            sourceBitmap.setBitmap(blurredFromBitmap.get(sourceBitmap.getBitmap()));
+            sourceBitmap.setBitmap(getWallpaperCapture(sourceBitmap.getBitmap()));
         }
 
         return sourceBitmap;
@@ -101,10 +106,28 @@ public class WallpaperBitmapProvider {
         return 0;
     }
 
+    private final BitmapMemoizedMetadata<Bitmap> detailedFromBitmap = new BitmapMemoizedMetadata<>(WallpaperBitmapProvider::captureBitmap);
     private final BitmapMemoizedMetadata<Bitmap> blurredFromBitmap = new BitmapMemoizedMetadata<>(WallpaperBitmapProvider::blurBitmap);
     private final BitmapMemoizedMetadata<Integer> navbarColorFromBitmap = new BitmapMemoizedMetadata<>(WallpaperBitmapProvider::averageBottomColor);
     private final BitmapMemoizedMetadata<Integer> statusBarColorFromBitmap = new BitmapMemoizedMetadata<>(WallpaperBitmapProvider::averageTopColor);
 
+
+    private Bitmap getWallpaperCapture(Bitmap bitmap) {
+        return uz.ksnxdev.calamus.CalamusGlass.isSelected() && uz.ksnxdev.calamus.CalamusGlass.isRefractionAvailable()
+                ? detailedFromBitmap.get(bitmap) : blurredFromBitmap.get(bitmap);
+    }
+
+    private static Bitmap captureBitmap(Bitmap bitmap) {
+        if (bitmap == null || bitmap.isRecycled()) return null;
+        final float scale = Math.max(1f, Math.max(bitmap.getWidth() / 720f, bitmap.getHeight() / 1280f));
+        final int width = Math.max(1, Math.round(bitmap.getWidth() / scale));
+        final int height = Math.max(1, Math.round(bitmap.getHeight() / scale));
+        final Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        new Canvas(result).drawBitmap(bitmap, null, new RectF(0, 0, width, height), new Paint(Paint.FILTER_BITMAP_FLAG));
+        Utilities.stackBlurBitmap(result, 1);
+        result.setHasAlpha(false);
+        return result;
+    }
 
     private static Bitmap blurBitmap(Bitmap bitmap) {
         if (bitmap == null || bitmap.isRecycled()) {

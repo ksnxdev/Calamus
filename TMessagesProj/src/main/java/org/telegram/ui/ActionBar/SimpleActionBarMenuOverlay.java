@@ -677,7 +677,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
                 canvas.clipPath(clipPath);
                 boolean captured = fallbackBackdrop.draw(canvas, this, bulgedRect.left, bulgedRect.top, bulgedRect.right, bulgedRect.bottom, radius);
                 if (uz.ksnxdev.calamus.CalamusGlass.isSelected()) {
-                    fallbackPaint.setAlpha(captured ? 155 : 255);
+                    fallbackPaint.setAlpha(captured ? (uz.ksnxdev.calamus.CalamusGlass.isRefractionAvailable() ? 110 : 155) : 255);
                 }
                 canvas.drawPath(clipPath, fallbackPaint);
                 canvas.restoreToCount(saved);

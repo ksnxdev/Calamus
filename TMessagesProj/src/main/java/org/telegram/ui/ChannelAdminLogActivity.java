@@ -1076,6 +1076,9 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                 }
 
                 final GlassSource source = wallpaperBitmapProvider.updateSourceFromBackgroundViewDrawable(drawable);
+                if (source instanceof GlassSourceBitmap && getMeasuredWidth() > 0 && getMeasuredHeight() > 0) {
+                    ((GlassSourceBitmap) source).setParentSize(getMeasuredWidth(), getMeasuredHeight(), 0);
+                }
                 final int navigationBarColor = wallpaperBitmapProvider.getNavigationBarColor(source);
                 final float brightness = AndroidUtilities.computePerceivedBrightness(navigationBarColor);
                 final boolean isDark = brightness <= 0.9f;

@@ -1758,7 +1758,8 @@ public class SharedConfig {
     }
 
     public static boolean chatBlurEnabled() {
-        return canBlurChat() && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR);
+        return (canBlurChat() || (uz.ksnxdev.calamus.CalamusGlass.isSelected()
+                && uz.ksnxdev.calamus.CalamusGlass.isRefractionAvailable())) && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR);
     }
 
     public static class BackgroundActivityPrefs {

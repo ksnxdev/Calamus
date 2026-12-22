@@ -42,7 +42,7 @@ public final class FrostedMenuBackdrop {
         }
         decor.getLocationOnScreen(location);
         area.set(location[0], location[1], location[0] + width, location[1] + height);
-        final boolean glass = CalamusGlass.isSelected();
+        final boolean glass = CalamusGlass.isSelected() && CalamusGlass.isRefractionAvailable();
         final int scale = glass ? Math.max(1, Math.max(width, height) / 900)
                 : Math.max(AndroidUtilities.dp(6), Math.max(width, height) / 320);
         final Bitmap capture = Bitmap.createBitmap(Math.max(1, width / scale), Math.max(1, height / scale), Bitmap.Config.ARGB_8888);
@@ -53,7 +53,7 @@ public final class FrostedMenuBackdrop {
                     return;
                 }
                 Utilities.themeQueue.postRunnable(() -> {
-                    Utilities.stackBlurBitmap(capture, Math.max(1, AndroidUtilities.dp(glass ? 8 : 18) / scale));
+                    Utilities.stackBlurBitmap(capture, Math.max(1, AndroidUtilities.dp(glass ? 3 : 18) / scale));
                     AndroidUtilities.runOnUIThread(() -> {
                         if (CalamusMaterial.panelBlurEnabled()) {
                             bitmap = capture;

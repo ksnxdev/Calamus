@@ -4925,16 +4925,20 @@ public class ChatActivity extends BaseFragment implements
         chatInputViewsContainer = new ChatInputViewsContainer(context);
         chatInputViewsContainer.setClipChildren(false);
         chatInputViewsContainer.setWindowInsetsProvider(windowInsetsStateHolder);
-        chatInputViewsContainer.setInputIslandBubbleDrawable(
-                BlurredBackgroundDrawable.opaquePanel(themeDelegate, Theme.key_chat_messagePanelBackground));
+        final boolean glassInput = uz.ksnxdev.calamus.CalamusGlass.isSelected() && glassBackgroundSourceRenderNode != null;
+        chatInputViewsContainer.setInputIslandBubbleDrawable(glassInput
+                ? glassBackgroundDrawableFactory.create(chatInputViewsContainer, blurredBackgroundColorProvider)
+                : BlurredBackgroundDrawable.opaquePanel(themeDelegate, Theme.key_chat_messagePanelBackground));
         chatInputViewsContainer.setUnderKeyboardBackgroundDrawable(
             glassBackgroundDrawableFactoryFrosted.create(chatInputViewsContainer, blurredBackgroundColorProvider));
 
         if (CherrygramChatsConfig.INSTANCE.getIOSMessageInputField()) {
-            chatInputViewsContainer.setLeftBubbleDrawable(
-                    BlurredBackgroundDrawable.opaquePanel(themeDelegate, Theme.key_chat_messagePanelBackground));
-            chatInputViewsContainer.setRightBubbleDrawable(
-                    BlurredBackgroundDrawable.opaquePanel(themeDelegate, Theme.key_chat_messagePanelBackground));
+            chatInputViewsContainer.setLeftBubbleDrawable(glassInput
+                    ? glassBackgroundDrawableFactory.create(chatInputViewsContainer, blurredBackgroundButtonsColorProvider)
+                    : BlurredBackgroundDrawable.opaquePanel(themeDelegate, Theme.key_chat_messagePanelBackground));
+            chatInputViewsContainer.setRightBubbleDrawable(glassInput
+                    ? glassBackgroundDrawableFactory.create(chatInputViewsContainer, blurredBackgroundButtonsColorProvider)
+                    : BlurredBackgroundDrawable.opaquePanel(themeDelegate, Theme.key_chat_messagePanelBackground));
         }
 
         chatInputBubbleContainer = chatInputViewsContainer.getInputIslandBubbleContainer();
@@ -18482,6 +18486,9 @@ public class ChatActivity extends BaseFragment implements
             }
 
             final GlassSource source = wallpaperBitmapProvider.updateSourceFromBackgroundViewDrawable(drawable);
+            if (source instanceof GlassSourceBitmap && getMeasuredWidth() > 0 && getMeasuredHeight() > 0) {
+                ((GlassSourceBitmap) source).setParentSize(getMeasuredWidth(), getMeasuredHeight(), 0);
+            }
             final int statusBarColor = wallpaperBitmapProvider.getStatusBarColor(source);
             final float statusBarBrightness = AndroidUtilities.computePerceivedBrightness(statusBarColor);
             final int navigationBarColor = wallpaperBitmapProvider.getNavigationBarColor(source);

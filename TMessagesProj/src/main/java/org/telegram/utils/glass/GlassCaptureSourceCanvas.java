@@ -103,14 +103,18 @@ public class GlassCaptureSourceCanvas {
     private int glassDownsample = 1;
     private int frostedGlassDownsample = 1;
     private int normalizationDownsample = 1;
+    private boolean liquidFrostedCapture;
 
     public void setAllowDownsample(boolean allowDownsample) {
-        if (this.allowDownsample == allowDownsample) {
+        final boolean liquid = uz.ksnxdev.calamus.CalamusGlass.isSelected() && uz.ksnxdev.calamus.CalamusGlass.isRefractionAvailable();
+        final int nextFrostedDownsample = allowDownsample ? (liquid ? GLASS_DOWNSAMPLE : FROSTED_GLASS_DOWNSAMPLE) : 1;
+        if (this.allowDownsample == allowDownsample && frostedGlassDownsample == nextFrostedDownsample && liquidFrostedCapture == liquid) {
             return;
         }
         this.allowDownsample = allowDownsample;
+        liquidFrostedCapture = liquid;
         glassDownsample = allowDownsample ? GLASS_DOWNSAMPLE : 1;
-        frostedGlassDownsample = allowDownsample ? FROSTED_GLASS_DOWNSAMPLE : 1;
+        frostedGlassDownsample = nextFrostedDownsample;
         normalizationDownsample = Math.max(glassDownsample, frostedGlassDownsample);
         for (int a = 0; a < positionsCount; a++) {
             positions.get(a).setDownsamples(
@@ -411,6 +415,7 @@ public class GlassCaptureSourceCanvas {
 
         private float glassRadius;
         private float frostedGlassRadius;
+        private boolean liquidFrostedCapture;
 
         private int glassOffsetX, glassOffsetY;
         private int frostedGlassOffsetX, frostedGlassOffsetY;
@@ -426,10 +431,14 @@ public class GlassCaptureSourceCanvas {
                 renderNode.setRenderEffect(RenderEffect.createBlurEffect(
                         glassRadius, glassRadius, Shader.TileMode.CLAMP));
             }
-            if (this.frostedGlassDownsample != frostedGlassDownsample) {
+            final boolean liquid = uz.ksnxdev.calamus.CalamusGlass.isSelected() && uz.ksnxdev.calamus.CalamusGlass.isRefractionAvailable();
+            if (this.frostedGlassDownsample != frostedGlassDownsample || liquidFrostedCapture != liquid) {
                 this.frostedGlassDownsample = frostedGlassDownsample;
+                liquidFrostedCapture = liquid;
+                renderNodeGlass.setRenderEffect(liquid ? RenderNodeEffects.createSaturationXRenderEffect(1.15f)
+                        : RenderNodeEffects.getSaturationX3RenderEffect());
                 frostedGlassRadius = blurRadiusForDownsample(
-                        dpf2(36), frostedGlassDownsample);
+                        dpf2(liquid ? 5f : 36f), frostedGlassDownsample);
                 renderNodeGlassFrosted.setRenderEffect(RenderEffect.createBlurEffect(
                         frostedGlassRadius, frostedGlassRadius, Shader.TileMode.CLAMP));
                 renderNodeFrostedFiltered.setRenderEffect(RenderEffect.createBlurEffect(
