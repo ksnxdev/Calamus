@@ -9216,6 +9216,10 @@ public class Theme {
     }
 
     public static int getColor(int key, ResourcesProvider provider) {
+        if (provider != null && (key == key_chat_messageLinkIn || key == key_chat_messageLinkOut)) {
+            return uz.ksnxdev.calamus.CalamusMaterial.messageLinkColor(key == key_chat_messageLinkOut,
+                    bubbleKey -> getColor(bubbleKey, provider));
+        }
         if (provider != null) {
             if (provider.isCompactMode()) {
                 final Integer compactColor = getCompactColor(key, provider);

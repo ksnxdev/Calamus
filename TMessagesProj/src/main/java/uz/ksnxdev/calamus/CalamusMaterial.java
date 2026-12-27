@@ -48,6 +48,7 @@ public final class CalamusMaterial {
             put(colors, action, Theme.key_chats_actionBackground);
             put(colors, ColorUtils.blendARGB(action, accent, 0.18f), Theme.key_chats_actionPressedBackground);
             put(colors, tonal(seedColor(), 20, dark ? 15 : 20), Theme.key_chats_actionIcon);
+            applyMessageLinkColors(target, colors);
             for (int i = 0; i < colors.size(); i++) target.put(colors.keyAt(i), colors.valueAt(i));
             palette = colors;
             return;
@@ -165,13 +166,42 @@ public final class CalamusMaterial {
         put(colors, onContainer, Theme.key_chat_inSentClock, Theme.key_chat_outSentClock, Theme.key_chat_inSentClockSelected, Theme.key_chat_outSentClockSelected,
                 Theme.key_chat_outSentCheck, Theme.key_chat_outSentCheckSelected, Theme.key_chat_outSentCheckRead, Theme.key_chat_outSentCheckReadSelected);
         put(colors, fileSecondary, Theme.key_chat_inTimeText, Theme.key_chat_outTimeText, Theme.key_chat_inTimeSelectedText, Theme.key_chat_outTimeSelectedText);
-        put(colors, primary, Theme.key_chat_messageLinkIn, Theme.key_chat_messageLinkOut);
+        applyMessageLinkColors(target, colors);
         put(colors, ColorUtils.blendARGB(container, onSurface, 0.08f), Theme.key_actionBarDefaultSubmenuSeparator);
         colors.put(Theme.key_listSelector, ColorUtils.setAlphaComponent(primary, dark ? 22 : 18));
         for (int i = 0; i < colors.size(); i++) {
             target.put(colors.keyAt(i), colors.valueAt(i));
         }
         palette = colors;
+    }
+
+    private static void applyMessageLinkColors(SparseIntArray target, SparseIntArray colors) {
+        java.util.function.IntUnaryOperator color = key -> colors.get(key, target.get(key, Theme.getDefaultColor(key)));
+        colors.put(Theme.key_chat_messageLinkIn, messageLinkColor(false, color));
+        colors.put(Theme.key_chat_messageLinkOut, messageLinkColor(true, color));
+    }
+
+    public static int messageLinkColor(boolean outgoing, java.util.function.IntUnaryOperator color) {
+        int bubble = color.applyAsInt(outgoing ? Theme.key_chat_outBubble : Theme.key_chat_inBubble);
+        int selected = color.applyAsInt(outgoing ? Theme.key_chat_outBubbleSelected : Theme.key_chat_inBubbleSelected);
+        int text = color.applyAsInt(outgoing ? Theme.key_chat_messageTextOut : Theme.key_chat_messageTextIn);
+        int[] backgrounds = outgoing ? new int[]{bubble, selected, color.applyAsInt(Theme.key_chat_outBubbleGradient1),
+                color.applyAsInt(Theme.key_chat_outBubbleGradient2), color.applyAsInt(Theme.key_chat_outBubbleGradient3)}
+                : new int[]{bubble, selected};
+        boolean light = ColorUtils.calculateLuminance(bubble | 0xff000000) > 0.35;
+        int[] candidates = light ? new int[]{0xff0055a6, 0xff003978, 0xff002752, 0xffb5e7ff}
+                : new int[]{0xffa4dfff, 0xffd0edff, 0xff0055a6, 0xff003978};
+        for (int candidate : candidates) {
+            boolean readable = true;
+            for (int background : backgrounds) {
+                if (background != 0 && ColorUtils.calculateContrast(candidate, background | 0xff000000) < 4.5) {
+                    readable = false;
+                    break;
+                }
+            }
+            if (readable) return candidate;
+        }
+        return text;
     }
 
     public static int botMenuBackground() {

@@ -5865,14 +5865,17 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         editItem = menu.addItem(gallery_menu_paint, R.drawable.msg_header_draw);
         editItem.setContentDescription(getString(R.string.AccDescrPhotoEditor));
 
-        videoItem = menu.addItem(gallery_menu_quality, videoItemIcon = new ChooseQualityLayout.QualityIcon(activityContext, R.drawable.video_settings, new DarkThemeResourceProvider()));
+        final Theme.ResourcesProvider mediaMenuResources = new DarkThemeResourceProvider();
+        videoItemIcon = new ChooseQualityLayout.QualityIcon(activityContext, R.drawable.video_settings, mediaMenuResources);
+        videoItem = menu.addItem(gallery_menu_quality, 0, null, Theme.ACTION_BAR_WHITE_SELECTOR_COLOR,
+                videoItemIcon, dp(48), null, mediaMenuResources);
         videoItemIcon.setCallback(videoItem.getIconView());
         videoItem.getPopupLayout().setSwipeBackForegroundColor(0xff222222);
         videoItem.getPopupLayout().swipeBackGravityRight = true;
         videoItem.getPopupLayout().setFitItems(true);
         videoItem.setMenuXOffset(dp(3));
 
-        speedItem = new ActionBarMenuSlider.SpeedSlider(activityContext, resourcesProvider);
+        speedItem = new ActionBarMenuSlider.SpeedSlider(activityContext, mediaMenuResources);
         speedItem.setStops(new float[]{0.5f, 1.0f, 1.5f, 2.0f, 2.5f});
         speedItem.setMinimumWidth(AndroidUtilities.dp(196));
         speedItem.setDrawShadow(false);
@@ -5925,7 +5928,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         videoItem.redrawPopup(0xf9222222);
         videoItem.setOnMenuDismiss(byClick -> checkProgress(0, false, false));
 
-        menuItem = menu.addItem(0, R.drawable.media_more);
+        menuItem = menu.addItem(0, R.drawable.media_more, mediaMenuResources);
         menuItem.setContentDescription(getString(R.string.AccDescrMoreOptions));
         menuItem.setOnClickListener(v -> {
             if (currentMessageObject != null && currentMessageObject.isSponsored()) {

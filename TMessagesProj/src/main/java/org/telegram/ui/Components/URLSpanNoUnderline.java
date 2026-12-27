@@ -58,7 +58,7 @@ public class URLSpanNoUnderline extends URLSpan {
         if (style != null) {
             style.applyStyle(p);
         }
-        p.setUnderlineText(l == c && !forceNoUnderline);
+        p.setUnderlineText(!forceNoUnderline && (l == c || getURL() != null && getURL().startsWith("@")));
     }
 
     public void setObject(TLObject spanObject) {

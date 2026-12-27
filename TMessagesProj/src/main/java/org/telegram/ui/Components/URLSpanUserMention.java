@@ -41,14 +41,15 @@ public class URLSpanUserMention extends URLSpanNoUnderline {
         } else if (currentType == 2) {
             p.setColor(0xffffffff);
         } else if (currentType == 1) {
-            p.setColor(Theme.getColor(Theme.key_chat_messageLinkOut));
+            p.setColor(p.linkColor != 0 ? p.linkColor : Theme.getColor(Theme.key_chat_messageLinkOut));
         } else {
-            p.setColor(Theme.getColor(Theme.key_chat_messageLinkIn));
+            p.setColor(p.linkColor != 0 ? p.linkColor : Theme.getColor(Theme.key_chat_messageLinkIn));
         }
         if (style != null) {
             style.applyStyle(p);
         } else {
             p.setUnderlineText(false);
         }
+        if (currentType == 0 || currentType == 1) p.setUnderlineText(true);
     }
 }
