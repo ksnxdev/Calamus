@@ -9744,7 +9744,7 @@ public class Theme {
             settings.isWallpaperMotion = currentTheme.isMotion;
             settings.isPatternWallpaper = currentTheme.patternBgColor != 0;
         }
-        boolean defaultMonetWallpaper = uz.ksnxdev.calamus.CalamusMaterial.isEnabled() && currentTheme.isMonet()
+        boolean defaultMonetWallpaper = currentTheme.isMonet()
                 && (overrideWallpaper == null || overrideWallpaper.isDefault())
                 && wallpaperFile == null && TextUtils.isEmpty(themedWallpaperLink) && themedWallpaperFileOffset <= 0 && wallpaperDocument == null;
         if (defaultMonetWallpaper) {

@@ -6152,18 +6152,30 @@ public class ChatActivityEnterView extends FrameLayout implements
             return;
         }
 
-        ComposerSparks composerSparks = new ComposerSparks();
+        ComposerTypingAnimation typingAnimation = new ComposerTypingAnimation();
         messageEditText = new ChatActivityEditTextCaption(getContext(), resourcesProvider) {
 
             private boolean firstDraw = true;
             @Override
             protected void onDraw(Canvas canvas) {
+                typingAnimation.beforeDraw(this);
                 super.onDraw(canvas);
-                composerSparks.draw(canvas, this, getThemedColor(Theme.key_chat_messagePanelCursor));
                 if (getLayout() != null && firstDraw) {
                     firstDraw = false;
                     checkSendButton(true);
                 }
+            }
+
+            @Override
+            protected void onFocusChanged(boolean focused, int direction, Rect previouslyFocusedRect) {
+                super.onFocusChanged(focused, direction, previouslyFocusedRect);
+                if (!focused) typingAnimation.clear();
+            }
+
+            @Override
+            protected void onDetachedFromWindow() {
+                typingAnimation.clear();
+                super.onDetachedFromWindow();
             }
 
             @Override
@@ -6417,7 +6429,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         && before == 0 && count > 0 && count <= 2 && messageEditText.isFocused()) {
                     int character = Character.codePointAt(charSequence, start);
                     if (Character.charCount(character) == count && !Character.isWhitespace(character)) {
-                        composerSparks.insert(messageEditText, start + count);
+                        typingAnimation.insert(messageEditText, start, start + count);
                     }
                 }
                 if (sendByEnter && !ctrlPressed && !shiftPressed && !ignoreTextChange && !isPaste && editingMessageObject == null && count > before && charSequence.length() > 0 && charSequence.length() == start + count && charSequence.charAt(charSequence.length() - 1) == '\n') {
