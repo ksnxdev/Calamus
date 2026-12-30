@@ -6160,6 +6160,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             protected void onDraw(Canvas canvas) {
                 typingAnimation.beforeDraw(this);
                 super.onDraw(canvas);
+                typingAnimation.drawDeleted(canvas, this);
                 if (getLayout() != null && firstDraw) {
                     firstDraw = false;
                     checkSendButton(true);
@@ -6382,6 +6383,8 @@ public class ChatActivityEnterView extends FrameLayout implements
 
             @Override
             public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
+                typingAnimation.prepareDeletion(messageEditText, charSequence, i, i2, i3,
+                        !ignorePrevTextChange && innerTextChange == 0 && !ignoreTextChange && !isPaste && !recordingAudioVideo);
                 if (ignorePrevTextChange) {
                     return;
                 }
@@ -6392,6 +6395,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
             @Override
             public void onTextChanged(CharSequence charSequence, int start, int before, int count) {
+                typingAnimation.commitDeletion(messageEditText, charSequence, start, before, count);
                 if (ignorePrevTextChange) {
                     return;
                 }
