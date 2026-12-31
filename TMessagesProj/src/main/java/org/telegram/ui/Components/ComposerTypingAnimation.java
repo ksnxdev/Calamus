@@ -26,6 +26,8 @@ import static org.telegram.messenger.AndroidUtilities.dpf2;
 
 final class ComposerTypingAnimation {
     private static final long DURATION = 200;
+    private static final long DELETION_DURATION = 90;
+    private static final long MIN_REPEAT_DELETION_DURATION = 32;
     private static final int CAPACITY = 32;
     private static final int MAX_DELETED_PIXELS = 256 * 1024;
     private final ArrayList<LetterSpan> active = new ArrayList<>();
@@ -34,7 +36,7 @@ final class ComposerTypingAnimation {
     private Editable animatedText;
     private Editable pendingText;
     private DeletedText pendingDeletion;
-    private int pendingStart, pendingCount, deletedPixels;
+    private int pendingStart, pendingCount;
 
     private boolean enabled(EditText field) {
         return field.isFocused() && CherrygramChatsConfig.INSTANCE.getComposerSparks()
@@ -74,6 +76,14 @@ final class ComposerTypingAnimation {
     void prepareDeletion(EditTextCaption field, CharSequence text, int start, int count, int after, boolean userEdit) {
         pendingDeletion = null;
         pendingText = null;
+        long duration = DELETION_DURATION;
+        if (!deleted.isEmpty()) {
+            // A new edit moves the cursor or reflows the text. Do not retain earlier glyphs.
+            long interval = SystemClock.uptimeMillis() - deleted.get(0).started;
+            duration = Math.max(MIN_REPEAT_DELETION_DURATION, Math.min(DELETION_DURATION, interval));
+            deleted.clear();
+            field.postInvalidateOnAnimation();
+        }
         if (!userEdit || !enabled(field) || after != 0 || count <= 0 || count > 256 || text != field.getText()
                 || start < 0 || start + count > text.length() || !(text instanceof Editable)) return;
         Layout layout = field.getLayout();
@@ -104,7 +114,7 @@ final class ComposerTypingAnimation {
             capture.translate(-left, -top);
             capture.clipPath(selection);
             layout.draw(capture);
-            pendingDeletion = new DeletedText(bitmap, left + originX, top + originY);
+            pendingDeletion = new DeletedText(bitmap, left + originX, top + originY, duration);
             pendingText = editable;
             pendingStart = start;
             pendingCount = count;
@@ -125,13 +135,9 @@ final class ComposerTypingAnimation {
             clear();
             animatedText = source;
         }
-        int pixels = effect.pixels();
-        while (!deleted.isEmpty() && (deleted.size() >= CAPACITY || deletedPixels + pixels > MAX_DELETED_PIXELS)) {
-            deletedPixels -= deleted.remove(0).pixels();
-        }
+        deleted.clear();
         effect.started = SystemClock.uptimeMillis();
         deleted.add(effect);
-        deletedPixels += pixels;
         field.postInvalidateOnAnimation();
     }
 
@@ -149,7 +155,8 @@ final class ComposerTypingAnimation {
             }
         }
         for (int i = deleted.size() - 1; i >= 0; i--) {
-            if (now - deleted.get(i).started >= DURATION) deletedPixels -= deleted.remove(i).pixels();
+            DeletedText effect = deleted.get(i);
+            if (now - effect.started >= effect.duration) deleted.remove(i);
         }
         if (!active.isEmpty() || !deleted.isEmpty()) field.postInvalidateOnAnimation();
         else animatedText = null;
@@ -162,9 +169,10 @@ final class ComposerTypingAnimation {
         float scrollX = field.getScrollX(), scrollY = field.getScrollY();
         canvas.clipRect(scrollX, scrollY, scrollX + field.getWidth(), scrollY + field.getHeight());
         for (DeletedText effect : deleted) {
-            float age = Math.max(0, Math.min(1, (now - effect.started) / (float) DURATION));
-            float progress = age * age;
-            float opacity = 1 - progress;
+            float age = Math.max(0, Math.min(1, (now - effect.started) / (float) effect.duration));
+            if (age >= 1) continue;
+            float opacity = (1 - age) * (1 - age);
+            float progress = 1 - opacity;
             float x = effect.x + scrollX, y = effect.y + scrollY + dpf2(3.5f) * progress;
             deletedPaint.setAlpha(Math.round(255 * opacity * progress * .45f));
             canvas.drawBitmap(effect.bitmap, x, y - dpf2(1.7f) * progress, deletedPaint);
@@ -180,7 +188,6 @@ final class ComposerTypingAnimation {
         }
         active.clear();
         deleted.clear();
-        deletedPixels = 0;
         pendingDeletion = null;
         pendingText = null;
         animatedText = null;
@@ -189,16 +196,14 @@ final class ComposerTypingAnimation {
     private static final class DeletedText {
         final Bitmap bitmap;
         final float x, y;
+        final long duration;
         long started;
 
-        DeletedText(Bitmap bitmap, float x, float y) {
+        DeletedText(Bitmap bitmap, float x, float y, long duration) {
             this.bitmap = bitmap;
             this.x = x;
             this.y = y;
-        }
-
-        int pixels() {
-            return bitmap.getWidth() * bitmap.getHeight();
+            this.duration = duration;
         }
     }
 
